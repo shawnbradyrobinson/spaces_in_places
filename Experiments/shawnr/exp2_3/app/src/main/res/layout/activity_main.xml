@@ -5,6 +5,7 @@
     android:layout_height="match_parent"
     android:paddingLeft="16dp"
     android:paddingRight="16dp"
+    android:background="@color/soft_gray"
     android:orientation="vertical">
 
     <CheckBox android:id="@+id/option_one"
@@ -36,7 +37,20 @@
             android:hint="text two"
             android:inputType="text"/>
 
-    </LinearLayout>
+        <Button
+            android:id="@+id/submit_button"
+            android:layout_height="50dp"
+            android:layout_width="100dp"
+            android:text="SUBMIT"
+             />
 
+    </LinearLayout>
+    <TextView
+        android:id="@+id/dynamic_text"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:textSize="@dimen/text_size_large"
+        android:padding="@dimen/padding_standard"
+        android:fontFamily="sans-serif-medium" />
 
 </LinearLayout>

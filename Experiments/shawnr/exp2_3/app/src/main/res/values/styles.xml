@@ -1,0 +1,7 @@
+<resources>
+    <style name = "standardStyle">
+        <item name = "android:textColor">@color/soft_gray</item>
+        <item name = "android:padding">@dimen/padding_standard</item>
+        <item name = "android:textSize">@dimen/text_size_large</item>
+    </style>
+</resources>

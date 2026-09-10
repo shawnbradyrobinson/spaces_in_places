@@ -1,0 +1,157 @@
+Server:
+http://localhost:8080
+
+
+1. List of Activities
+----------------------
+Method: GET
+http://localhost:8080/activities
+
+Purpose:
+Tests the LIST operation.
+
+Expected:
+Returns all activities.
+
+
+2. Read Specific Activity
+--------------------
+Method: GET
+http://localhost:8080/activities/1
+
+Purpose:
+Tests the READ operation and @PathVariable.
+
+Expected:
+Returns activity with ID 1.
+
+
+3. Search for Activity
+-------------------------
+Method: GET
+http://localhost:8080/activities/search?name=Basketball
+
+Purpose:
+Tests @RequestParam.
+
+Expected:
+Returns the Basketball activity.
+
+
+4. Create Activity
+---------------------
+Method: POST
+http://localhost:8080/activities
+
+Body Type: JSON
+
+Body:
+{
+  "name": "Study Group"
+}
+
+Purpose:
+Tests CREATE and @RequestBody.
+
+Expected:
+Creates a new activity and assigns it an ID.
+
+
+5. Add Person to Activity
+------------------------------
+Method: POST
+http://localhost:8080/activities/1/people?name=Marian
+
+Purpose:
+Adds Marian to activity 1.
+Also demonstrates @PathVariable and @RequestParam.
+
+Expected:
+The people list for activity 1 now contains "Marian".
+
+
+6. Check People in Activity
+------------------------------
+Method: GET
+http://localhost:8080/activities/1
+
+Expected:
+The returned activity should contain:
+
+"people": [
+  "Marian"
+]
+
+
+7. Update Activity
+---------------------
+Method: PUT
+http://localhost:8080/activities/1
+
+Body Type: JSON
+
+Body:
+{
+  "name": "Pickup Basketball",
+  "people": ["Marian", "Alex"]
+}
+
+Purpose:
+Tests UPDATE, @RequestBody, and @PathVariable.
+
+Expected:
+Activity 1 is updated to Pickup Basketball
+and contains Marian and Alex.
+
+
+8. Delete Activity
+---------------------
+Method: DELETE
+http://localhost:8080/activities/2
+
+Purpose:
+Tests DELETE and @PathVariable.
+
+Expected:
+"Activity deleted"
+
+
+9. Check if Deleted
+----------------
+Method: GET
+http://localhost:8080/activities
+
+Expected:
+Activity 2 should no longer appear.
+
+
+================================
+EIGHT REQUIRED CRITERIA
+================================
+
+1. Request Body:
+   POST /activities
+   @RequestBody
+
+2. Query Parameter:
+   GET /activities/search?name=Basketball
+   @RequestParam
+
+3. Path Parameter:
+   GET /activities/1
+   @PathVariable
+
+4. Create:
+   POST /activities
+
+5. Read:
+   GET /activities/1
+
+6. Update:
+   PUT /activities/1
+
+7. Delete:
+   DELETE /activities/2
+
+8. List:
+   GET /activities

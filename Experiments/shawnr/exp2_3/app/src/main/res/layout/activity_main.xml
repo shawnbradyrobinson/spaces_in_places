@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:paddingLeft="16dp"
+    android:paddingRight="16dp"
+    android:background="@color/soft_gray"
+    android:orientation="vertical">
+
+    <CheckBox android:id="@+id/option_one"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Option One" />
+
+    <CheckBox android:id="@+id/option_two"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Option Two" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+        <EditText
+            android:id="@+id/text_one"
+            android:layout_width="100dp"
+            android:layout_height="wrap_content"
+            android:autofillHints=""
+            android:hint="text one"
+            android:inputType="text"/>
+        <EditText
+            android:id="@+id/text_two"
+            android:layout_width="100dp"
+            android:layout_height="wrap_content"
+            android:autofillHints=""
+            android:hint="text two"
+            android:inputType="text"/>
+
+        <Button
+            android:id="@+id/submit_button"
+            android:layout_height="50dp"
+            android:layout_width="100dp"
+            android:text="SUBMIT"
+             />
+
+    </LinearLayout>
+    <TextView
+        android:id="@+id/dynamic_text"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:textSize="@dimen/text_size_large"
+        android:padding="@dimen/padding_standard"
+        android:fontFamily="sans-serif-medium" />
+
+</LinearLayout>

@@ -23,10 +23,20 @@ public class MainActivity extends AppCompatActivity {
         Button login_button = findViewById(R.id.login_button);
         Button signup_button = findViewById(R.id.signup_button);
 
+        Button string_req_button = findViewById(R.id.string_req);
+        Button image_req_button = findViewById(R.id.image_req);
+        Button json_arr_button = findViewById(R.id.json_arr_req);
+        Button json_obj_button = findViewById(R.id.json_obj_req);
+
         Intent goToLogIn = new Intent(MainActivity.this, LogInActivity.class);
 
         Intent goToSignUp = new Intent(MainActivity.this, SignUpActivity.class);
 
+
+        Intent stringReq = new Intent(MainActivity.this, StringReqActivity.class);
+        Intent imageReq = new Intent(MainActivity.this, ImageReqActivity.class);
+        Intent jsonarrReq = new Intent(MainActivity.this, JsonArrReqActivity.class);
+        Intent jsonobjReq = new Intent(MainActivity.this, JsonObjReqActivity.class);
 
         login_button.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -42,6 +52,27 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(goToSignUp);
             }
         });
+
+        string_req_button.setOnClickListener(new View.OnClickListener(){
+            @Override
+            public void onClick(View v){startActivity(stringReq);}
+        });
+
+        image_req_button.setOnClickListener(new View.OnClickListener(){
+            @Override
+            public void onClick(View v){startActivity(imageReq); }
+        });
+
+        json_arr_button.setOnClickListener(new View.OnClickListener(){
+            @Override
+            public void onClick(View v){startActivity(jsonarrReq); }
+        });
+
+        json_obj_button.setOnClickListener(new View.OnClickListener(){
+            @Override
+            public void onClick(View v){startActivity(jsonobjReq); }
+        });
+
 
 
 

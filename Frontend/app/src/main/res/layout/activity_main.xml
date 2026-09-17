@@ -61,6 +61,48 @@
             >
         </Button>
 
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="10dp"
+            android:layout_gravity="center_horizontal"
+            >
+            <Button
+                android:id="@+id/string_req"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="volley string request">
+
+            </Button>
+
+            <Button
+                android:id="@+id/image_req"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="volley image request">
+
+            </Button>
+
+            <Button
+                android:id="@+id/json_arr_req"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="volley json array request">
+
+            </Button>
+
+            <Button
+                android:id="@+id/json_obj_req"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="volley json obj request">
+
+            </Button>
+
+
+        </LinearLayout>
+
 
 
 

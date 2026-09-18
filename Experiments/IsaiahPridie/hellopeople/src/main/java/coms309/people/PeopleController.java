@@ -74,7 +74,7 @@ public class PeopleController {
 
 
     // http://localhost:8080/people/contains?search=<String>
-    
+
     // THIS IS A GET METHOD
     // RequestParam is expected from the request under the key "name"
     // returns all names that contains value passed to the key "name"

@@ -1,0 +1,23 @@
+package com.project1_sd_2.user;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * This class is what gives User Table access to database (repo)
+ *
+ * @author Isaiah Pridie
+ */
+
+
+/*
+    <x, y>
+    x = the entity/class being stored           (User)
+    y = the type of said entity's primary key   (id)
+ */
+public interface UserRepository extends JpaRepository<User, Integer> {
+    User findById(int id);      // Select a user from the User table where id = ?
+
+    @Transactional  // Tells Spring
+    void deleteById(int id);    // Delete a user from the User table where id = ?
+}

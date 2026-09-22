@@ -1,0 +1,42 @@
+package com.project1_sd_2.user;
+
+import org.springframework.beans.factory.annotation.Autowired;
+// import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * @author Isaiah Pridie
+ */
+
+@RestController
+public class SignUpController {
+
+    @Autowired
+    UserRepository userRepository;
+
+    private String success = "{\"message\":\"success\"}";
+    private String failure = "{\"message\":\"failure\"}";
+    private String failureDeleted  = "{\"message\":\"failure\", \"reason\":\"deleted\"}";
+    private String failureBanned   = "{\"message\":\"failure\", \"reason\":\"banned\"}";
+    private String failureUserName = "{\"message\":\"failure\", \"reason\":\"UserNameTaken\"}";
+    private String failureEmail    = "{\"message\":\"failure\", \"reason\":\"EmailTaken\"}";
+
+
+    // Create a user
+    @PostMapping(path = "/user/signup")
+    String createUser(@RequestBody User user) {
+        if (user == null) { return failure; }   // If post failed
+        if (userRepository.findByName(user.getName()) != null) { return failureUserName; }   // UserName already exists
+        if (userRepository.findByEmail(user.getEmail()) != null) { return failureEmail; }    // Email already exists
+
+        user.setUserType('U');  // Default user type give to all new users
+        userRepository.save(user);
+        return success;
+    }
+}

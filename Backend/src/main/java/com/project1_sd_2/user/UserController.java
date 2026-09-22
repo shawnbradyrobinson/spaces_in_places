@@ -13,6 +13,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+ * THIS IS A GENERAL CONTROLLER
+ *  DO NOT USE!!!
+ *  MAKE INDIVIDUAL CONTROLLERS FOR [SIGN UP] AND [LOG IN]
+ *  THIS WILL SUPPORT METHODS THAT ARE NOT EXPLICITLY [SIGN UP] and [LOG IN]
+ *
  * @author Isaiah Pridie
  */
 
@@ -25,7 +30,8 @@ public class UserController {
     private String success = "{\"message\":\"success\"}";
     private String failure = "{\"message\":\"failure\"}";
     private String failureDeleted = "{\"message\":\"failure\", \"reason\":\"deleted\"}";
-    private String failureBanned  = "{\"message\":\"failure\", \"reason\":\"banned\"}";
+    private String failureBanned = "{\"message\":\"failure\", \"reason\":\"banned\"}";
+    private String failureAccessDenied = "{\"message\":\"failure\", \"reason\":\"AccessDenied\"}";
 
     // Get all users
     @GetMapping(path = "/users")
@@ -41,31 +47,65 @@ public class UserController {
     }
 
     // Create a user
-    @PostMapping(path = "/users")
-    String createUser(@RequestBody User user) {
-        if (user == null) { return failure; }
-        user.setUserType('U');  // Default user type give to all new users
-        userRepository.save(user);
-        return success;
-    }
+    /* THIS METHOD IS USED IN SIGN UP*/
+//    @PostMapping(path = "/users")
+//    String createUser(@RequestBody User user) {
+//        if (user == null) { return failure; }
+//        if (userRepository.findByName(user.getName() != null) { return failureUserName; }   // UserName already exists
+//        if (userRepository.findByEmail(user.getEmail() != null) { return failureEmail; }    // Email already exists
+//
+//        user.setUserType('U');  // Default user type give to all new users
+//        userRepository.save(user);
+//
+//        return success;
+//    }
 
     // Update a user
     @PutMapping(path = "/users/{id}")
     User updateUser(@PathVariable int id, @RequestBody User request) {
         User user = userRepository.findById(id);
         if (user == null) { return null; }
-        if (user.getUserType() == 'D') { return null; } // TODO return deleted failure message later
-        if (user.getUserType() == 'B') { return null; } // TODO return banned failure message later
+        if (user.getUserType() == 'D') { return null; } // TODO? return failure: deleted
+        if (user.getUserType() == 'B') { return null; } // TODO? return failure: banned
+
+        // Check for already existing name and email, excluding the current user
+        User existingName = userRepository.findByName(request.getName());
+        if ( (existingName != null) && (existingName.getId() != id) ) { return null; } // TODO? return failure: username taken
+        User existingEmail = userRepository.findByEmail(request.getEmail());
+        if ( (existingEmail != null) && (existingEmail.getId() != id) ) {return null; } // TODO? return failure: email taken
+
         // Move items from User request to User user
         user.setName(request.getName());
         user.setPassword(request.getPassword());
         user.setEmail(request.getEmail());
         // Only admin can change user type
         userRepository.save(user);
+
         return userRepository.findById(id);
     }
 
-    // Delete a user
+    //Update a user by Mod or Admin
+    @PutMapping(path = "/mods/{modId}/users/{id}")
+    User updateUser(@PathVariable int modId, @PathVariable int id, @RequestBody User request) {
+        User user = userRepository.findById(id);    // User ID
+        User mod  = userRepository.findById(modId); // Mod ID
+
+        if (user == null) { return null; }
+        if (mod == null) { return null; }
+        if (user.getUserType() == 'D') { return null; } // TODO? return failure: deleted
+        if (user.getUserType() == 'B') { return null; } // TODO? return failure: banned
+        if ( ((mod.getUserType() != 'M') && (mod.getUserType() != 'A'))) { return null; }   // TODO? return failure: access denied
+
+        // Move items from User request to User user
+        // Mod can change privileges or visible items like Name
+        user.setName(request.getName());
+        user.setUserType(request.getUserType());
+        userRepository.save(user);
+
+        return userRepository.findById(id);
+    }
+
+        // Delete a user
     @DeleteMapping(path = "/users/{id}")
     String deleteUser(@PathVariable int id) {
         User user = userRepository.findById(id);
@@ -74,19 +114,42 @@ public class UserController {
 
         // Check if there are objects that depend on this user (i.e. a pin, note, etc.)
             // If so do the following:
-        if (true) { // TODO
+        if (false) {    // TODO    // For now skip and delete user
             user.setName("[deleted]");
             user.setPassword(null);
             user.setEmail(null);
             user.setUserType('D');
             userRepository.save(user);  // Save changes to user
-            return success;
+        } else { userRepository.deleteById(id); }   // If no dependency, delete user
+
+        return success;
+    }
+
+    // Delete a user by Mod or Admin
+    @DeleteMapping(path = "/mods/{modId}/users/{id}")    // Mod command
+    String deleteUser(@PathVariable int modId, @PathVariable int id) {
+        User user = userRepository.findById(id);    // User ID
+        User mod  = userRepository.findById(modId); // Mod ID
+
+        if (user == null) { return failure; }
+        if (user.getUserType() == 'D')   { return failureDeleted; }
+        if (mod == null) { return failure; }
+        if ((mod.getUserType() != 'M') && (mod.getUserType() != 'A')) { return failureAccessDenied; }
+
+        // Check if there are objects that depend on this user (i.e. a pin, note, etc.)
+        // If so do the following:
+        if (false) {    // TODO    // For now skip check and delete user by default
+            user.setName("[deleted]");
+            user.setPassword(null);
+            user.setEmail(null);
+            user.setUserType('D');
+            userRepository.save(user);  // Save changes to user
         } else {
             // If no dependency, delete user
             userRepository.deleteById(id);
-            return success;
         }
 
-    } // end delete
-} // end class
+        return success;
+    }
 
+} // end class

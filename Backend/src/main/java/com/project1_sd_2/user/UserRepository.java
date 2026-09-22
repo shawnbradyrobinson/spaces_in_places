@@ -20,4 +20,10 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 
     @Transactional  // Tells Spring
     void deleteById(int id);    // Delete a user from the User table where id = ?
+
+    User findByName(String name);   // Used for checking already existing usernames at Sign Up
+        // Spring looks at method names and (is supposed to) conveniently generates function
+
+    User findByEmail(String email); // Used for checking already existing emails at SignUp
+
 }

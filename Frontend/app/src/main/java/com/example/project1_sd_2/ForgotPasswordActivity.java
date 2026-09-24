@@ -23,6 +23,13 @@ public class ForgotPasswordActivity extends AppCompatActivity {
         EditText confirmPswd = findViewById(R.id.confirmPasswordBox);
         Button resetPswd = findViewById(R.id.resetPasswordBtn);
 
+        /*
+        TODO:
+            - add email edittext
+            - check if two password fields are the same (and if email valid)
+            - if not, error message (add textview)
+            - else -> post request -> "reset successful" -> back to login page
+         */
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);

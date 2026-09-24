@@ -5,6 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     tools:context=".SignUpActivity">
 
     <TextView
@@ -13,4 +14,49 @@
         android:text="signup">
 
     </TextView>
+
+    <EditText
+        android:id="@+id/email_field"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:hint="youremail@email">
+
+    </EditText>
+
+    <EditText
+        android:id="@+id/password_field"
+        android:inputType="textPassword"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:hint="password">
+    </EditText>
+
+    <EditText
+        android:id="@+id/password_error_message"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="invisible"
+        android:text="passwords don't match -- try again"
+        android:textColor="@color/design_default_color_on_primary"
+        android:textSize="20sp">
+
+    </EditText>
+
+
+    <EditText
+        android:id="@+id/retype_password_field"
+        android:inputType="textPassword"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:hint="Please type password again">
+    </EditText>
+
+    <Button
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="SIGN UP"
+        android:textSize="20sp">
+
+    </Button>
+
 </LinearLayout>

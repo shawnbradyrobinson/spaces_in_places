@@ -17,7 +17,7 @@ public class VolleySingleton {
     private static Context ctx;
 
     private VolleySingleton(Context context){
-        ctx = context;
+        ctx = context.getApplicationContext();
         requestQueue = getRequestQueue();
 
         imageLoader = new ImageLoader(requestQueue, new ImageLoader.ImageCache(){

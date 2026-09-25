@@ -26,4 +26,13 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 
     User findByEmail(String email); // Used for checking already existing emails at SignUp
 
+
+    /**
+     * WARNING: THIS WIPES THE USER TABLE EXCEPT FOR THE PARAMETER ID.
+     * This is intended only for resetting the user table for clean tests.
+     * @param id ID of the only user NOT to be wiped from the user table
+     */
+    @Transactional
+    void deleteByIdNot(int id);  // delete all users except for this id.
+
 }

@@ -14,11 +14,11 @@ public class LoginController {
     @Autowired
     UserRepository userRepository;
 
-    private String success = "{\"message\":\"success\"}";
-    private String failure = "{\"message\":\"failure\"}";
-    private String failureDeleted =
+    private final String success = "{\"message\":\"success\"}";
+    private final String failure = "{\"message\":\"failure\"}";
+    private final String failureDeleted =
             "{\"message\":\"failure\", \"reason\":\"deleted\"}";
-    private String failureBanned =
+    private final String failureBanned =
             "{\"message\":\"failure\", \"reason\":\"banned\"}";
 
     // Log in a user

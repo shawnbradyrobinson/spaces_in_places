@@ -3,6 +3,7 @@ package com.project1_sd_2.user;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.persistence.Table;   // For @Table. ig "user" is a keyword for SQL. Thus, "user" is an invalid name
 import jakarta.persistence.Id;
 
 /**
@@ -10,6 +11,7 @@ import jakarta.persistence.Id;
  */
 
 @Entity
+@Table(name = "users")
 public class User {
 
     @Id

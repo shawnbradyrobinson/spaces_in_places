@@ -27,11 +27,11 @@ public class UserController {
     @Autowired
     UserRepository userRepository;
 
-    private String success = "{\"message\":\"success\"}";
-    private String failure = "{\"message\":\"failure\"}";
-    private String failureDeleted = "{\"message\":\"failure\", \"reason\":\"deleted\"}";
-    private String failureBanned = "{\"message\":\"failure\", \"reason\":\"banned\"}";
-    private String failureAccessDenied = "{\"message\":\"failure\", \"reason\":\"AccessDenied\"}";
+    private final String success = "{\"message\":\"success\"}";
+    private final String failure = "{\"message\":\"failure\"}";
+    private final String failureDeleted = "{\"message\":\"failure\", \"reason\":\"deleted\"}";
+    private final String failureBanned = "{\"message\":\"failure\", \"reason\":\"banned\"}";
+    private final String failureAccessDenied = "{\"message\":\"failure\", \"reason\":\"AccessDenied\"}";
 
     // Get all users
     @GetMapping(path = "/users")
@@ -150,6 +150,21 @@ public class UserController {
         }
 
         return success;
-    }
+    } // end mod delete user
 
+
+    // READ ME: THIS METHOD WIPES THE USER TABLE (except for Admin)
+        // USE ONLY FOR A FRESH TESTING ENVIRONMENT
+        // Use this if you want to start with a clean table without terminating and rerunning main
+    @DeleteMapping(path = "/admin/wipeUserTable/{id}")
+    String deleteUsers(@PathVariable int id) {
+        User admin = userRepository.findById(id);   // grab user from id input
+
+        if(admin == null) { return null; }  // User does not exist
+        if(admin.getUserType()!= 'A') { return failureAccessDenied; }
+
+        userRepository.deleteByIdNot(admin.getId()); // Wipe whole user table except for Admin
+
+        return "UserTableWiped";
+    } // end genocide
 } // end class

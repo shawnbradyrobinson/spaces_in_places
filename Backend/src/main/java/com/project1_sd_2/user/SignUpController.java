@@ -2,11 +2,11 @@ package com.project1_sd_2.user;
 
 import org.springframework.beans.factory.annotation.Autowired;
 // import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
+// import org.springframework.web.bind.annotation.DeleteMapping;
+// import org.springframework.web.bind.annotation.GetMapping;
+// import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
+// import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -20,12 +20,12 @@ public class SignUpController {
     @Autowired
     UserRepository userRepository;
 
-    private String success = "{\"message\":\"success\"}";
-    private String failure = "{\"message\":\"failure\"}";
-    private String failureDeleted  = "{\"message\":\"failure\", \"reason\":\"deleted\"}";
-    private String failureBanned   = "{\"message\":\"failure\", \"reason\":\"banned\"}";
-    private String failureUserName = "{\"message\":\"failure\", \"reason\":\"UserNameTaken\"}";
-    private String failureEmail    = "{\"message\":\"failure\", \"reason\":\"EmailTaken\"}";
+    private final String success = "{\"message\":\"success\"}";
+    private final String failure = "{\"message\":\"failure\"}";
+//    private final String failureDeleted  = "{\"message\":\"failure\", \"reason\":\"deleted\"}";
+//    private final String failureBanned   = "{\"message\":\"failure\", \"reason\":\"banned\"}";
+    private final String failureUserName = "{\"message\":\"failure\", \"reason\":\"UserNameTaken\"}";
+    private final String failureEmail    = "{\"message\":\"failure\", \"reason\":\"EmailTaken\"}";
 
 
     // Create a user

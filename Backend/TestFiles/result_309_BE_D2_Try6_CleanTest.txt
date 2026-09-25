@@ -1,0 +1,37 @@
+[{"id":1,"name":"ADMIN","password":"ADMIN","email":"","userType":"A"}]
+
+{"message":"failure"}
+
+[{"id":1,"name":"ADMIN","password":"ADMIN","email":"","userType":"A"}]
+
+[{"id":1,"name":"ADMIN","password":"ADMIN","email":"","userType":"A"}]
+
+{"message":"failure"}
+
+{"message":"failure"}
+
+{"message":"failure"}
+
+{"id":1,"name":"ADMIN","password":"ADMIN","email":"","userType":"A"}
+
+[{"id":1,"name":"ADMIN","password":"ADMIN","email":"","userType":"A"}]
+
+{"message":"success"}
+
+{"message":"success"}
+
+{"message":"failure"}
+
+{"message":"failure"}
+
+{"message":"failure"}
+
+{"message":"failure"}
+
+{"message":"success"}
+
+{"message":"success"}
+
+{"id":2,"name":"I'm just a girl","password":"In the world","email":".com","userType":"U"}
+
+Send summary: 21 succeeded, 0 failed

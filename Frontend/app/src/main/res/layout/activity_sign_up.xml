@@ -16,6 +16,14 @@
     </TextView>
 
     <EditText
+        android:id="@+id/user_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:hint="provide a name">
+
+    </EditText>
+
+    <EditText
         android:id="@+id/email_field"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -52,6 +60,7 @@
     </EditText>
 
     <Button
+        android:id="@+id/signup_submit_button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="SIGN UP"
@@ -59,4 +68,11 @@
 
     </Button>
 
+    <Button
+        android:id="@+id/signup_back_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="GO BACK">
+
+    </Button>
 </LinearLayout>

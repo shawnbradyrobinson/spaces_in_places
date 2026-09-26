@@ -27,6 +27,8 @@ public class MainActivity extends AppCompatActivity {
         Button image_req_button = findViewById(R.id.image_req);
         Button json_arr_button = findViewById(R.id.json_arr_req);
         Button json_obj_button = findViewById(R.id.json_obj_req);
+        Button admin_button = findViewById(R.id.admin_button);
+
 
         Intent goToLogIn = new Intent(MainActivity.this, LogInActivity.class);
 
@@ -37,6 +39,8 @@ public class MainActivity extends AppCompatActivity {
         Intent imageReq = new Intent(MainActivity.this, ImageReqActivity.class);
         Intent jsonarrReq = new Intent(MainActivity.this, JsonArrReqActivity.class);
         Intent jsonobjReq = new Intent(MainActivity.this, JsonObjReqActivity.class);
+
+        Intent goToAdmin = new Intent(MainActivity.this, AdminActivity.class);
 
         login_button.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -73,7 +77,12 @@ public class MainActivity extends AppCompatActivity {
             public void onClick(View v){startActivity(jsonobjReq); }
         });
 
-
+        admin_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(goToAdmin);
+            }
+        });
 
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {

@@ -1,7 +1,11 @@
 package com.example.project1_sd_2;
 
+import android.content.DialogInterface;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -14,6 +18,7 @@ import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -30,19 +35,48 @@ public class SignUpActivity extends AppCompatActivity {
 
         //SETTING UP UI ELEMENTS
 
+        EditText user_name = findViewById(R.id.user_name);
+        EditText email_field = findViewById(R.id.email_field);
+        EditText password_field = findViewById(R.id.password_field);
+        EditText retype_password_field = findViewById(R.id.retype_password_field);
+        Button signup_submit_button = findViewById(R.id.signup_submit_button);
+        Button signup_back_button = findViewById(R.id.signup_back_button);
 
 
+        signup_submit_button.setOnClickListener(new View.OnClickListener() {
 
-        //CREATE JSON OBJECT FOR THE POST REQUEST
-        userBody = new JSONObject();
-        try{
-            userBody.put("email", "email");
-            userBody.put("password", "password");
-        }catch(JSONException e){
-            e.printStackTrace();
-        }
+            @Override
+            public void onClick(View v) {
+                String set_name = user_name.getText().toString();
+                String set_email = email_field.getText().toString();
+                String set_password = password_field.getText().toString();
 
-        signUpObjRequest();
+                userBody = new JSONObject();
+                try{
+                    userBody.put("name", set_name);
+                    userBody.put("email", set_email);
+                    userBody.put("password", set_password);
+                }catch(JSONException e){
+                    e.printStackTrace();
+                }
+                signUpObjRequest(userBody);
+
+                new MaterialAlertDialogBuilder(SignUpActivity.this).setTitle("signed up!").setMessage("Welcome to SpacesInPlaces, " +set_name).setPositiveButton("OK", new DialogInterface.OnClickListener(){
+
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        finish();
+                    }
+                }).setCancelable(false).show();
+        }});
+
+        signup_back_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
+
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -51,11 +85,11 @@ public class SignUpActivity extends AppCompatActivity {
         });
     }
 
-    private void signUpObjRequest(){
+    private void signUpObjRequest(JSONObject assembled_body){
         JsonObjectRequest signUpObjReq = new JsonObjectRequest(
                 Request.Method.POST,
                 URL_JSON_OBJECT,
-                userBody,
+                assembled_body,
                 new Response.Listener<JSONObject>() {
                     @Override
                     public void onResponse(JSONObject jsonObject) {

@@ -1,5 +1,6 @@
 package com.example.project1_sd_2;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -10,6 +11,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.preference.PreferenceManager;
+
+import org.osmdroid.config.Configuration;
 
 //WelcomePage
 public class MainActivity extends AppCompatActivity {
@@ -17,6 +21,9 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+
+        // -- END OF MAP CACHE STUFF
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
@@ -28,7 +35,7 @@ public class MainActivity extends AppCompatActivity {
         Button json_arr_button = findViewById(R.id.json_arr_req);
         Button json_obj_button = findViewById(R.id.json_obj_req);
         Button admin_button = findViewById(R.id.admin_button);
-
+        Button map_button = findViewById(R.id.map_activity);
 
         Intent goToLogIn = new Intent(MainActivity.this, LogInActivity.class);
 
@@ -41,6 +48,9 @@ public class MainActivity extends AppCompatActivity {
         Intent jsonobjReq = new Intent(MainActivity.this, JsonObjReqActivity.class);
 
         Intent goToAdmin = new Intent(MainActivity.this, AdminActivity.class);
+
+        Intent goToMap = new Intent(MainActivity.this, MapActivity.class);
+
 
         login_button.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -81,6 +91,13 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 startActivity(goToAdmin);
+            }
+        });
+
+        map_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(goToMap);
             }
         });
 

@@ -29,7 +29,7 @@ public class SignUpController {
 
 
     // Create a user
-    @PostMapping(path = "/user/signup")
+    @PostMapping(path = "/users/signup")
     String createUser(@RequestBody User user) {
         if (user == null) { return failure; }   // If post failed
         if (userRepository.findByName(user.getName()) != null) { return failureUserName; }   // UserName already exists

@@ -46,6 +46,13 @@ public class UserController {
         return user;
     }
 
+    // Get a specific user by email
+    @GetMapping(path = "/users/{email}")
+    User getUserByEmail(@PathVariable String email){
+        User user = userRepository.findByEmail(email);
+        return user;
+    }
+
     // Create a user
     /* THIS METHOD IS USED IN SIGN UP*/
 //    @PostMapping(path = "/users")

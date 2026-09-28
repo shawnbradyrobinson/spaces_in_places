@@ -1,5 +1,6 @@
 package com.example.project1_sd_2;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -18,6 +19,7 @@ import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.Volley;
 
 import org.json.JSONObject;
 
@@ -28,7 +30,8 @@ public class LogInActivity extends AppCompatActivity {
     private EditText pswdBox;
     private TextView forgotPswd;
     private Button loginBtn;
-    private String URL = "http://10.0.2.2:8080/user";
+    private String URL = "http://10.0.2.2:8080/users";
+    //TODO: error box
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,17 +45,26 @@ public class LogInActivity extends AppCompatActivity {
         forgotPswd = findViewById(R.id.forgotPasswordBtn);
         loginBtn = findViewById(R.id.loginBtn);
 
-        /*login button listener*/
+        /*intents*/
+        Intent forgotPswdIntent = new Intent(LogInActivity.this, ForgotPasswordActivity.class);
+        //TODO: possible return intent (on back (or equiv) listener)
+
+        /*login button listener -> makes request*/
         loginBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 makeLoginRequest();
             }
         });
-        /*
-        TODO:
-            - add intents/listeners for forgot password textview
-         */
+
+        // forgot pswd listener -> to its page
+        forgotPswd.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                startActivity(forgotPswdIntent);
+            }
+        });
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -60,22 +72,19 @@ public class LogInActivity extends AppCompatActivity {
         });
     }
 
-    private void makeLoginRequest(){
+    /*makes request to backend*/
+private void makeLoginRequest(){
+        String email = emailBox.getText().toString();
+        String route = URL + "/" + email;
         JsonObjectRequest loginObjReq = new JsonObjectRequest(
               Request.Method.GET,
-              URL,
+              route,
               null,
                 new Response.Listener<JSONObject>(){
                     @Override
                     public void onResponse(JSONObject response){
                         Log.d("Volley Response", response.toString());
-                        /*
-                        TODO:
-                            - check backend code to see which fields are username/pswd
-                            - check if those credentials are the same as the inputed
-                            - if so, "login successful"
-                            - else, "wrong username or pswd. please try again" (add textview)
-                         */
+
 
                     }
                 },
@@ -88,5 +97,18 @@ public class LogInActivity extends AppCompatActivity {
                     }
                 }
         ){};
+
+        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(loginObjReq);
     }
+//    private void checkPassword(String pswd, String real_pswd) {
+//        if (!pswd.equals(real_pswd)) {
+//            String msg = "Wrong email or password. Please try again.";
+//            Log.d("Password Check", msg);
+//
+//        }
+//        else {
+//            Log.d("Password Check", "Login Successful");
+//        }
+//    }
 }
+

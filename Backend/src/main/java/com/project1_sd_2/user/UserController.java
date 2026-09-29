@@ -27,11 +27,11 @@ public class UserController {
     @Autowired
     UserRepository userRepository;
 
-    private final String success = "{\"message\":\"success\"}";
-    private final String failure = "{\"message\":\"failure\"}";
-    private final String failureDeleted = "{\"message\":\"failure\", \"reason\":\"deleted\"}";
-    private final String failureBanned = "{\"message\":\"failure\", \"reason\":\"banned\"}";
-    private final String failureAccessDenied = "{\"message\":\"failure\", \"reason\":\"AccessDenied\"}";
+    private static final String success = "{\"message\":\"success\"}";
+    private static final String failure = "{\"message\":\"failure\"}";
+    private static final String failureDeleted = "{\"message\":\"failure\", \"reason\":\"deleted\"}";
+    private static final String failureBanned = "{\"message\":\"failure\", \"reason\":\"banned\"}";
+    private static final String failureAccessDenied = "{\"message\":\"failure\", \"reason\":\"AccessDenied\"}";
 
     // Get all users
     @GetMapping(path = "/users")
@@ -43,6 +43,18 @@ public class UserController {
     @GetMapping(path = "/users/{id}")
     User getUserById(@PathVariable int id) {
         User user = userRepository.findById(id);
+        return user;
+    }
+
+    // NOTE:
+    // An error occurs when the URL is the same between two methods that have the same request type
+    // i.e. get users/{id} and GET user/{email}. SpringBoot does not care about the different variable names
+    // This is why the following method has a weird URL
+
+    // Get a specific user by email
+    @GetMapping(path = "/users/email/{email}")
+    User getUserByEmail(@PathVariable String email){
+        User user = userRepository.findByEmail(email);
         return user;
     }
 

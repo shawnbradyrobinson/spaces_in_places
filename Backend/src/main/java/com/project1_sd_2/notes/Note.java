@@ -1,0 +1,74 @@
+package com.project1_sd_2.notes;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.JoinColumn;
+
+import com.project1_sd_2.user.User; // Import User table
+
+/**
+ * Notes Table. Interacts with User Table
+ * There may exist many notes to one user.
+ * Thus, this is a many-to-one table (Note to User)
+ * @author Isaiah Pridie
+ * And with much help from springboot_unit2_2_onetomany/Laptops/Laptop.java
+ */
+
+@Entity
+public class Note {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    // Table columns:
+    private int id;             // Note ID
+    private int parentId;       // ID of the note that this note is replying to
+//    private int userId;         // Creator of note
+    private boolean isRoot;     // True if note is for a Pin i.e. not a response.   False otherwise
+    private String note;
+    private boolean isFlagged;  // True if moderation intervention is requested.   False otherwise
+    private int likeCount;
+    private int dislikeCount;
+
+
+
+    /*
+     * @ManyToOne:  There (can) exist many notes per user. Thus Note to User is a ManyToOne relationship
+     *
+     * @JoinColumn(name = "userId"):  Join key column (id) from the User Table to the Note Table.
+     *                                Create a column named "userId" in the Note Table.
+     */
+    @ManyToOne   // Many notes to one user
+    @JoinColumn(name = "userId")
+    private User user;
+
+
+    // Getters and Setters:
+
+    public User getUser() { return user; }      // Pull in a user from User Table
+    public void setUser(User user) { this.user = user; }
+
+
+    public int getId() { return id; }
+    public void setId(int id) {this.id = id; }
+
+    public int getParentId() { return parentId; }
+    public void setParentId(int parentId) { this.parentId = parentId; }
+
+    public boolean getIsRoot() { return isRoot; }
+    public void setIsRoot(boolean isRoot) {this.isRoot = isRoot; }
+
+    public String getNote() { return note; }
+    public void setNote(String note) { this.note = note; }
+
+    public boolean getIsFlagged() { return isFlagged; }
+    public void setIsFlagged(boolean isFlagged) { this.isFlagged = isFlagged; }
+
+    public int getLikeCount() { return likeCount; }
+    public void setLikeCount(int likeCount) { this.likeCount = likeCount; }
+
+    public int getDislikeCount() { return dislikeCount; }
+    public void setDislikeCount(int dislikeCount) { this.dislikeCount = dislikeCount; }
+
+}

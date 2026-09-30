@@ -1,0 +1,131 @@
+READ ME:
+
+Each one of these headers is a different request put inside a folder in Yaak. 
+From what I know, there is not a clean way to export a folder from Yaak. 
+Some methods are expected to return successes while many are expected to return failures or nulls. 
+  - An output saying "failure" does not mean that the code is wrong. 
+    - A failure can be from trying to create a duplicate name or email, or trying to call methods reserved for mods or admin
+
+
+
+GET http://localhost:8080/users/2
+  {
+    "name": "Isaiah Pridie",
+    "password": "password",
+    "email": "ipridie@gmail.com"
+  }
+
+POST http://localhost:8080/user/signup
+  {
+    "name": "Isaiah Smith",
+    "password": "password",
+    "email": "notIpridie@gmail.com",
+    "userType": "A"
+  }
+
+POST http://localhost:8080/user/signup
+  {
+    "name": "Isaiah Pridie",
+    "password": "differentPassword",
+    "email": "ipridie@gmail.com",
+    "userType": "M"
+  }
+
+POST http://localhost:8080/user/login
+  {
+    "name": "Marcus Theaters",
+    "password": "NotSecure",
+    "email": "someMovie@gameStop.gov",
+    "userType": "E"
+  }
+
+POST http://localhost:8080/user/login
+  {
+    "name": "Marcus Theaters",
+    "password": "NotSecure",
+    "email": "someMovie@gameStop.gov"
+  }
+
+POST http://localhost:8080/user/login
+  {
+    "name": "Isaiah Pridie",
+    "password": "password",
+    "email": "ipridie@gmail.com"
+  }
+
+POST http://localhost:8080/user/login
+  {
+    "name": "Isaiah Pridie",
+    "password": "wrongPassword",
+    "email": "ipridie@gmail.com"
+  }
+
+POST http://localhost:8080/user/signup
+  {
+    "name": "William",
+    "password": "bigWilliam",
+    "email": "wbig@gmail.com"
+  }
+
+POST http://localhost:8080/user/signup
+  {
+    "name": "I'm just a girl",
+    "password": "In the world",
+    "email": ".com"
+  }
+
+GET http://localhost:8080/users
+
+
+GET http://localhost:8080/users/1
+
+
+PUT http://localhost:8080/users/2
+  {
+    "name": "Isaiah Pridie",
+    "password": "changedPassword",
+    "email": "ipridie@gmail.com"
+  }
+
+POST http://localhost:8080/user/login
+  {
+    "name": "Isaiah Pridie",
+    "password": "password",
+    "email": "ipridie@gmail.com"
+  }
+
+POS Thttp://localhost:8080/user/login
+  {
+    "name": "Isaiah Pridie",
+    "password": "changedPassword",
+    "email": "ipridie@gmail.com"
+  }
+
+PUT http://localhost:8080/mods/1/users/2
+  {
+    "name": "Isaiah Pridie",
+    "password": "changedPassword",
+    "email": "ipridie@gmail.com",
+    "userType": "M"
+  }
+
+PUT http://localhost:8080/mods/2/users/4
+  {
+    "name": "William",
+    "password": "bigWilliam",
+    "email": "williamBig@gmail.com"
+  }
+
+GET http://localhost:8080/users
+
+
+DELETE http://localhost:8080/mods/1/users/4
+
+
+GET http://localhost:8080/users
+ 
+
+DELETE http://localhost:8080/users/3
+
+
+GET http://localhost:8080/users

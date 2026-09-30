@@ -32,7 +32,7 @@
         app:layout_constraintHorizontal_bias="0.498"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/forgotPasswordBtn"
-        app:layout_constraintVertical_bias="0.117" />
+        app:layout_constraintVertical_bias="0.237" />
 
     <EditText
         android:id="@+id/emailTextBox"
@@ -71,4 +71,12 @@
         app:layout_constraintHorizontal_bias="0.335"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/passwordTextBox" />
+
+    <TextView
+        android:id="@+id/loginErrBox"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="invisible"
+        tools:layout_editor_absoluteX="99dp"
+        tools:layout_editor_absoluteY="478dp" />
 </androidx.constraintlayout.widget.ConstraintLayout>

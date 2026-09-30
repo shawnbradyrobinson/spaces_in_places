@@ -1,10 +1,14 @@
 package com.example.project1_sd_2;
 
+import static android.view.View.VISIBLE;
+
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -12,18 +16,21 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.android.volley.toolbox.Volley;
 
 import org.json.JSONException;
 import org.json.JSONObject;
 
 public class ForgotPasswordActivity extends AppCompatActivity {
     private String URL = "http://10.0.2.2:8080/users";
+    private EditText emailBox;
+    private EditText createNewPswd;
+    private EditText confirmPswd;
+    private Button resetPswd;
+    private TextView errBox;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,16 +39,20 @@ public class ForgotPasswordActivity extends AppCompatActivity {
         setContentView(R.layout.activity_forgot_password);
 
         /* initiate buttons */
-        EditText createNewPswd = findViewById(R.id.newPasswordBox);
-        EditText confirmPswd = findViewById(R.id.confirmPasswordBox);
-        Button resetPswd = findViewById(R.id.resetPasswordBtn);
+        emailBox = findViewById(R.id.fpEmailBox);
+        createNewPswd = findViewById(R.id.newPasswordBox);
+        confirmPswd = findViewById(R.id.confirmPasswordBox);
+        resetPswd = findViewById(R.id.resetPasswordBtn);
+        errBox = findViewById(R.id.fpErrBox);
 
         resetPswd.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view){
                 String newPswd = createNewPswd.getText().toString();
                 if (!newPswd.equals(confirmPswd.getText().toString())){
-                    //TODO: error message
+                    String err = "Passwords do not match. Please re-enter.";
+                    errBox.setVisibility(VISIBLE);
+                    errBox.setText(err);
                 }
                 else {
                     JSONObject body = new JSONObject();
@@ -78,14 +89,17 @@ public class ForgotPasswordActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(JSONObject jsonObject) {
                         Log.d("Reset worked", jsonObject.toString());
-                        //TODO: intent -> return to login page
+                        Intent resetIntent = new Intent(ForgotPasswordActivity.this, LogInActivity.class);
+                        startActivity(resetIntent);
                     }
                 },
                 new Response.ErrorListener() {
                     @Override
                     public void onErrorResponse(VolleyError volleyError) {
                         Log.e("Volley Error", volleyError.toString());
-                        //TODO: error msg
+                        errBox.setVisibility(VISIBLE);
+                        String err = "Error resetting password. Please try again.";
+                        errBox.setText(err);
                     }
                 }
         ){};

@@ -1,5 +1,8 @@
 package com.example.project1_sd_2;
 
+import static android.view.View.INVISIBLE;
+import static android.view.View.VISIBLE;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
@@ -31,7 +34,7 @@ public class LogInActivity extends AppCompatActivity {
     private TextView forgotPswd;
     private Button loginBtn;
     private String URL = "http://10.0.2.2:8080/users";
-    //TODO: error box
+    private TextView errBox;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,6 +47,7 @@ public class LogInActivity extends AppCompatActivity {
         pswdBox = findViewById(R.id.passwordTextBox);
         forgotPswd = findViewById(R.id.forgotPasswordBtn);
         loginBtn = findViewById(R.id.loginBtn);
+        errBox = findViewById(R.id.loginErrBox);
 
         /*intents*/
         Intent forgotPswdIntent = new Intent(LogInActivity.this, ForgotPasswordActivity.class);
@@ -84,7 +88,8 @@ private void makeLoginRequest(){
                     @Override
                     public void onResponse(JSONObject response){
                         Log.d("Volley Response", response.toString());
-
+                        errBox.setVisibility(INVISIBLE);
+                        errBox.setText("");
 
                     }
                 },
@@ -93,7 +98,8 @@ private void makeLoginRequest(){
                     public void onErrorResponse(VolleyError error){
                         Log.e("Volley Error", error.toString());
                         String err = "Login Failed. Please try again.";
-
+                        errBox.setVisibility(VISIBLE);
+                        errBox.setText(err);
                     }
                 }
         ){};

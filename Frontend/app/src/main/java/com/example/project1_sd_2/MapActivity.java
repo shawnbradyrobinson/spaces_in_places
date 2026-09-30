@@ -2,6 +2,8 @@ package com.example.project1_sd_2;
 
 import android.content.Context;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -49,19 +51,6 @@ public class MapActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
         //MAP CACHE STUFF
         Context ctx = getApplicationContext();
         org.osmdroid.config.IConfigurationProvider config = Configuration.getInstance();
@@ -70,11 +59,11 @@ public class MapActivity extends AppCompatActivity {
 
         String customUA = "SpacesInPlacesApp/1.0 (contact: shawnr@iastate.edu)";
         config.setUserAgentValue(customUA);
-       // config.setUserAgentHttpHeader(customUA);
+        // config.setUserAgentHttpHeader(customUA);
 
 
         //Set custom User-Agent
-       // config.setUserAgentValue("spacesinplaces_user/1.0 (shawnr@iastate.edu)");
+        // config.setUserAgentValue("spacesinplaces_user/1.0 (shawnr@iastate.edu)");
 
         //Set map cahce path to internal app storage
         config.setOsmdroidBasePath(ctx.getCacheDir());
@@ -105,6 +94,38 @@ public class MapActivity extends AppCompatActivity {
 
         //force map to refresh
         main_map.invalidate();
+
+
+        Button add_pin_button = findViewById(R.id.add_pin_button);
+
+
+
+        add_pin_button.setOnClickListener(new View.OnClickListener() {
+            AddPinDialogFragment fragment = new AddPinDialogFragment();
+            @Override
+            public void onClick(View v) {
+//                public void onPinSave(String title){
+//                    //Get the coords
+//
+//                    //Create osmdroid marker
+//
+//                    //add marker to map
+//
+//                }
+                AddPinDialogFragment fragment = new AddPinDialogFragment();
+                fragment.show(getSupportFragmentManager(), "AddPinDialogFragment");
+            }
+        });
+
+
+
+
+
+
+
+
+
+
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());

@@ -23,8 +23,8 @@ import org.json.JSONObject;
 
 public class AdminActivity extends AppCompatActivity {
 
-    String URL_JSON_OBJECT = "http://10.0.2.2:8080/user";
-
+   String URL_JSON_OBJECT = "http://10.0.2.2:8080/user";
+    //String URL_JSON_OBJECT = ApiConfig.BASE_URL + "/user";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -89,7 +89,7 @@ public class AdminActivity extends AppCompatActivity {
 
     private void deleteUserRequest(String user_todelete_id){
         String full_URL = URL_JSON_OBJECT + "/" + user_todelete_id;
-
+        Log.d("Delete URL", full_URL);
         JsonObjectRequest deleteReq = new JsonObjectRequest(
                 Request.Method.DELETE,
                 full_URL,

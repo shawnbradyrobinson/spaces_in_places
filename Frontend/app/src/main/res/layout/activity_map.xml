@@ -12,11 +12,27 @@
 
 <org.osmdroid.views.MapView
     android:id="@+id/map_view"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_width="500dp"
+    android:layout_height="500dp">
 
 </org.osmdroid.views.MapView>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal">
+    <Button
+        android:id="@+id/add_pin_button"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:text="add a pin">
+    </Button>
 
+    <Button
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+    </Button>
+</LinearLayout>
 
 </LinearLayout>
 

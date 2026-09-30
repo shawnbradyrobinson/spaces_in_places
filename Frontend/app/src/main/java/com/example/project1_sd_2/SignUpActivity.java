@@ -24,7 +24,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 public class SignUpActivity extends AppCompatActivity {
-    String URL_JSON_OBJECT = "http://10.0.2.2:8080/user";
+    String URL_JSON_OBJECT = ApiConfig.BASE_URL +"/users/signup";
     JSONObject userBody;
 
     @Override

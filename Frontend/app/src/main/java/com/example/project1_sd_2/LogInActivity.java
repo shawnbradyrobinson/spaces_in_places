@@ -33,7 +33,7 @@ public class LogInActivity extends AppCompatActivity {
     private EditText pswdBox;
     private TextView forgotPswd;
     private Button loginBtn;
-    private String URL = "http://10.0.2.2:8080/users";
+    private String URL = "http://coms-3090-004.class.las.iastate.edu:8080/users/email";
     private TextView errBox;
 
     @Override
@@ -90,7 +90,8 @@ private void makeLoginRequest(){
                         Log.d("Volley Response", response.toString());
                         errBox.setVisibility(INVISIBLE);
                         errBox.setText("");
-
+                        startActivity(new Intent(LogInActivity.this, MapActivity.class));
+                        //TODO: send JSONObject bundled with login (to get to right account)
                     }
                 },
                 new Response.ErrorListener(){

@@ -2,49 +2,112 @@
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:layout_width="500dp"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/create_pin_background"
+    >
     <TextView
         android:id="@+id/create_pin_header"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:text="Create Pin"
-        android:textSize="20dp">
+        android:textSize="20sp">
     </TextView>
 
     <EditText
-        android:id="@+id/pin_title"
+        android:id="@+id/create_pin_pin_title"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:hint="Pin Title"
+        android:importantForAutofill="no"
+        android:handwritingBoundsOffsetTop="0dp"
+        tools:targetApi="o"
         >
 
     </EditText>
 
     <EditText
-        android:id="@+id/pin_description_for_note"
+        android:id="@+id/create_pin_description_for_note"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:hint="description">
+        android:layout_height="wrap_content"
+        android:hint="description"
+        android:importantForAutofill="no"
+        android:handwritingBoundsOffsetTop="0dp"
+        tools:targetApi="o"
+        >
 
     </EditText>
 
+
+
+
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Filter"
+        android:textSize="20dp">
+    </TextView>
+
+    <RadioGroup
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="2dp">
+        <RadioButton
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Sports">
+
+        </RadioButton>
+
+        <RadioButton
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="School">
+
+        </RadioButton>
+
+        <RadioButton
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Hobbies">
+
+        </RadioButton>
+
+        <RadioButton
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Social">
+
+        </RadioButton>
+
+    </RadioGroup>
+
+
+
+
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="horizontal">
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="end">
         <Button
             android:id="@+id/add_pin_cancel_button"
-            android:layout_height="match_parent"
-            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_width="wrap_content"
             android:text="CANCEL">
 
         </Button>
         <Button
             android:id="@+id/add_pin_create_button"
-            android:layout_height="match_parent"
-            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_width="wrap_content"
             android:text="CREATE">
 
         </Button>

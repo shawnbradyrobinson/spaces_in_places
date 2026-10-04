@@ -30,11 +30,11 @@ import org.osmdroid.views.MapView;
 
 public class MapActivity extends AppCompatActivity {
 
-    // Add this as a field or local variable, then setTileSource(CARTO_POSITRON) instead of TileSourceFactory.MAPNIK
+
     private static final org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase OPENTOPOMAP =
             new XYTileSource(
                     "OpenTopoMap",
-                    0, 17,            // max zoom this source supports
+                    0, 17,
                     256,
                     ".png",
                     new String[]{

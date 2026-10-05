@@ -71,7 +71,7 @@ public class JsonArrReqActivity extends AppCompatActivity {
                 new Response.Listener<JSONArray>() {
                     @Override
                     public void onResponse(JSONArray response) {
-                        //Log the error details
+                        //Log the  details
                         Log.d("Volley Response", response.toString());
                         //String err = "Failed to load data. Please try again"
                         //Show an error message in the UI

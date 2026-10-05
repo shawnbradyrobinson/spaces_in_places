@@ -24,8 +24,6 @@ public class Note {
     // Table columns:
     private int id;             // Note ID
     private Integer parentId;       // ID of the note that this note is replying to
-//    private int pinId;          // Pin note is on
-//    private int userId;         // Creator of note
 //    private boolean isRoot;     // True if note is for a Pin i.e. not a response.   False otherwise
     private int likeCount;
     private int dislikeCount;
@@ -54,6 +52,8 @@ public class Note {
     public User getUser() { return user; }      // Pull in a user from User Table
     public void setUser(User user) { this.user = user; }
 
+//    public int getPinId() { return pinId; }
+//    public void setPinId() { this.pinId = pinId;}
 
     public int getId() { return id; }
     public void setId(int id) {this.id = id; }

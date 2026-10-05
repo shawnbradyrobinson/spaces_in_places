@@ -23,25 +23,30 @@ public class Note {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     // Table columns:
     private int id;             // Note ID
-    private int parentId;       // ID of the note that this note is replying to
+    private Integer parentId;       // ID of the note that this note is replying to
+//    private int pinId;          // Pin note is on
 //    private int userId;         // Creator of note
-    private boolean isRoot;     // True if note is for a Pin i.e. not a response.   False otherwise
-    private String note;
-    private boolean isFlagged;  // True if moderation intervention is requested.   False otherwise
+//    private boolean isRoot;     // True if note is for a Pin i.e. not a response.   False otherwise
     private int likeCount;
     private int dislikeCount;
+    private boolean isFlagged;  // True if moderation intervention is requested.   False otherwise
+    private String note;
 
 
 
     /*
      * @ManyToOne:  There (can) exist many notes per user. Thus Note to User is a ManyToOne relationship
      *
-     * @JoinColumn(name = "userId"):  Join key column (id) from the User Table to the Note Table.
-     *                                Create a column named "userId" in the Note Table.
+     * @JoinColumn(name = "userId"):  Creates a foreign key column called "userId" from the User Table into
+     *                                the Note Table. References primary key of the User Table (id).
      */
-    @ManyToOne   // Many notes to one user
+    @ManyToOne   // Many notes to one User
     @JoinColumn(name = "userId")
     private User user;
+
+//    @ManyToOne  // Many notes to one Pin
+//    @JoinColumn(name = "pinId")
+//    private Pin pin;
 
 
     // Getters and Setters:
@@ -56,8 +61,8 @@ public class Note {
     public int getParentId() { return parentId; }
     public void setParentId(int parentId) { this.parentId = parentId; }
 
-    public boolean getIsRoot() { return isRoot; }
-    public void setIsRoot(boolean isRoot) {this.isRoot = isRoot; }
+//    public boolean getIsRoot() { return isRoot; }
+//    public void setIsRoot(boolean isRoot) {this.isRoot = isRoot; }
 
     public String getNote() { return note; }
     public void setNote(String note) { this.note = note; }

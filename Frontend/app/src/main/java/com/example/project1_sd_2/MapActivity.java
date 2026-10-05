@@ -96,7 +96,10 @@ public class MapActivity extends AppCompatActivity {
         main_map.invalidate();
 
 
-        Button add_pin_button = findViewById(R.id.add_pin_button);
+        Button add_pin_button = findViewById(R.id.map_act_add_pin_button);
+        Button get_pins_button = findViewById(R.id.map_act_get_pins_button);
+        Button delete_pin_button = findViewById(R.id.map_act_delete_pin_button);
+        Button change_pin_button = findViewById(R.id.map_act_edit_pin_button);
 
 
 
@@ -116,14 +119,6 @@ public class MapActivity extends AppCompatActivity {
                 fragment.show(getSupportFragmentManager(), "AddPinDialogFragment");
             }
         });
-
-
-
-
-
-
-
-
 
 
 

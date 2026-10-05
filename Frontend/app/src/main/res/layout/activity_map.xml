@@ -12,27 +12,81 @@
 
 <org.osmdroid.views.MapView
     android:id="@+id/map_view"
-    android:layout_width="500dp"
-    android:layout_height="500dp">
+    android:layout_width="match_parent"
+    android:layout_height="300dp">
 
 </org.osmdroid.views.MapView>
 <LinearLayout
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="horizontal">
+    android:layout_height="100dp"
+    android:orientation="horizontal"
+    android:padding="10dp">
     <Button
-        android:id="@+id/add_pin_button"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:text="add a pin">
+        android:id="@+id/map_act_add_pin_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="+">
+    </Button>
+    <Button
+        android:id="@+id/map_act_get_pins_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="GET">
+    </Button>
+    <Button
+        android:id="@+id/map_act_delete_pin_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="X">
+    </Button>
+    <Button
+        android:id="@+id/map_act_edit_pin_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="CHANGE">
     </Button>
 
-    <Button
-        android:layout_width="match_parent"
-        android:layout_height="match_parent">
-
-    </Button>
 </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:orientation="vertical">
+        <TextView
+            android:id="@+id/create_pin_testing_text"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:text="text will be replaced with get pin info!">
+        </TextView>
+<!--        <TextView-->
+<!--            android:layout_width="match_parent"-->
+<!--            android:layout_height="50dp"-->
+<!--            android:text="DELETE">-->
+
+<!--        </TextView>-->
+        <EditText
+            android:id="@+id/pin_id_for_delete_field"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:hint="id for deletion">
+
+        </EditText>
+
+<!--        <TextView-->
+<!--            android:layout_width="match_parent"-->
+<!--            android:layout_height="25dp"-->
+<!--            android:text="CHANGE">-->
+
+<!--        </TextView>-->
+        <EditText
+            android:id="@+id/pin_id_for_edit_field"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:hint="id for edit">
+
+        </EditText>
+
+
+    </LinearLayout>
 
 </LinearLayout>
 

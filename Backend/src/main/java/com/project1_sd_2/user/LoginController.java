@@ -5,6 +5,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.servlet.http.HttpSession;    // Isaiah did this. But if it is wrong, Mar did it  :)
+
 /**
  * Handles user login.
  */
@@ -22,8 +24,8 @@ public class LoginController {
             "{\"message\":\"failure\", \"reason\":\"banned\"}";
 
     // Log in a user
-    @PostMapping(path = "/users/login")
-    String login(@RequestBody User loginRequest) {
+    @PostMapping(path = "/user/login")
+    String login(@RequestBody User loginRequest, HttpSession userSession) {
 
         // Make sure a request was actually sent
         if (loginRequest == null) {
@@ -52,6 +54,11 @@ public class LoginController {
         if (!user.getPassword().equals(loginRequest.getPassword())) {
             return failure;
         }
+
+        // Syntax:
+            // request.setAttribute("name", "value");
+            // Object val = request.getAttribute("name");
+        userSession.setAttribute("keepUserId", user.getId());
 
         return success;
     }

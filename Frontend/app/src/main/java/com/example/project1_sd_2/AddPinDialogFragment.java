@@ -29,6 +29,7 @@ import android.widget.EditText;
 import android.view.WindowManager;
 import android.widget.RadioGroup;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
@@ -115,11 +116,6 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
 
 
 
-
-        //FIXING WHERE THE TOOLBAR SHOWS UP -- SEE MORE INFO BELOW
-        disableFloatingToolBar(create_pin_title_field);
-        disableFloatingToolBar(create_pin_description_field);
-
         create_pin_title_field.clearFocus();
         create_pin_description_field.clearFocus();
         view.requestFocus();
@@ -158,11 +154,25 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
 
                 int selected_index = create_pin_base_filter_radio_group.getCheckedRadioButtonId();
 
-
+                String convert_index = String.valueOf(selected_index);
+                String pin_name = create_pin_title_field.getText().toString();
 
                 //Assembling the gathered information into a body request
                 JSONObject pin_body = new JSONObject();
+                try{
+                    pin_body.put("PinName", pin_name);
+                    pin_body.put("Pin_Long", "42");
+                    pin_body.put("Pin_Lat", "52");
+                    pin_body.put("UserId", "77");
+                    pin_body.put("NoteParentId", "100");
+                    pin_body.put("FilterId", convert_index);
+                }catch(JSONException e){
+                    e.printStackTrace();
+                }
 
+
+                createPinObjRequest(pin_body);
+                dismiss();
             }
         });
 

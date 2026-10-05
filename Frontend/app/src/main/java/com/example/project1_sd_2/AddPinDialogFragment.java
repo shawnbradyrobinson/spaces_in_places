@@ -9,9 +9,15 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.DialogFragment;
+
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonObjectRequest;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import androidx.fragment.app.Fragment;
 
+import android.util.Log;
 import android.view.ActionMode;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -21,6 +27,10 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.view.WindowManager;
+import android.widget.RadioGroup;
+
+import org.json.JSONException;
+import org.json.JSONObject;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -35,7 +45,7 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
     }
 
     private OnPinSaveListener listener;
-
+    private String URL_JSON_OBJECT = ApiConfig.BASE_URL + "/pins";
 
 
 
@@ -102,9 +112,9 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
         EditText create_pin_title_field = view.findViewById(R.id.create_pin_pin_title);
         EditText create_pin_description_field = view.findViewById(R.id.create_pin_description_for_note);
 
-        //FIXING WHERE THE TOOLBAR SHOWS UP -- SEE MORE INFO BELOW
-        disableFloatingToolBar(create_pin_title_field);
-        disableFloatingToolBar(create_pin_description_field);
+        RadioGroup create_pin_base_filter_radio_group = view.findViewById(R.id.create_pin_base_filter_radio_group);
+
+
 
         create_pin_title_field.clearFocus();
         create_pin_description_field.clearFocus();
@@ -142,7 +152,27 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
                 EditText create_pin_title_field = view.findViewById(R.id.create_pin_pin_title);
                 EditText create_pin_description_field = view.findViewById(R.id.create_pin_description_for_note);
 
+                int selected_index = create_pin_base_filter_radio_group.getCheckedRadioButtonId();
 
+                String convert_index = String.valueOf(selected_index);
+                String pin_name = create_pin_title_field.getText().toString();
+
+                //Assembling the gathered information into a body request
+                JSONObject pin_body = new JSONObject();
+                try{
+                    pin_body.put("PinName", pin_name);
+                    pin_body.put("Pin_Long", "42");
+                    pin_body.put("Pin_Lat", "52");
+                    pin_body.put("UserId", "77");
+                    pin_body.put("NoteParentId", "100");
+                    pin_body.put("FilterId", convert_index);
+                }catch(JSONException e){
+                    e.printStackTrace();
+                }
+
+
+                createPinObjRequest(pin_body);
+                dismiss();
             }
         });
 
@@ -256,6 +286,30 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
         };
     }
 
+
+    private void createPinObjRequest(JSONObject assembled_body){
+        JsonObjectRequest createPinObjReq = new JsonObjectRequest(
+                Request.Method.POST,
+                URL_JSON_OBJECT,
+                assembled_body,
+                new Response.Listener<JSONObject>() {
+                    @Override
+                    public void onResponse(JSONObject jsonObject) {
+                        Log.d("pin post worked", jsonObject.toString());
+                    }
+                },
+
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+                        Log.e("Volley error - pin creation", volleyError.toString());
+                    }
+                }
+
+
+        ){};
+        VolleySingleton.getInstance(getActivity().getApplicationContext()).addToRequestQueue(createPinObjReq);
+    }
 
 
 }

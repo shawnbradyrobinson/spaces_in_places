@@ -22,7 +22,7 @@ public class LoginController {
             "{\"message\":\"failure\", \"reason\":\"banned\"}";
 
     // Log in a user
-    @PostMapping(path = "/user/login")
+    @PostMapping(path = "/users/login")
     String login(@RequestBody User loginRequest) {
 
         // Make sure a request was actually sent

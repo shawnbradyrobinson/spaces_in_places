@@ -20,8 +20,10 @@ import androidx.preference.PreferenceManager;
 import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.osmdroid.api.IMapController;
@@ -197,16 +199,16 @@ public class MapActivity extends AppCompatActivity {
 
 
     private void getPinsObjRequest(){
-        JsonObjectRequest getPinsObjReq = new JsonObjectRequest(
+        JsonArrayRequest getPinsObjReq = new JsonArrayRequest(
                 URL_JSON_OBJECT,
                 //body empty for GET
-                new Response.Listener<JSONObject>(){
+                new Response.Listener<JSONArray>(){
 
                     @Override
-                    public void onResponse(JSONObject jsonObject) {
-                        Log.d("pin get worked", jsonObject.toString());
+                    public void onResponse(JSONArray jsonArray) {
+                        Log.d("pin get worked", jsonArray.toString());
 
-                        testing_text.setText(jsonObject.toString());
+                        testing_text.setText(jsonArray.toString());
 
                     }
                 },
@@ -230,7 +232,7 @@ public class MapActivity extends AppCompatActivity {
         Log.d("EDIT PIN URL", full_URL);
 
         JsonObjectRequest pinEditReq = new JsonObjectRequest(
-                Request.Method.PATCH,
+                Request.Method.PUT,
                 full_URL,
                 patch_body,
                 new Response.Listener<JSONObject>() {

@@ -39,7 +39,7 @@ public class Note {
      *                                the Note Table. References primary key of the User Table (id).
      */
     @ManyToOne   // Many notes to one User
-    @JoinColumn(name = "userId")
+    @JoinColumn(name = "user_id")
     private User user;
 
 //    @ManyToOne  // Many notes to one Pin
@@ -58,8 +58,8 @@ public class Note {
     public int getId() { return id; }
     public void setId(int id) {this.id = id; }
 
-    public int getParentId() { return parentId; }
-    public void setParentId(int parentId) { this.parentId = parentId; }
+    public Integer getParentId() { return parentId; }
+    public void setParentId(Integer parentId) { this.parentId = parentId; }
 
 //    public boolean getIsRoot() { return isRoot; }
 //    public void setIsRoot(boolean isRoot) {this.isRoot = isRoot; }

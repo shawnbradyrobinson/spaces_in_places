@@ -1,6 +1,12 @@
-com\project1_sd_2\Main.class
-com\project1_sd_2\user\LoginController.class
 com\project1_sd_2\user\UserController.class
 com\project1_sd_2\user\SignUpController.class
 com\project1_sd_2\user\UserRepository.class
+com\project1_sd_2\pin\PinRepository.class
+com\project1_sd_2\pin\Pin.class
+com\project1_sd_2\notes\NoteRepository.class
+com\project1_sd_2\pin\PinController.class
+com\project1_sd_2\notes\NoteController.class
 com\project1_sd_2\user\User.class
+com\project1_sd_2\Main.class
+com\project1_sd_2\notes\Note.class
+com\project1_sd_2\user\LoginController.class

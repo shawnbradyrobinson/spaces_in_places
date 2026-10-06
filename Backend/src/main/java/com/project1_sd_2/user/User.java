@@ -20,7 +20,7 @@ public class User {
     // Table Columns:
     private int id;             // User ID
     private String name;        // User Name
-    @JsonIgnore // If a user object is sent to frontend, do NOT send password
+    // @ // JsonIgnore // If a user object is sent to frontend, do NOT send password
     private String password;    // User Password
     private String email;       // User Email
     private char userType;      // User Type                U = Default, M = Mod, A = Admin, D = Deleted, B = Banned

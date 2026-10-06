@@ -90,7 +90,7 @@ private void makeLoginRequest(){
                         Log.d("Volley Response", response.toString());
                         errBox.setVisibility(INVISIBLE);
                         errBox.setText("");
-                        startActivity(new Intent(LogInActivity.this, MapActivity.class));
+                        startActivity(new Intent(LogInActivity.this, AddNoteActivity.class));
                         //TODO: send JSONObject bundled with login (to get to right account)
                     }
                 },

@@ -8,13 +8,17 @@ import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.preference.PreferenceManager;
 
 import com.android.volley.Request;
@@ -28,12 +32,17 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.osmdroid.api.IMapController;
 import org.osmdroid.config.Configuration;
+import org.osmdroid.events.MapEventsReceiver;
+import org.osmdroid.tileprovider.tilesource.ITileSource;
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
 import org.osmdroid.tileprovider.tilesource.XYTileSource;
 import org.osmdroid.util.GeoPoint;
 import org.osmdroid.views.MapView;
+import org.osmdroid.views.overlay.MapEventsOverlay;
+import org.osmdroid.views.overlay.Marker;
 
 import java.net.URL;
+import java.util.Locale;
 
 /**
  * Sort of imagining this as the "main hub" after successful login of a user
@@ -46,6 +55,8 @@ import java.net.URL;
 
 public class MapActivity extends AppCompatActivity {
 
+    private GeoPoint selectedLocation = null;
+    private Marker tempMarker = null;
 
     private static final org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase OPENTOPOMAP =
             new XYTileSource(
@@ -61,6 +72,35 @@ public class MapActivity extends AppCompatActivity {
                     "© OpenStreetMap contributors, SRTM | © OpenTopoMap (CC-BY-SA)"
             );
 
+    private static final org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase CARTO_VOYAGER = new XYTileSource(
+            "CartoDB_Voyager",
+            0, 19,
+            256,
+            ".png",
+            new String[]{
+                    "https://a.basemaps.cartocdn.com/rastertiles/voyager/",
+                    "https://b.basemaps.cartocdn.com/rastertiles/voyager/",
+                    "https://c.basemaps.cartocdn.com/rastertiles/voyager/", "https://d.basemaps.cartocdn.com/rastertiles/voyager/"
+
+
+            },
+            "© OpenStreetMap contributors, © CARTO"
+    );
+
+    private static final org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase OSM_HUMANITARIAN =
+            new XYTileSource(
+                    "OSM_HOT",
+                    0, 19,
+                    256,
+                    ".png",
+                    new String[]{
+                            "https://a.tile.openstreetmap.fr/hot/",
+                            "https://b.tile.openstreetmap.fr/hot/",
+                            "https://c.tile.openstreetmap.fr/hot/"
+                    },
+                    "© OpenStreetMap contributors, Tiles style by Humanitarian OpenStreetMap Team hosted by OpenStreetMap France"
+            );
+    private static final ITileSource MAPNIK = TileSourceFactory.MAPNIK;
     private MapView main_map = null;
     private TextView testing_text;
     private String URL_JSON_OBJECT = ApiConfig.BASE_URL + "/pins";
@@ -84,12 +124,12 @@ public class MapActivity extends AppCompatActivity {
         // config.setUserAgentValue("spacesinplaces_user/1.0 (shawnr@iastate.edu)");
 
         //Set map cahce path to internal app storage
-        config.setOsmdroidBasePath(ctx.getCacheDir());
-        config.setOsmdroidTileCache(new java.io.File(ctx.getCacheDir(), "osmdroid/tiles_v6"));
+        //config.setOsmdroidBasePath(ctx.getCacheDir());
+        //config.setOsmdroidTileCache(new java.io.File(ctx.getCacheDir(), "osmdroid/tiles_v7"));
 
 
 
-
+//        Configuration.getInstance().setUserAgentValue(getPackageName());
 
         //NOTE: Map Config  always has to go before "setContentView" in osmdroid
         EdgeToEdge.enable(this);
@@ -102,7 +142,11 @@ public class MapActivity extends AppCompatActivity {
 
         //main_map.setTileSource(CARTO_POSITRON);
 
-        main_map.setTileSource(OPENTOPOMAP);
+
+       // main_map.setTileSource(MAPNIK);
+       // main_map.setTileSource(CARTO_VOYAGER);
+
+        main_map.setTileSource(OSM_HUMANITARIAN);
         main_map.setMultiTouchControls(true);
 
         IMapController mapController = main_map.getController();
@@ -113,73 +157,107 @@ public class MapActivity extends AppCompatActivity {
         //force map to refresh
         main_map.invalidate();
 
-        testing_text = findViewById(R.id.create_pin_testing_text);
+        //MAP RECEIVER STUFF
+        MapEventsReceiver mapEventsReceiver = new MapEventsReceiver() {
+            @Override
+            public boolean singleTapConfirmedHelper(GeoPoint p) {
+                selectedLocation = p;
+
+                if (tempMarker != null){
+                    main_map.getOverlays().remove(tempMarker);
+                }
+
+                tempMarker = new Marker(main_map);
+                tempMarker.setPosition(p);
+                tempMarker.setIcon(ContextCompat.getDrawable(MapActivity.this, org.osmdroid.library.R.drawable.marker_default));
+                tempMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+                tempMarker.setTitle("Selected Location");
+                tempMarker.setSnippet(String.format(Locale.US, "%.5f, %.5f", p.getLatitude(), p.getLongitude()));
+
+                main_map.getOverlays().add(tempMarker);
+                main_map.invalidate();
+                return true;
+
+
+            }
+
+            @Override
+            public boolean longPressHelper(GeoPoint p) {
+                return false;
+            }
+        };
+
+        MapEventsOverlay overlay = new MapEventsOverlay(mapEventsReceiver);
+        main_map.getOverlays().add(0, overlay);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        //testing_text = findViewById(R.id.create_pin_testing_text);
 
         Button add_pin_button = findViewById(R.id.map_act_add_pin_button);
-        Button get_pins_button = findViewById(R.id.map_act_get_pins_button);
-        Button delete_pin_button = findViewById(R.id.map_act_delete_pin_button);
-        Button change_pin_button = findViewById(R.id.map_act_edit_pin_button);
+        Button filterToggleButton = findViewById(R.id.filter_toggle_button);
+        LinearLayout filterOptions = findViewById(R.id.filter_options);
 
-
-        EditText delete_pin_id_field = findViewById(R.id.pin_id_for_delete_field);
-
-        EditText edit_pin_id_field = findViewById(R.id.pin_id_for_edit_field);
-
-        add_pin_button.setOnClickListener(new View.OnClickListener() {
-            AddPinDialogFragment fragment = new AddPinDialogFragment();
+        filterToggleButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-//                public void onPinSave(String title){
-//                    //Get the coords
-//
-//                    //Create osmdroid marker
-//
-//                    //add marker to map
-//
-//                }
-                AddPinDialogFragment fragment = new AddPinDialogFragment();
+                if (filterOptions.getVisibility() == View.GONE){
+                    //EXPANDING
+                    filterOptions.setVisibility(View.VISIBLE);
+                    filterOptions.setAlpha(0f);
+                    filterOptions.animate().alpha(1f).setDuration(200).start();
+                    filterToggleButton.setText("Filters ^");
+                }else{
+                    //COLLAPSING
+                    filterOptions.animate().alpha(0f).setDuration(150).withEndAction(() -> {
+                                filterOptions.setVisibility(View.GONE);
+                            }).start();
+                    filterToggleButton.setText("Filters v");
+                }
+            }
+        });
+
+
+        //EditText delete_pin_id_field = findViewById(R.id.pin_id_for_delete_field);
+
+       // EditText edit_pin_id_field = findViewById(R.id.pin_id_for_edit_field);
+
+        add_pin_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                AddPinDialogFragment fragment = AddPinDialogFragment.newInstance(
+                        selectedLocation.getLatitude(),
+                        selectedLocation.getLongitude()
+                );
+
                 fragment.show(getSupportFragmentManager(), "AddPinDialogFragment");
             }
         });
 
-        get_pins_button.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                getPinsObjRequest();
-            }
-        });
+        WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
 
-        delete_pin_button.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String set_id = delete_pin_id_field.getText().toString();
+        insetsController.setAppearanceLightStatusBars(true);
 
-                deletePinObjRequest(set_id);
-            }
-        });
 
-        change_pin_button.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                JSONObject patchBody = new JSONObject();
-                String set_id = edit_pin_id_field.getText().toString();
-
-                try{
-                    patchBody.put("PinName", "CHANGED");
-                }catch(JSONException e){
-                    e.printStackTrace();
-                }
-
-                editPinObjRequest(set_id, patchBody);
-
-            }
-        });
-
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+//        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+//            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+//            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+//            return insets;
+//        });
     }
     @Override
     protected void onResume(){
@@ -281,4 +359,48 @@ public class MapActivity extends AppCompatActivity {
         VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(pinDeleteReq);
     }
 
+    public void addPermMarker(GeoPoint point, String title){
+        //Remove temporary marker
+        if(tempMarker != null){
+            main_map.getOverlays().remove(tempMarker);
+            tempMarker = null;
+        }
+
+        //Add permanent
+        Marker permMarker = new Marker(main_map);
+        permMarker.setPosition(point);
+        permMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+        permMarker.setTitle(title);
+
+        main_map.getOverlays().add(permMarker);
+        main_map.invalidate();
+
+        //Reset selection state
+        selectedLocation = null ;
+    }
+
+    public void onPinSave(String title, double lat, double lng){
+        GeoPoint point = new GeoPoint(lat, lng);
+
+        if (tempMarker != null){
+            main_map.getOverlays().remove(tempMarker);
+            tempMarker = null;
+        }
+
+        //Add permanent
+        Marker permMarker = new Marker(main_map);
+        permMarker.setPosition(point);
+        permMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+        permMarker.setTitle(title);
+
+
+        permMarker.setIcon(ContextCompat.getDrawable(this, org.osmdroid.library.R.drawable.marker_default));
+        permMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+        main_map.getOverlays().add(permMarker);
+        main_map.invalidate();
+
+        //Reset selection state
+        selectedLocation = null ;
+
+    }
 }

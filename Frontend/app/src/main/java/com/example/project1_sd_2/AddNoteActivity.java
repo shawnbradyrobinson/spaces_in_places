@@ -4,6 +4,7 @@ import static android.view.View.INVISIBLE;
 import static android.view.View.VISIBLE;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -67,7 +68,7 @@ public class AddNoteActivity extends AppCompatActivity {
 
                 JSONObject body = new JSONObject();
                 try {
-                    body.put("pinId", Integer.parseInt(noteId));
+                    //body.put("parentId", noteId);
                     body.put("note", noteText);
                     postRequest(body);
                 } catch (JSONException e) {
@@ -84,7 +85,7 @@ public class AddNoteActivity extends AppCompatActivity {
 
                 JSONObject body = new JSONObject();
                 try {
-                    body.put("id", Integer.parseInt(noteId));
+                    body.put("id", noteId);
                     deleteRequest(body);
                 } catch (JSONException e) {
                     e.printStackTrace();
@@ -100,7 +101,7 @@ public class AddNoteActivity extends AppCompatActivity {
 
                 JSONObject body = new JSONObject();
                 try {
-                    body.put("id", Integer.parseInt(noteId));
+                    body.put("id", noteId);
                     body.put("note", noteText);
                     updateRequest(body);
                 } catch (JSONException e) {
@@ -127,6 +128,7 @@ public class AddNoteActivity extends AppCompatActivity {
                     public void onResponse(JSONObject jsonObject) {
                         errBox.setVisibility(INVISIBLE);
                         getNoteView.setText(jsonObject.toString());
+                        Log.d("success", jsonObject.toString());
                     }
                 },
                 new Response.ErrorListener() {
@@ -134,6 +136,7 @@ public class AddNoteActivity extends AppCompatActivity {
                     public void onErrorResponse(VolleyError volleyError) {
                         errBox.setVisibility(VISIBLE);
                         errBox.setText("GET Error");
+                        Log.d("failure", volleyError.toString());
                     }
                 }
         ){};
@@ -143,7 +146,7 @@ public class AddNoteActivity extends AppCompatActivity {
     private void postRequest(JSONObject body) throws JSONException {
         JsonObjectRequest noteRequest = new JsonObjectRequest(
                 Request.Method.POST,
-                ApiConfig.BASE_URL + "/pins/" + body.get("pinId") + "/notes/new",
+                ApiConfig.BASE_URL + "/notes",
                 body,
                 new Response.Listener<JSONObject>() {
                     @Override
@@ -193,7 +196,7 @@ public class AddNoteActivity extends AppCompatActivity {
     private void updateRequest(JSONObject body) throws JSONException {
         JsonObjectRequest noteRequest = new JsonObjectRequest(
                 Request.Method.PATCH,
-                ApiConfig.BASE_URL + "/notes/" + body.get("id"),
+                ApiConfig.BASE_URL + "/notes/edit_note/" + body.get("id"),
                 body,
                 new Response.Listener<JSONObject>() {
                     @Override

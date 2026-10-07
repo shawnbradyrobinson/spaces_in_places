@@ -24,6 +24,7 @@ import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 
 
@@ -79,6 +80,7 @@ public class LogInActivity extends AppCompatActivity {
     /*makes request to backend*/
 private void makeLoginRequest(){
         String email = emailBox.getText().toString();
+        String password = pswdBox.getText().toString();
         String route = URL + "/" + email;
         JsonObjectRequest loginObjReq = new JsonObjectRequest(
               Request.Method.GET,
@@ -88,24 +90,38 @@ private void makeLoginRequest(){
                     @Override
                     public void onResponse(JSONObject response){
                         Log.d("Volley Response", response.toString());
-                        errBox.setVisibility(INVISIBLE);
-                        errBox.setText("");
-                        startActivity(new Intent(LogInActivity.this, AddNoteActivity.class));
-                        //TODO: send JSONObject bundled with login (to get to right account)
+                        try {
+                            if (!password.equals(response.get("password"))) {
+                            loginError("Wrong username or password. Please try again.");
+                            }
+                            else {
+                                loginError("");
+                                startActivity(new Intent(LogInActivity.this, AddNoteActivity.class));
+                                //TODO: send JSONObject bundled with login (to get to right account)
+                            }
+                        }
+                        catch (JSONException e) {
+                            e.printStackTrace();
+                        }
+
                     }
                 },
                 new Response.ErrorListener(){
                     @Override
                     public void onErrorResponse(VolleyError error){
                         Log.e("Volley Error", error.toString());
-                        String err = "Login Failed. Please try again.";
-                        errBox.setVisibility(VISIBLE);
-                        errBox.setText(err);
+                        loginError("Login Failed. Please try again.");
                     }
                 }
         ){};
 
         VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(loginObjReq);
+    }
+    //sets the text in the error box
+    private void loginError(String err) {
+        if (err.isEmpty()) errBox.setVisibility(INVISIBLE);
+        else errBox.setVisibility(VISIBLE);
+        errBox.setText(err);
     }
 //    private void checkPassword(String pswd, String real_pswd) {
 //        if (!pswd.equals(real_pswd)) {

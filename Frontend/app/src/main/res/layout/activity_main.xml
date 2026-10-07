@@ -1,65 +1,83 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto"
+<FrameLayout
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:padding="40dp"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="0dp"
     android:orientation="vertical"
+    android:fitsSystemWindows="false"
     android:layout_gravity="center_horizontal"
     tools:context=".MainActivity">
 
-    <TextView
-        android:id="@+id/welcome_title"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="PROJECT 1_SD_2"
-        android:textSize="36sp"
-        android:paddingTop="10dp"
-        android:paddingBottom="25dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+    <ImageView
+        android:id="@+id/backgroundImage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:src="@drawable/background1">
+
+    </ImageView>
 
 
-    <TextView
-        android:id="@+id/welcome_subtitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="(we're working on a better name, we promise)"
-        android:textSize="18sp">
-
-    </TextView>
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingTop="100dp"
+        android:paddingTop="25dp"
         android:layout_gravity="center_horizontal"
         >
 
-        <Button
-            android:id="@+id/login_button"
+        <TextView
+            android:id="@+id/welcome_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="LOG IN"
-            android:layout_gravity="center_horizontal"
+            android:text="SpacesInPlaces"
+            android:textSize="54sp"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
-            >
 
-        </Button>
-
-        <Button
-            android:id="@+id/signup_button"
+        <TextView
+            android:id="@+id/welcome_subtitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="SIGN UP"
-            android:padding="15dp"
-            android:layout_gravity="center_horizontal"
-            >
-        </Button>
+            android:text="drop a pin -- hop right in!"
+            android:textSize="24sp">
+
+        </TextView>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingTop="75dp">
+            <Button
+                android:id="@+id/login_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="LOG IN"
+                android:layout_gravity="center_horizontal"
+
+                >
+
+            </Button>
+
+            <Button
+                android:id="@+id/signup_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="SIGN UP"
+                android:padding="15dp"
+                android:layout_gravity="center_horizontal"
+                >
+            </Button>
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -68,37 +86,6 @@
             android:padding="10dp"
             android:layout_gravity="center_horizontal"
             >
-            <Button
-                android:id="@+id/string_req"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="volley string request">
-
-            </Button>
-
-            <Button
-                android:id="@+id/image_req"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="volley image request">
-
-            </Button>
-
-            <Button
-                android:id="@+id/json_arr_req"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="volley json array request">
-
-            </Button>
-
-            <Button
-                android:id="@+id/json_obj_req"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="volley json obj request">
-
-            </Button>
 
             <Button
                 android:id="@+id/admin_button"
@@ -113,7 +100,7 @@
                 android:id="@+id/map_activity"
                 android:layout_height="wrap_content"
                 android:layout_width="wrap_content"
-                android:text="MAP (work in progress)">
+                android:text="MAP (DELETE B4 DEMO2)">
             </Button>
 
 
@@ -127,4 +114,4 @@
 
 
 
-</LinearLayout>
+</FrameLayout>

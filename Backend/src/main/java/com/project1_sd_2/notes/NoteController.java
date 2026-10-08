@@ -7,7 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import com.project1_sd_2.user.UserRepository;
-import jakarta.servlet.http.HttpSession;
+//import jakarta.servlet.http.HttpSession;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +28,7 @@ public class NoteController {
 
     private static final String success = "{\"message\":\"success\"}";
     private static final String failure = "{\"message\":\"failure\"}";
-    private static final String failureUserSession = "{\"message\":\"failure1\",\"reason\":\"userId_is_null\"}";
+    private static final String failureUserId = "{\"message\":\"failure1\",\"reason\":\"userId_is_null\"}";
     private static final String failure2 = "{\"message\":\"failure2\"}";
     private static final String failureQueue = "{\"message\":\"failure\", \"Reason\":\"ModQueue\"}";
 
@@ -41,24 +41,30 @@ public class NoteController {
 
         For a root note:
         {
-        "parentId": null,
+        "user": { "id": x },
         "note": "Enter note here"
         }
 
         For responding note:
         {
-        "parentId": <integer>
+        "user": { "id": x },
+        "parentId": <integer>,
         "note": "Enter note here"
         }
      */
-    @PostMapping(path = {"/notes/new"})
-    String createNote(@RequestBody Note note, HttpSession userSession) {
+    @PostMapping(path = {"/notes"})
+    String createNote(@RequestBody Note note/*, HttpSession userSession*/) {
 
         // Get user from login. Also ensure a user is using their account
-        Integer userId = (Integer) userSession.getAttribute("keepUserId");      // Yells at me until I make and cast it to Integer
-        if (userId == null) { return failureUserSession; }     // Make sure userSession is still valid
-        User user = userRepository.findById(userId).orElse(null);    // Had to ".orElse(null)" to get error to go again. User cannot be null
-        if (user == null) { return failure2; }
+//        Integer userId = (Integer) userSession.getAttribute("keepUserId");      // Yells at me until I make and cast it to Integer
+//        if (userId == null) { return failureUserSession; }     // Make sure userSession is still valid
+//        User user = userRepository.findById(userId).orElse(null);    // Had to ".orElse(null)" to get error to go again. User cannot be null
+//        if (user == null) { return failure2; }
+
+        User user;
+        Integer userId = (Integer)note.getUser().getId();    // Pull user out of the sent note objects
+        if (userId > 0) { user = userRepository.findById((int)userId); } else { return failureUserId; }
+
 
         // Check if parent note exists
         if (note.getParentId() != null) { // If a non-null noteId was passed in
@@ -100,6 +106,7 @@ public class NoteController {
     List<Note> getAllNotes() {
         return noteRepository.findAll();
     }
+
 
     // Get a specific number of child notes
     // FRONTEND: The correct url is "/notes/<id>/many?numWanted=<Num>"

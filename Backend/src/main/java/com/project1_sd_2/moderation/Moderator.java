@@ -36,8 +36,8 @@ public class Moderator {
 
     // Rest of columns
     private Integer task;   // Task given my ModQueue
-    private boolean busyStatus; // Used for scheduling a task.  0 if busy, 1 if free
-    private boolean workStatus; // Used for scheduling a task. 0 if not working, 1 if working
+    private boolean isBusy; // Used for scheduling a task.  True if busy, False if free
+    private boolean openToWork; // Used for scheduling a task. False if not working, True if working
 
     //ModQueue
     public static Queue<Integer> modQueue = new ArrayDeque<>();
@@ -49,11 +49,11 @@ public class Moderator {
     public Integer getTask() { return task; }
     public void setTask(Integer task) { this.task = task; }
 
-    public boolean getBusyStatus() { return busyStatus; }
-    public void setBusyStatus(boolean busyStatus) { this.busyStatus = busyStatus; }
+    public boolean getIsBusy() { return isBusy; }
+    public void setIsBusy(boolean busyStatus) { this.isBusy = busyStatus; }
 
-    public boolean getWorkStatus() { return workStatus; }
-    public void setWorkStatus(boolean workStatus) { this.workStatus = workStatus; }
+    public boolean getOpenToWork() { return openToWork; }
+    public void setOpenToWork(boolean workStatus) { this.openToWork = workStatus; }
 
 }
 

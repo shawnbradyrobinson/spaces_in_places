@@ -1,12 +1,13 @@
 package com.project1_sd_2.notes;
 
+import com.project1_sd_2.moderation.Moderator;
 import com.project1_sd_2.user.User;
 import org.springframework.beans.factory.annotation.Autowired;
 // import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import com.project1_sd_2.user.UserRepository;
-import jakarta.servlet.http.HttpSession;
+//import jakarta.servlet.http.HttpSession;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,37 +28,56 @@ public class NoteController {
 
     private static final String success = "{\"message\":\"success\"}";
     private static final String failure = "{\"message\":\"failure\"}";
+    private static final String failureUserId = "{\"message\":\"failure1\",\"reason\":\"userId_is_null\"}";
+    private static final String failure2 = "{\"message\":\"failure2\"}";
+    private static final String failureQueue = "{\"message\":\"failure\", \"Reason\":\"ModQueue\"}";
 
     // @RequestParam and other request information:
     // https://blog.masteringbackend.com/mastering-path-variable-in-spring-boot
 
-    // Create a new note
-    // Two different* URLs. First is for root note. Second is for normal note.
-        // For the first URL, Spring automatically sets parentNoteId to null.
-    @PostMapping(path = {"/pins/{pinId}/notes/new", "/pins/{pinId}/notes/new/{parentNoteId}"})
-    String createNote(@PathVariable Integer pinId, @PathVariable(required = false) Integer parentNoteId, @RequestBody String message, HttpSession userSession) {
 
-        Integer userId = (Integer) userSession.getAttribute("keepUserId");      // Yells at me until I make and cast it to Integer
-        if (userId == null) { return failure; }     // Make sure userSession is still valid
-        User user = userRepository.findById(userId).orElse(null);    // Had to ".orElse(null)" to get error to go again. User cannot be null
-        if (user == null) { return failure; }
+    /*
+        Create a new note
+
+        For a root note:
+        {
+        "user": { "id": x },
+        "note": "Enter note here"
+        }
+
+        For responding note:
+        {
+        "user": { "id": x },
+        "parentId": <integer>,
+        "note": "Enter note here"
+        }
+     */
+    @PostMapping(path = {"/notes"})
+    String createNote(@RequestBody Note note/*, HttpSession userSession*/) {
+
+        // Get user from login. Also ensure a user is using their account
+//        Integer userId = (Integer) userSession.getAttribute("keepUserId");      // Yells at me until I make and cast it to Integer
+//        if (userId == null) { return failureUserSession; }     // Make sure userSession is still valid
+//        User user = userRepository.findById(userId).orElse(null);    // Had to ".orElse(null)" to get error to go again. User cannot be null
+//        if (user == null) { return failure2; }
+
+        User user;
+        Integer userId = (Integer)note.getUser().getId();    // Pull user out of the sent note objects
+        if (userId > 0) { user = userRepository.findById((int)userId); } else { return failureUserId; }
+
 
         // Check if parent note exists
-        if (parentNoteId != null) { // If a non-null noteId was passed in
-            if (noteRepository.findById((int)parentNoteId) == null) {   // If noteId does not exist in database
+        if (note.getParentId() != null) { // If a non-null noteId was passed in
+            if (noteRepository.findById(note.getParentId()).isEmpty()) {   // If noteId does not exist in database
                 return failure;
             }
         }
 
-        Note note = new Note(); // Create note
-
-//        note.setPin(pinId);       // Removing pin in future
+        // Set remaining fields
         note.setUser(user);         // Note wants a user, not just an id
-        note.setParentId(parentNoteId); // if set to null, it is (supposed to be) a root note (first note of a pin)
         note.setLikeCount(0);       // Initialize like count to 0
         note.setDislikeCount(0);    // Initialize dislike count to 0
         note.setIsFlagged(false);   // Initialize as no action needed by mod or admin
-        note.setNote(message);
 
         noteRepository.save(note);  // Save note to database
         return success;
@@ -87,15 +107,16 @@ public class NoteController {
         return noteRepository.findAll();
     }
 
+
     // Get a specific number of child notes
-    // FRONTEND: The correct url is "/notes/<id>/many?numWanted=<Num>
-    @GetMapping(path = "/notes/{parentNoteId}/many")
-    List<Note> getNumberOfNotes(@PathVariable Integer parentNoteId, @RequestParam("numWanted") int numWanted) {
-        if(parentNoteId == null) { return null; }
+    // FRONTEND: The correct url is "/notes/<id>/many?numWanted=<Num>"
+    @GetMapping(path = "/notes/{parentId}/many")
+    List<Note> getNumberOfNotes(@PathVariable Integer parentId, @RequestParam("numWanted") int numWanted) {
+        if(parentId == null) { return null; }
         List<Note> childNotes = new ArrayList<>();
         int i = 0;
         for (Note note : getAllNotes()) {
-            if (note.getParentId() == parentNoteId) {    // If this note is a child of the input note
+            if (note.getParentId() == parentId) {    // If this note is a child of the input note
                 i++;
                 if (i > numWanted) { break; }   // If List has desired number of objects, break out of loop
                 childNotes.add(note);            // Add child note to list of notes to return
@@ -112,9 +133,10 @@ public class NoteController {
         Note note = noteRepository.findById(id);
         if (note == null) { return failure; }
         if (note.getIsFlagged()) {      // If note is flagged
-            note.setIsFlagged(false);   // Immediately set false --> Prevent note ID from being re-added to Mod Queue
-            // TODO: Add method (in future) to remove this id from Mod Queue prior to deleting
-            // Also TODO: ADD MOD QUEUE
+            // Actually isn't necessary: note.setIsFlagged(false);   // Immediately set false --> Prevent note ID from being re-added to Mod Queue
+            if (!Moderator.modQueue.remove(id)) {  // Remove object from moderation queue
+                return failureQueue;
+            }
         }
         // Delete child notes
         while (noteRepository.findFirstByParentId(id) != null) { // After deleting a child, come back and check for other children
@@ -136,7 +158,7 @@ public class NoteController {
 
         note.setIsFlagged(true);    // Flag for Mod to view/act
         noteRepository.save(note);  // Save flagged status
-        // TODO: Make a Mod Queue and add this note ID to the queue
+        Moderator.modQueue.add(id);
         // Do not need to return flag status to front end
         return success;
     }

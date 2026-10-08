@@ -10,7 +10,7 @@ public interface NoteRepository extends JpaRepository<Note, Integer> {
     Note findById(int id);
 
     // return note who is responding to this note (child note(s))
-      // Exmaple:   (Convince myself this will work)
+      // Example:   (Convince myself this will work)
         // Note A --> ID = 1, PID = NULL
         // Note B --> ID = 2, PID = 1
         // Note B is a response to Note A

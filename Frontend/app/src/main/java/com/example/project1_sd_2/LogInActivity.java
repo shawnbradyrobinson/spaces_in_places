@@ -51,7 +51,7 @@ public class LogInActivity extends AppCompatActivity {
         errBox = findViewById(R.id.loginErrBox);
 
         /*intents*/
-        Intent forgotPswdIntent = new Intent(LogInActivity.this, ForgotPasswordActivity.class);
+        //Intent forgotPswdIntent = new Intent(LogInActivity.this, ForgotPasswordActivity.class);
         //TODO: possible return intent (on back (or equiv) listener)
 
         /*login button listener -> makes request*/
@@ -66,7 +66,7 @@ public class LogInActivity extends AppCompatActivity {
         forgotPswd.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                startActivity(forgotPswdIntent);
+                startActivity(new Intent(LogInActivity.this, ForgotPasswordActivity.class));
             }
         });
 

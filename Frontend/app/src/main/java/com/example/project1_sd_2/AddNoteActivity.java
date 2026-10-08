@@ -67,9 +67,15 @@ public class AddNoteActivity extends AppCompatActivity {
                 String noteText = createNoteText.getText().toString();
 
                 JSONObject body = new JSONObject();
+                JSONObject user = new JSONObject();
                 try {
                     //body.put("parentId", noteId);
                     body.put("note", noteText);
+                    //body.put("user_id", noteId);
+
+                    //sending the user to backend
+                    user.put("id", noteId);
+                    body.put("user", user);
                     postRequest(body);
                 } catch (JSONException e) {
                     e.printStackTrace();
@@ -152,8 +158,8 @@ public class AddNoteActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(JSONObject jsonObject) {
                         errBox.setVisibility(VISIBLE);
-                        //errBox.setText("New note created");
-                        errBox.setText(jsonObject.toString());
+                        errBox.setText("New note created");
+                        //errBox.setText(jsonObject.toString());
                     }
                 },
                 new Response.ErrorListener() {
@@ -178,6 +184,7 @@ public class AddNoteActivity extends AppCompatActivity {
                     public void onResponse(JSONObject jsonObject) {
                         errBox.setVisibility(VISIBLE);
                         errBox.setText("Note Deleted.");
+                        errBox.setText(jsonObject.toString());
                     }
                 },
                 new Response.ErrorListener() {

@@ -2,16 +2,21 @@ package com.example.project1_sd_2;
 
 import static java.sql.Types.NULL;
 
+import android.Manifest;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -40,8 +45,12 @@ import org.osmdroid.util.GeoPoint;
 import org.osmdroid.views.MapView;
 import org.osmdroid.views.overlay.MapEventsOverlay;
 import org.osmdroid.views.overlay.Marker;
+import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider;
+import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay;
 
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -57,6 +66,25 @@ public class MapActivity extends AppCompatActivity {
 
     private GeoPoint selectedLocation = null;
     private Marker tempMarker = null;
+
+    private MyLocationNewOverlay myLocationOverlay;
+
+    private final List<Marker> pinMarkers = new ArrayList<>();
+
+
+    private final ActivityResultLauncher<String[]> locationPermissionLauncher = registerForActivityResult(
+            new ActivityResultContracts.RequestMultiplePermissions(),
+            result -> {
+                boolean granted =
+                        Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_FINE_LOCATION)) || Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_COARSE_LOCATION));
+                if (granted){
+                    enableMyLocation();
+                }
+            });
+
+
+
+
 
     private static final org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase OPENTOPOMAP =
             new XYTileSource(
@@ -151,7 +179,7 @@ public class MapActivity extends AppCompatActivity {
 
         IMapController mapController = main_map.getController();
 
-        mapController.setZoom(15.0);
+        mapController.setZoom(19.5);
         mapController.setCenter(new GeoPoint(42.0143, -93.64994));
 
         //force map to refresh
@@ -192,24 +220,33 @@ public class MapActivity extends AppCompatActivity {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
         //testing_text = findViewById(R.id.create_pin_testing_text);
 
         Button add_pin_button = findViewById(R.id.map_act_add_pin_button);
         Button filterToggleButton = findViewById(R.id.filter_toggle_button);
         LinearLayout filterOptions = findViewById(R.id.filter_options);
+
+        ImageButton userProfileToggleButton = findViewById(R.id.user_profile_toggle_button);
+        LinearLayout profileOptions = findViewById(R.id.map_act_user_profile_options);
+
+
+        userProfileToggleButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if(profileOptions.getVisibility() == View.GONE){
+                    //Expanding
+                    profileOptions.setVisibility(View.VISIBLE);
+                    profileOptions.setAlpha(0f);
+                    profileOptions.animate().alpha(1f).setDuration(200).start();
+                }else{
+                    //Collapsing
+                    profileOptions.animate().alpha(0f).setDuration(150).withEndAction(() ->{
+                        profileOptions.setVisibility(View.GONE);
+                    }).start();
+                }
+            }
+        });
+
 
         filterToggleButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -239,6 +276,11 @@ public class MapActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
 
+
+                if (selectedLocation == null){
+                    selectedLocation = (GeoPoint) main_map.getMapCenter();
+                }
+
                 AddPinDialogFragment fragment = AddPinDialogFragment.newInstance(
                         selectedLocation.getLatitude(),
                         selectedLocation.getLongitude()
@@ -252,12 +294,17 @@ public class MapActivity extends AppCompatActivity {
 
         insetsController.setAppearanceLightStatusBars(true);
 
+        boolean hasPermission = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
 
-//        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-//            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-//            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-//            return insets;
-//        });
+        if (hasPermission){
+            enableMyLocation();
+        }else{
+            locationPermissionLauncher.launch(new String[]{
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+            });
+        }
+
     }
     @Override
     protected void onResume(){
@@ -265,6 +312,12 @@ public class MapActivity extends AppCompatActivity {
         if (main_map != null){
             main_map.onResume();
         }
+
+        if(myLocationOverlay != null){
+            myLocationOverlay.enableMyLocation();
+        }
+
+//        if()
     }
 
     @Override
@@ -273,8 +326,11 @@ public class MapActivity extends AppCompatActivity {
         if(main_map != null){
             main_map.onPause();
         }
-    }
 
+        if(myLocationOverlay != null){
+            myLocationOverlay.disableMyLocation();
+        }
+    }
 
     private void getPinsObjRequest(){
         JsonArrayRequest getPinsObjReq = new JsonArrayRequest(
@@ -400,7 +456,39 @@ public class MapActivity extends AppCompatActivity {
         main_map.invalidate();
 
         //Reset selection state
-        selectedLocation = null ;
+        selectedLocation = (GeoPoint) main_map.getMapCenter() ;
 
     }
+
+    private void enableMyLocation(){
+        if (myLocationOverlay != null){
+            return;
+        }
+
+        myLocationOverlay = new MyLocationNewOverlay(new GpsMyLocationProvider(this), main_map);
+        //recursive call to exit
+        myLocationOverlay.enableMyLocation();
+
+        myLocationOverlay.runOnFirstFix(() -> runOnUiThread(() -> {
+            GeoPoint me = myLocationOverlay.getMyLocation();
+
+            if(me != null){
+                main_map.getController().animateTo(me);
+                main_map.getController().setZoom(17);
+            }
+        }));
+
+        main_map.getOverlays().add(myLocationOverlay);
+    }
+
+//    private Marker buildPinMarker(GeoPoint point, String title){
+//        Marker m = new Marker(main_map);
+//        m.setPosition(point);
+//        m.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+//        m.setTitle(title);
+//        m.setIcon(ContextCompat.getDrawable(this, org.osmdroid.library.R.drawable.marker_default));
+//    }
+
+
+
 }

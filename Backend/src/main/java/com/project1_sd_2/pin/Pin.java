@@ -34,6 +34,7 @@ public class Pin {
     @JsonProperty("NoteParentId")
     private int noteParentId;
 
+    //future feature
     @JsonProperty("FilterId")
     private int filterId;
 

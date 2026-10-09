@@ -1,5 +1,6 @@
 package com.example.project1_sd_2;
 
+import android.content.Context;
 import android.graphics.Rect;
 import android.os.Bundle;
 
@@ -41,7 +42,7 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
 
     //This is the bridge that sends the data from the fragment back out to the main map
     public interface OnPinSaveListener{
-        void onPinSave(String title, String description /*other stuff needed too-Shawn*/);
+        void onPinSave(String title, double lat, double lng /*other stuff needed too-Shawn*/);
     }
 
     private OnPinSaveListener listener;
@@ -49,14 +50,12 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
 
 
 
-    // TODO: Rename parameter arguments, choose names that match
     // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
+    private static final String ARG_LAT = "lat";
+    private static final String ARG_LONG = "long";
 
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
+    private double mLat;
+    private double mLong;
 
     public AddPinDialogFragment() {
         // Required empty public constructor
@@ -67,30 +66,30 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
     public void setOnPinSaveListener(OnPinSaveListener listener){
         this.listener = listener;
     }
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment AddPinDialogFragment.
-     */
-    // TODO: Rename and change types and number of parameters
-    public static AddPinDialogFragment newInstance(String param1, String param2) {
+
+    public static AddPinDialogFragment newInstance(double lat, double lng) {
         AddPinDialogFragment fragment = new AddPinDialogFragment();
         Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
+        args.putDouble(ARG_LAT, lat);
+        args.putDouble(ARG_LONG, lng);
         fragment.setArguments(args);
         return fragment;
+    }
+
+    @Override
+    public void onAttach(@NonNull Context context){
+        super.onAttach(context);
+        if (context instanceof OnPinSaveListener){
+            listener = (OnPinSaveListener) context;
+        }
     }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
+            mLat = getArguments().getDouble(ARG_LAT);
+            mLong = getArguments().getDouble(ARG_LONG);
         }
 
     }
@@ -161,8 +160,8 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
                 JSONObject pin_body = new JSONObject();
                 try{
                     pin_body.put("PinName", pin_name);
-                    pin_body.put("Pin_Long", "42");
-                    pin_body.put("Pin_Lat", "52");
+                    pin_body.put("Pin_Long", String.valueOf(mLong));
+                    pin_body.put("Pin_Lat", String.valueOf(mLat));
                     pin_body.put("UserId", "77");
                     pin_body.put("NoteParentId", "100");
                     pin_body.put("FilterId", convert_index);
@@ -171,8 +170,8 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
                 }
 
 
-                createPinObjRequest(pin_body);
-                dismiss();
+                createPinObjRequest(pin_body, pin_name);
+
             }
         });
 
@@ -192,6 +191,11 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
 
     }
 
+    public void onDetach(){
+     super.onDetach();
+     listener = null;
+    }
+
     public void onResume(){
         super.onResume();
         //NOTE: THIS!!! is how we should adjust to custom UI widths/heights if they go against
@@ -205,15 +209,6 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
 
     public void onStart(){
         super.onStart();
-//        if(getDialog() != null && getDialog().getWindow() != null){
-//            getDialog().getWindow().setSoftInputMode(
-//                    WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
-//            );
-//        }
-
-
-
-
 
         if(getDialog() != null && getDialog().getWindow() != null){
             //Make the blocky white box that shows up by default disappear
@@ -227,67 +222,8 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
     }
 
 
-//    //This is part 2 of the fix to that default tool bar showing up on top of the dialog
-//    //Turns out android lets you dig into the details and modify some of this stuff
-//    public void customAndroidToolbarPositionFor(EditText editText){
-//        editText.setCustomInsertionActionModeCallback(new ActionMode.Callback2() {
-//            @Override
-//            public boolean onActionItemClicked(ActionMode mode, MenuItem item) {
-//                return false;
-//            }
-//
-//            //was originally false
-//            @Override
-//            public boolean onCreateActionMode(ActionMode mode, Menu menu) {
-//                return true;
-//            }
-//
-//            @Override
-//            public void onDestroyActionMode(ActionMode mode) {
-//
-//            }
-//
-//            //was originally false
-//            @Override
-//            public boolean onPrepareActionMode(ActionMode mode, Menu menu) {
-//                return true;
-//            }
-//
-//            @Override
-//            public void onGetContentRect(ActionMode mode, View view, Rect outRect){
-//                //position the box to the top edge of the edit text instead
-//                outRect.set(0,0, view.getWidth(), 1);
-//            }
-//        });
-//    }
 
-    public void disableFloatingToolBar(EditText editText){
-        ActionMode.Callback noToolbar = new ActionMode.Callback(){
-
-            @Override
-            public boolean onActionItemClicked(ActionMode mode, MenuItem item) {
-                return false;
-            }
-
-            @Override
-            public boolean onCreateActionMode(ActionMode mode, Menu menu) {
-                return false;
-            }
-
-            @Override
-            public void onDestroyActionMode(ActionMode mode) {
-
-            }
-
-            @Override
-            public boolean onPrepareActionMode(ActionMode mode, Menu menu) {
-                return false;
-            }
-        };
-    }
-
-
-    private void createPinObjRequest(JSONObject assembled_body){
+    private void createPinObjRequest(JSONObject assembled_body, String pinName){
         JsonObjectRequest createPinObjReq = new JsonObjectRequest(
                 Request.Method.POST,
                 URL_JSON_OBJECT,
@@ -296,6 +232,10 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
                     @Override
                     public void onResponse(JSONObject jsonObject) {
                         Log.d("pin post worked", jsonObject.toString());
+                        if (listener != null){
+                            listener.onPinSave(pinName, mLat, mLong);
+                        }
+                        dismissAllowingStateLoss();
                     }
                 },
 

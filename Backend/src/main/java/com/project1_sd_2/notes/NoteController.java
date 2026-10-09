@@ -15,6 +15,7 @@ import java.util.List;
 /**
  * General Notes Controller
  * @author Isaiah Pridie
+ * For some reason this file has 23 errors even though it doesn't. Sometimes it has 0. It has 0. It is supposed to have 0. TODO: get this shit figured out
  */
 
 @RestController

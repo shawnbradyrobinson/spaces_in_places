@@ -37,12 +37,15 @@ public class MainActivity extends AppCompatActivity {
 //        Button image_req_button = findViewById(R.id.image_req);
 //        Button json_arr_button = findViewById(R.id.json_arr_req);
 //        Button json_obj_button = findViewById(R.id.json_obj_req);
-//        Button admin_button = findViewById(R.id.admin_button);
-        Button map_button = findViewById(R.id.map_activity);
+         Button admin_button = findViewById(R.id.admin_button);
+         Button map_button = findViewById(R.id.map_activity);
+         Button notes_button = findViewById(R.id.notes_button);
 
         Intent goToLogIn = new Intent(MainActivity.this, LogInActivity.class);
 
         Intent goToSignUp = new Intent(MainActivity.this, SignUpActivity.class);
+
+        Intent goToNotes = new Intent(MainActivity.this, AddNoteActivity.class);
 
 
        // Intent stringReq = new Intent(MainActivity.this, StringReqActivity.class);
@@ -50,7 +53,7 @@ public class MainActivity extends AppCompatActivity {
        // Intent jsonarrReq = new Intent(MainActivity.this, JsonArrReqActivity.class);
         //Intent jsonobjReq = new Intent(MainActivity.this, JsonObjReqActivity.class);
 
-       // Intent goToAdmin = new Intent(MainActivity.this, AdminActivity.class);
+        Intent goToAdmin = new Intent(MainActivity.this, AdminActivity.class);
 
         Intent goToMap = new Intent(MainActivity.this, MapActivity.class);
 
@@ -67,6 +70,13 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onClick(View v){
                 startActivity(goToSignUp);
+            }
+        });
+
+        notes_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(goToNotes);
             }
         });
 
@@ -89,13 +99,13 @@ public class MainActivity extends AppCompatActivity {
 ////            public void onClick(View v){startActivity(jsonobjReq); }
 ////        });
 ////
-//        admin_button.setOnClickListener(new View.OnClickListener() {
-//            @Override
-//            public void onClick(View v) {
-//                startActivity(goToAdmin);
-//            }
-//        });
-//
+        admin_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(goToAdmin);
+            }
+        });
+
 
         map_button.setOnClickListener(new View.OnClickListener() {
             @Override

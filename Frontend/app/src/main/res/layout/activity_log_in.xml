@@ -78,5 +78,6 @@
         android:layout_height="wrap_content"
         android:visibility="invisible"
         tools:layout_editor_absoluteX="99dp"
-        tools:layout_editor_absoluteY="478dp" />
+        tools:layout_editor_absoluteY="478dp"
+        tools:ignore="MissingConstraints" />
 </androidx.constraintlayout.widget.ConstraintLayout>

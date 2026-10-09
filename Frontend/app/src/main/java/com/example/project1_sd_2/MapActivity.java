@@ -1,9 +1,9 @@
 package com.example.project1_sd_2;
 
-import static java.sql.Types.NULL;
 
 import android.Manifest;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.util.Log;
@@ -52,6 +52,7 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * Sort of imagining this as the "main hub" after successful login of a user
@@ -62,7 +63,7 @@ import java.util.Locale;
  *
  */
 
-public class MapActivity extends AppCompatActivity {
+public class MapActivity extends AppCompatActivity implements AddPinDialogFragment.OnPinSaveListener{
 
     private GeoPoint selectedLocation = null;
     private Marker tempMarker = null;
@@ -228,6 +229,19 @@ public class MapActivity extends AppCompatActivity {
 
         ImageButton userProfileToggleButton = findViewById(R.id.user_profile_toggle_button);
         LinearLayout profileOptions = findViewById(R.id.map_act_user_profile_options);
+        Button logout_button = findViewById(R.id.map_act_logout_button);
+        Intent goToWelcomePage = new Intent(MapActivity.this, MainActivity.class);
+
+
+        logout_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                // in the future, we'll need to add wiping out user session stuff here
+
+
+                startActivity(goToWelcomePage);
+            }
+        });
 
 
         userProfileToggleButton.setOnClickListener(new View.OnClickListener() {
@@ -276,14 +290,17 @@ public class MapActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
 
+                GeoPoint local_location_variable;
 
                 if (selectedLocation == null){
-                    selectedLocation = (GeoPoint) main_map.getMapCenter();
+                    local_location_variable = (GeoPoint) main_map.getMapCenter();
+                }else{
+                    local_location_variable = selectedLocation;
                 }
 
                 AddPinDialogFragment fragment = AddPinDialogFragment.newInstance(
-                        selectedLocation.getLatitude(),
-                        selectedLocation.getLongitude()
+                        local_location_variable.getLatitude(),
+                        local_location_variable.getLongitude()
                 );
 
                 fragment.show(getSupportFragmentManager(), "AddPinDialogFragment");
@@ -305,6 +322,8 @@ public class MapActivity extends AppCompatActivity {
             });
         }
 
+        //loadPins();
+
     }
     @Override
     protected void onResume(){
@@ -317,7 +336,8 @@ public class MapActivity extends AppCompatActivity {
             myLocationOverlay.enableMyLocation();
         }
 
-//        if()
+        loadPins();
+
     }
 
     @Override
@@ -332,109 +352,9 @@ public class MapActivity extends AppCompatActivity {
         }
     }
 
-    private void getPinsObjRequest(){
-        JsonArrayRequest getPinsObjReq = new JsonArrayRequest(
-                URL_JSON_OBJECT,
-                //body empty for GET
-                new Response.Listener<JSONArray>(){
 
-                    @Override
-                    public void onResponse(JSONArray jsonArray) {
-                        Log.d("pin get worked", jsonArray.toString());
 
-                        testing_text.setText(jsonArray.toString());
-
-                    }
-                },
-
-                new Response.ErrorListener(){
-                    @Override
-                    public void onErrorResponse(VolleyError volleyError){
-                        Log.e("Volley error - pin get", volleyError.toString());
-
-                        testing_text.setText(volleyError.toString());
-                    }
-                }
-
-        ){};
-        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(getPinsObjReq);
-    }
-
-    private void editPinObjRequest(String pin_id_to_edit, JSONObject patch_body){
-        String full_URL = URL_JSON_OBJECT + "/" + pin_id_to_edit;
-
-        Log.d("EDIT PIN URL", full_URL);
-
-        JsonObjectRequest pinEditReq = new JsonObjectRequest(
-                Request.Method.PUT,
-                full_URL,
-                patch_body,
-                new Response.Listener<JSONObject>() {
-                    @Override
-                    public void onResponse(JSONObject jsonObject) {
-//                        System.out.println("PATCH Success: " + response.toString());
-                    }
-                },
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError volleyError) {
-//                        if (error.networkResponse != null) {
-//                            System.out.println("Error Status Code: " + error.networkResponse.statusCode);
-//                        }
-                    }
-                }
-
-        ){};
-
-        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(pinEditReq);
-
-    }
-    private void deletePinObjRequest(String pin_id_to_delete){
-        String full_URL = URL_JSON_OBJECT + "/" + pin_id_to_delete;
-
-        Log.d("DELETE PIN URL", full_URL);
-        JsonObjectRequest pinDeleteReq = new JsonObjectRequest(
-                Request.Method.DELETE,
-                full_URL,
-                null,
-                new Response.Listener<JSONObject>(){
-                    @Override
-                    public void onResponse(JSONObject jsonObject){
-                        Log.d("Delete success", jsonObject.toString());
-                    }
-                },
-                new Response.ErrorListener(){
-                    @Override
-                    public void onErrorResponse(VolleyError volleyError){
-                        Log.e("Delete Error", volleyError.toString());
-                    }
-                }
-
-        );
-
-        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(pinDeleteReq);
-    }
-
-    public void addPermMarker(GeoPoint point, String title){
-        //Remove temporary marker
-        if(tempMarker != null){
-            main_map.getOverlays().remove(tempMarker);
-            tempMarker = null;
-        }
-
-        //Add permanent
-        Marker permMarker = new Marker(main_map);
-        permMarker.setPosition(point);
-        permMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
-        permMarker.setTitle(title);
-
-        main_map.getOverlays().add(permMarker);
-        main_map.invalidate();
-
-        //Reset selection state
-        selectedLocation = null ;
-    }
-
+    @Override
     public void onPinSave(String title, double lat, double lng){
         GeoPoint point = new GeoPoint(lat, lng);
 
@@ -443,20 +363,8 @@ public class MapActivity extends AppCompatActivity {
             tempMarker = null;
         }
 
-        //Add permanent
-        Marker permMarker = new Marker(main_map);
-        permMarker.setPosition(point);
-        permMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
-        permMarker.setTitle(title);
-
-
-        permMarker.setIcon(ContextCompat.getDrawable(this, org.osmdroid.library.R.drawable.marker_default));
-        permMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
-        main_map.getOverlays().add(permMarker);
-        main_map.invalidate();
-
-        //Reset selection state
-        selectedLocation = (GeoPoint) main_map.getMapCenter() ;
+        selectedLocation = null;
+        loadPins();
 
     }
 
@@ -481,14 +389,60 @@ public class MapActivity extends AppCompatActivity {
         main_map.getOverlays().add(myLocationOverlay);
     }
 
-//    private Marker buildPinMarker(GeoPoint point, String title){
-//        Marker m = new Marker(main_map);
-//        m.setPosition(point);
-//        m.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
-//        m.setTitle(title);
-//        m.setIcon(ContextCompat.getDrawable(this, org.osmdroid.library.R.drawable.marker_default));
-//    }
+    private Marker buildPinMarker(GeoPoint point, String title) {
+        Marker m = new Marker(main_map);
+        m.setPosition(point);
+        m.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+        m.setTitle(title);
+        m.setIcon(ContextCompat.getDrawable(this, org.osmdroid.library.R.drawable.marker_default));
+        return m;
 
+    }
+
+    private void loadPins(){
+        JsonArrayRequest req = new JsonArrayRequest(
+                URL_JSON_OBJECT,
+                new Response.Listener<JSONArray>() {
+                    @Override
+                    public void onResponse(JSONArray jsonArray) {
+                        //Remove old poin markers before redrawing
+                        main_map.getOverlays().removeAll(pinMarkers);
+                        pinMarkers.clear();
+
+                        for(int i = 0; i <jsonArray.length(); i++){
+                            JSONObject pin = jsonArray.optJSONObject(i);
+
+                            if (pin == null){
+                                continue;
+                            }
+
+                            double lat = pin.optDouble("Pin_Lat", Double.NaN);
+
+                            double lng = pin.optDouble("Pin_Long", Double.NaN);
+
+                            if(Double.isNaN(lat) || Double.isNaN(lng)){
+                                continue;
+                            }
+
+                            Marker m = buildPinMarker(
+                                    new GeoPoint(lat, lng),
+                                    pin.optString("PinName", "Pin"));
+                            pinMarkers.add(m);
+                            main_map.getOverlays().add(m);
+                        }
+                        main_map.invalidate();
+                    }
+                },
+                new Response.ErrorListener(){
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+                        Log.e("Volley error - pin get", volleyError.toString());
+                    }
+                }
+
+        );
+        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(req);
+    }
 
 
 }

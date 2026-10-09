@@ -42,7 +42,7 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
 
     //This is the bridge that sends the data from the fragment back out to the main map
     public interface OnPinSaveListener{
-        void onPinSave(String tile, double lat, double lng /*other stuff needed too-Shawn*/);
+        void onPinSave(String title, double lat, double lng /*other stuff needed too-Shawn*/);
     }
 
     private OnPinSaveListener listener;
@@ -172,7 +172,6 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
 
                 createPinObjRequest(pin_body, pin_name);
 
-                dismiss();
             }
         });
 
@@ -190,6 +189,11 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
         });
 
 
+    }
+
+    public void onDetach(){
+     super.onDetach();
+     listener = null;
     }
 
     public void onResume(){
@@ -231,7 +235,7 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
                         if (listener != null){
                             listener.onPinSave(pinName, mLat, mLong);
                         }
-                        dismiss();
+                        dismissAllowingStateLoss();
                     }
                 },
 

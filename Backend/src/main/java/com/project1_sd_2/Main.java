@@ -25,7 +25,7 @@ public class Main {
 
     // Upon server creation, set up an admin in the database
     @Bean
-    CommandLineRunner initAdmin(UserRepository userRepository, ModeratorRepository moderatorRepository) {
+    CommandLineRunner initAdmin(UserRepository userRepository/*, ModeratorRepository moderatorRepository*/) {
         return args -> {
 
             User potentialAdmin = userRepository.findByName("ADMIN");
@@ -39,14 +39,15 @@ public class Main {
                 userRepository.save(admin); // Save to database
             }
 
-            User admin = userRepository.findByName("ADMIN");    // Fetch ADMIN user
-            Moderator potentialModAdmin = moderatorRepository.findById(admin.getId()); // Grab admin from moderator table
+            /*User admin = userRepository.findByName("ADMIN");    // Fetch ADMIN user
+            Moderator potentialModAdmin = moderatorRepository.findById(admin.getId()).orElse(null); // Grab admin from moderator table
 
             if (potentialModAdmin == null) {    // If no Admin inside ModeratorTable, add admin
                 Moderator modAdmin = new Moderator();   // New moderator objects
                 modAdmin.setMod(admin);     // Add user admin to object
                 moderatorRepository.save(modAdmin); // Save object in moderator table
             }
+             */
         };  // end args
     }   // end @Bean
 }   // end class

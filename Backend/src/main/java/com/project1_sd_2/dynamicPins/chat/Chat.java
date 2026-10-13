@@ -1,4 +1,4 @@
-package com.project1_sd_2.dynamicPins;
+package com.project1_sd_2.dynamicPins.chat;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

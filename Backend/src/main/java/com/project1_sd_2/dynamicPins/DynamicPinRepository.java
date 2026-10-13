@@ -1,0 +1,18 @@
+package com.project1_sd_2.dynamicPins;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+
+
+public interface DynamicPinRepository extends JpaRepository<DynamicPin, Integer> {
+
+    DynamicPin findById(int id);
+
+    List<DynamicPin> findByUserId(int userId);
+
+    @Transactional
+    void deleteById(int id);
+
+}
+

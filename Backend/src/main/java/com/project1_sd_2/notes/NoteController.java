@@ -56,7 +56,7 @@ public class NoteController {
         }
      */
     @PostMapping(path = {"/notes"})
-    String createNote(@RequestBody Note note/*, HttpSession userSession*/) {
+    public String createNote(@RequestBody Note note/*, HttpSession userSession*/) {     // Public so dynamicPin Class can see it
 
         // Get user from login. Also ensure a user is using their account
 //        Integer userId = (Integer) userSession.getAttribute("keepUserId");      // Yells at me until I make and cast it to Integer

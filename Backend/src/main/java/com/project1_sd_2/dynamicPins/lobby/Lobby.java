@@ -1,6 +1,7 @@
 package com.project1_sd_2.dynamicPins.lobby;
 
 import jakarta.persistence.*;
+import com.project1_sd_2.dynamicPins.*;
 
 /**
  * Each Dynamic Pin will have a lobby, i.e. 1 row of this table

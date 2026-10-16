@@ -1,11 +1,6 @@
 package com.project1_sd_2.notes;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.JoinColumn;
+import jakarta.persistence.*;
 
 import com.project1_sd_2.user.User; // Import User table
 
@@ -28,6 +23,8 @@ public class Note {
     private int likeCount;
     private int dislikeCount;
     private boolean isFlagged;  // True if moderation intervention is requested.   False otherwise
+   
+    @lob    // "Large Object"   
     private String note;
 
 

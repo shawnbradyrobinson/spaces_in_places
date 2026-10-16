@@ -22,9 +22,12 @@ public class DynamicPinController {
     private static final String failureBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"DynamicPin Post Body is empty (null)\"}";
     private static final String failureExpirationTimePastCurrent = "{\"message\":\"failure\", \"Reason\":\"Expiration time is already past current time\"}";
     private static final String failureNoteBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"Note Body is empty (null)\"}";
-    private static final String faulureUserBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"User Body is empty (null)\"}";
-    private static final String faulureFromNotePost = "{\"message\":\"failure\", \"Reason\":\"Note Post Request returned failure\"}";
+    private static final String failureUserBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"User Body is empty (null)\"}";
+    private static final String failureFromNotePost = "{\"message\":\"failure\", \"Reason\":\"Note Post Request returned failure\"}";
+    private static final String failureFromNoteDelete = "{\"message\":\"failure\", \"Reason\":\"Note Delete returned failure\"}";
     private static final String failure = "{\"message\":\"failure\"}";
+    @Autowired
+    private NoteRepository noteRepository;
 
 
     // Get all Dynamic Pins
@@ -52,9 +55,9 @@ public class DynamicPinController {
     /**
      * Syntax of Body Response:
      *  {
-     *      "pinName":   "String",
-     *      "pinLong":   "Double",
-     *      "pinLat":    "Double",
+     *      "dynPinName":   "String",
+     *      "dynPinLong":   "Double",
+     *      "dynPinLat":    "Double",
      *      "duration":  "Double",
      *      "note":
      *      {
@@ -62,7 +65,7 @@ public class DynamicPinController {
      *          "user": { "id": int}
      *      }
      *  }
-     * @param dPin
+     * @param dPin Above is the required JSON body for the RequestBody dPin parameter
      * @return returns a dynamicPin
      */
     // Create a Dynamic Pin
@@ -76,10 +79,10 @@ public class DynamicPinController {
         Note note = dPin.getNote(); // get note out of dPin object.
         if (note == null) { return failureNoteBodyEmpty; }
         User user = note.getUser(); // Get user object out of note
-        if (user == null) { return faulureUserBodyEmpty; }
+        if (user == null) { return failureUserBodyEmpty; }
 
         String noteString = noteController.createNote(note);    // createNote returns a success or failure string
-        if (!noteString.equals(success)) { return faulureFromNotePost; }
+        if (!noteString.equals(success)) { return failureFromNotePost; }
 
         dPin.setExpirationTime(expirationTime);
         dPin.setNote(note);
@@ -114,10 +117,16 @@ public class DynamicPinController {
 
     // Delete a Dynamic Pin
     @DeleteMapping(path = "/dynamicPins/{id}")
-    void deleteDynamicPin(@PathVariable int id) {
+    String deleteDynamicPin(@PathVariable int id) {
 
-        // TODO: Delete Root Note
-        // TODO: Delete Lobbys
+        String noteString;
+        // Delete Note
+        DynamicPin dPin = dynamicPinRepository.findById(id);
+        Note note = noteRepository.findById(dPin.getNote().getId());
+        noteString = noteController.deleteNote(note.getId());   // Use Delete Note method to delete notes recursively
+        if (!noteString.equals(success)) { return failureFromNoteDelete; }
+
+        // TODO: Delete Lobby's
             // TODO: Make Lobby
             // TODO: Delete LobbyParticipants
                 // TODO: Make LobbyParticipants
@@ -125,6 +134,7 @@ public class DynamicPinController {
                 // TODO: Make Chats
 
         dynamicPinRepository.deleteById(id);
+        return success;
     }
 
 

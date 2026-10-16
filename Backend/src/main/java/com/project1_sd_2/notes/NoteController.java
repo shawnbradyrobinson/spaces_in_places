@@ -132,7 +132,7 @@ public class NoteController {
     // Delete a note
     // (for now) When a note is deleted, all responding notes are also deleted
     @DeleteMapping(path = "/notes/{id}")
-    String deleteNote(@PathVariable int id) {
+    public String deleteNote(@PathVariable int id) {
         Note note = noteRepository.findById(id);
         if (note == null) { return failure; }
         if (note.getIsFlagged()) {      // If note is flagged

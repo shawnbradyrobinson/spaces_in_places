@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import com.project1_sd_2.notes.*;
 import com.project1_sd_2.user.*;
+import com.project1_sd_2.dynamicPins.lobby.*;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;

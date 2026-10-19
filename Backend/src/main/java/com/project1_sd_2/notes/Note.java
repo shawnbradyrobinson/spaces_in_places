@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 
 import com.project1_sd_2.user.User; // Import User table
 
-/**
+/**s
  * Notes Table. Interacts with User Table
  * There may exist many notes to one user.
  * Thus, this is a many-to-one table (Note to User)
@@ -24,7 +24,7 @@ public class Note {
     private int dislikeCount;
     private boolean isFlagged;  // True if moderation intervention is requested.   False otherwise
    
-    @lob    // "Large Object"   
+    @Lob    // "Large Object"
     private String note;
 
 

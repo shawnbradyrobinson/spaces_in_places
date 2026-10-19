@@ -34,6 +34,9 @@ public class DynamicPin {
     @JoinColumn(name = "note_id")
     private Note note;
 
+    @OneToOne
+    @JoinColumn(name = "lobby_id")
+    private Lobby lobby;
 
     // Getters and Setters
     public User getUser() { return user; }
@@ -41,6 +44,9 @@ public class DynamicPin {
 
     public Note getNote() { return note; }
     public void setNote(Note note) { this.note = note; }
+
+    public Lobby getLobby() { return lobby; }
+    public void setLobby(Lobby lobby) { this.lobby = lobby; }
 
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }

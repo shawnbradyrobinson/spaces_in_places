@@ -1,4 +1,4 @@
-package com.project1_sd_2.dynamicPins;
+package com.project1_sd_2.pin.dynamicPins;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -10,6 +10,9 @@ import jakarta.persistence.*;
 
 import com.project1_sd_2.user.*;
 import com.project1_sd_2.notes.*;
+
+//  Website talking about how joining tables and inheritance work
+//  https://www.baeldung.com/hibernate-inheritance
 
 @Entity
 public class DynamicPin {

@@ -1,16 +1,21 @@
 package com.project1_sd_2.pin;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import com.project1_sd_2.notes.*;
+import com.project1_sd_2.user.*;
+import jakarta.persistence.*;
+
+import java.time.LocalDateTime;
+
+//  Website talking about how joining tables and inheritance work
+//  https://www.baeldung.com/hibernate-inheritance
 
 /**
  * Represents a pin placed on the map.
  */
 @Entity
+@Inheritance(strategy = InheritanceType.JOINED) // All pins stored in Pin table, Extra pin functionality stored in table extension
 @Table(name = "pins")
 public class Pin {
 
@@ -28,15 +33,35 @@ public class Pin {
     @JsonProperty("Pin_Lat")
     private double pinLat;
 
-    @JsonProperty("UserId")
-    private int userId;
+    @JsonProperty("Exp_Time")
+    private LocalDateTime expirationTime;
 
-    @JsonProperty("NoteParentId")
-    private int noteParentId;
+//    @JsonProperty("UserId")
+//    private int userId;
+
+//    @JsonProperty("NoteParentId")
+//    private int noteParentId;
 
     //future feature
     @JsonProperty("FilterId")
     private int filterId;
+
+    @Transient  // Don't make a column for this in the database
+    private Double duration;
+
+
+    // Replace userId by joining table to user table
+    @ManyToOne      // Many pins to one user
+    @JoinColumn(name = "user_id")
+    @JsonIgnoreProperties({"password", "email", "userType"})    // On request, (hopefully) don't show these fields
+    @JsonProperty("User")
+    private User user;
+
+    // Replace NoteParentId by joining table to notes table
+    @OneToOne       // One pin to one note
+    @JoinColumn(name = "note_id")
+    @JsonProperty("NoteId")
+    private Note note;
 
 
     // Getters and Setters:
@@ -44,7 +69,6 @@ public class Pin {
     public int getId() {
         return id;
     }
-
     public void setId(int id) {
         this.id = id;
     }
@@ -52,7 +76,6 @@ public class Pin {
     public String getPinName() {
         return pinName;
     }
-
     public void setPinName(String pinName) {
         this.pinName = pinName;
     }
@@ -60,7 +83,6 @@ public class Pin {
     public double getPinLong() {
         return pinLong;
     }
-
     public void setPinLong(double pinLong) {
         this.pinLong = pinLong;
     }
@@ -68,31 +90,31 @@ public class Pin {
     public double getPinLat() {
         return pinLat;
     }
-
     public void setPinLat(double pinLat) {
         this.pinLat = pinLat;
     }
 
-    public int getUserId() {
-        return userId;
-    }
+    public LocalDateTime getExpirationTime() { return expirationTime; }
+    public void setExpirationTime(LocalDateTime expirationTime) { this.expirationTime = expirationTime; }
 
-    public void setUserId(int userId) {
-        this.userId = userId;
-    }
+    public Double getDuration() { return duration; }
+    public void setDuration(Double duration) { this.duration = duration; }
 
-    public int getNoteParentId() {
-        return noteParentId;
-    }
+//    public int getUserId() { return userId; }
+//    public void setUserId(int userId) { this.userId = userId; }
 
-    public void setNoteParentId(int noteParentId) {
-        this.noteParentId = noteParentId;
-    }
+//    public int getNoteParentId() { return noteParentId; }
+//    public void setNoteParentId(int noteParentId) { this.noteParentId = noteParentId; }
+
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
+
+    public Note getNote() { return note; }
+    public void setNote(Note note) { this.note = note; }
 
     public int getFilterId() {
         return filterId;
     }
-
     public void setFilterId(int filterId) {
         this.filterId = filterId;
     }

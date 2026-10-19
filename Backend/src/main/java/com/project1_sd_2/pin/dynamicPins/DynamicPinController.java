@@ -1,4 +1,4 @@
-package com.project1_sd_2.dynamicPins;
+package com.project1_sd_2.pin.dynamicPins;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -90,18 +90,18 @@ public class DynamicPinController {
         String noteString = noteController.createNote(note);    // createNote returns a success or failure string
         if (!noteString.equals(success)) { return noteString; }
 
-        Lobby lobby = dPin.getLobby();
-        if (lobby == null) { return failureLobbyBodyEmpty; }
-        String lobbyString = lobbyController.createLobby(lobby);
-        if (!lobbyString.equals(success)) { return lobbyString; }
+//        Lobby lobby = dPin.getLobby();
+//        if (lobby == null) { return failureLobbyBodyEmpty; }
+//        String lobbyString = lobbyController.createLobby(lobby);
+//        if (!lobbyString.equals(success)) { return lobbyString; }
 
         // Default title = Name + Dynamic Pin   i.e.   Isaiah's Dynamic Pin
-        if(lobby.getTitle() == null) { lobby.setTitle(dPin.getNote().getUser().getName() + "'s Dynamic Pin"); }
+//        if(lobby.getTitle() == null) { lobby.setTitle(dPin.getNote().getUser().getName() + "'s Dynamic Pin"); }
 
         dPin.setExpirationTime(expirationTime);
         dPin.setNote(note);
         dPin.setUser(note.getUser());
-        dPin.setLobby(lobby);
+//        dPin.setLobby(lobby);
 
         dynamicPinRepository.save(dPin);
         return success;

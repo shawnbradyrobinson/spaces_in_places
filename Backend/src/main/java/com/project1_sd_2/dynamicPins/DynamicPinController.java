@@ -19,12 +19,17 @@ public class DynamicPinController {
     @Autowired      // Get access to the note files
     NoteController noteController;
 
+    @Autowired      // Get access to the lobby files
+    LobbyController lobbyController;
+
     private static final String success = "{\"message\":\"success\"}";
     private static final String failureBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"DynamicPin Post Body is empty (null)\"}";
     private static final String failureExpirationTimePastCurrent = "{\"message\":\"failure\", \"Reason\":\"Expiration time is already past current time\"}";
     private static final String failureNoteBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"Note Body is empty (null)\"}";
     private static final String failureUserBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"User Body is empty (null)\"}";
+    private static final String failureLobbyBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"Lobby Body is empty (null)\"}";
     private static final String failureFromNotePost = "{\"message\":\"failure\", \"Reason\":\"Note Post Request returned failure\"}";
+    private static final String failureFromLobbyPost = "{\"message\":\"failure\", \"Reason\":\"Lobby Post Request returned failure\"}";
     private static final String failureFromNoteDelete = "{\"message\":\"failure\", \"Reason\":\"Note Delete returned failure\"}";
     private static final String failure = "{\"message\":\"failure\"}";
     @Autowired
@@ -83,11 +88,20 @@ public class DynamicPinController {
         if (user == null) { return failureUserBodyEmpty; }
 
         String noteString = noteController.createNote(note);    // createNote returns a success or failure string
-        if (!noteString.equals(success)) { return failureFromNotePost; }
+        if (!noteString.equals(success)) { return noteString; }
+
+        Lobby lobby = dPin.getLobby();
+        if (lobby == null) { return failureLobbyBodyEmpty; }
+        String lobbyString = lobbyController.createLobby(lobby);
+        if (!lobbyString.equals(success)) { return lobbyString; }
+
+        // Default title = Name + Dynamic Pin   i.e.   Isaiah's Dynamic Pin
+        if(lobby.getTitle() == null) { lobby.setTitle(dPin.getNote().getUser().getName() + "'s Dynamic Pin"); }
 
         dPin.setExpirationTime(expirationTime);
         dPin.setNote(note);
         dPin.setUser(note.getUser());
+        dPin.setLobby(lobby);
 
         dynamicPinRepository.save(dPin);
         return success;

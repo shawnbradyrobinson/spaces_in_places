@@ -3,6 +3,8 @@ package com.project1_sd_2.dynamicPins;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDateTime;
+
+import com.project1_sd_2.dynamicPins.lobby.Lobby;
 import com.project1_sd_2.user.*;
 import jakarta.persistence.*;
 

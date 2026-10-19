@@ -18,7 +18,10 @@ import androidx.preference.PreferenceManager;
 
 import org.osmdroid.config.Configuration;
 
-//WelcomePage
+/**
+ * WelcomePage, which will eventually hold only the "LOGIN" and "SIGNUP" buttons...
+ * also will eventually display a customizable wallpaper for the user
+ */
 public class MainActivity extends AppCompatActivity {
 
     @Override
@@ -30,34 +33,25 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
+
+        //Java representations of the xml buttons
         Button login_button = findViewById(R.id.login_button);
         Button signup_button = findViewById(R.id.signup_button);
 
-//        Button string_req_button = findViewById(R.id.string_req);
-//        Button image_req_button = findViewById(R.id.image_req);
-//        Button json_arr_button = findViewById(R.id.json_arr_req);
-//        Button json_obj_button = findViewById(R.id.json_obj_req);
-         Button admin_button = findViewById(R.id.admin_button);
-         Button map_button = findViewById(R.id.map_activity);
-         Button notes_button = findViewById(R.id.notes_button);
+        //Temporary Buttons to access deeper features that aren't fully implemented in the user experience
+        Button admin_button = findViewById(R.id.admin_button);
+        Button map_button = findViewById(R.id.map_activity);
+        Button notes_button = findViewById(R.id.notes_button);
 
+        //Intents set up screen to screen navigation
         Intent goToLogIn = new Intent(MainActivity.this, LogInActivity.class);
-
         Intent goToSignUp = new Intent(MainActivity.this, SignUpActivity.class);
-
         Intent goToNotes = new Intent(MainActivity.this, AddNoteActivity.class);
-
-
-       // Intent stringReq = new Intent(MainActivity.this, StringReqActivity.class);
-       // Intent imageReq = new Intent(MainActivity.this, ImageReqActivity.class);
-       // Intent jsonarrReq = new Intent(MainActivity.this, JsonArrReqActivity.class);
-        //Intent jsonobjReq = new Intent(MainActivity.this, JsonObjReqActivity.class);
-
         Intent goToAdmin = new Intent(MainActivity.this, AdminActivity.class);
-
         Intent goToMap = new Intent(MainActivity.this, MapActivity.class);
 
 
+        //Button Listeners describe what should happen when that button is clicked
         login_button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -80,25 +74,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-//        string_req_button.setOnClickListener(new View.OnClickListener(){
-//            @Override
-//            public void onClick(View v){startActivity(stringReq);}
-//        });
-//
-//        image_req_button.setOnClickListener(new View.OnClickListener(){
-//            @Override
-//            public void onClick(View v){startActivity(imageReq); }
-//        });
-//
-//        json_arr_button.setOnClickListener(new View.OnClickListener(){
-//            @Override
-//            public void onClick(View v){startActivity(jsonarrReq); }
-//        });
-//        json_obj_button.setOnClickListener(new View.OnClickListener(){
-////            @Override
-////            public void onClick(View v){startActivity(jsonobjReq); }
-////        });
-////
+
         admin_button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -116,14 +92,11 @@ public class MainActivity extends AppCompatActivity {
 
         //getWindow().setStatusBarColor(Color.TRANSPARENT);
 
+        //This helps stretch the background wallpaper from edge to edge
         WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
 
+        //This gets the status bar with the battery and stuff at the top to be transparent
         insetsController.setAppearanceLightStatusBars(false);
 
-//        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-//            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-//            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-//            return insets;
-//        });
     }
 }

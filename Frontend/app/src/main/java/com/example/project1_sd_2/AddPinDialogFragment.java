@@ -34,28 +34,37 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * A simple {@link Fragment} subclass.
- * Use the {@link AddPinDialogFragment#newInstance} factory method to
- * create an instance of this fragment.
+ * @author - Shawn Robinson
+ *
+ * This class models and functions as the "pop up" form for creating a pin on the Map Activity.
+ * User info gets filled out, and then upon submission, cancellation, or pressing somewhere else on
+ * screen, this dialog is dimissed.
+ *
  */
 public class AddPinDialogFragment extends BottomSheetDialogFragment {
 
     //This is the bridge that sends the data from the fragment back out to the main map
     public interface OnPinSaveListener{
+
         void onPinSave(String title, double lat, double lng /*other stuff needed too-Shawn*/);
     }
 
+    //Create an instance of that interface we just defined
     private OnPinSaveListener listener;
+    //The HTTP path for this specific set of functions, in communication with backend
     private String URL_JSON_OBJECT = ApiConfig.BASE_URL + "/pins";
 
 
 
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
+    // the fragment initialization parameters
     private static final String ARG_LAT = "lat";
     private static final String ARG_LONG = "long";
 
+
+    //these are essentially local variable copies of the ARG_LAT, ARG_LONG, piped from the MapActivity
     private double mLat;
     private double mLong;
+
 
     public AddPinDialogFragment() {
         // Required empty public constructor
@@ -67,6 +76,12 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
         this.listener = listener;
     }
 
+    /**
+     * Constructor for a new "Create Pin" dialog box
+     * @param lat - latitude from selected_pin spot
+     * @param lng - longitude from selected_pin spot
+     * @return a "fragment" (pop up box) that is represented on MapActivity's screen
+     */
     public static AddPinDialogFragment newInstance(double lat, double lng) {
         AddPinDialogFragment fragment = new AddPinDialogFragment();
         Bundle args = new Bundle();
@@ -76,6 +91,10 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
         return fragment;
     }
 
+    /**
+     *
+     * @param context from MapActivity
+     */
     @Override
     public void onAttach(@NonNull Context context){
         super.onAttach(context);
@@ -83,6 +102,12 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
             listener = (OnPinSaveListener) context;
         }
     }
+
+    /**
+     *
+     * @param savedInstanceState If the fragment is being re-created from
+     * a previous saved state, this is the state.
+     */
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -94,6 +119,18 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
 
     }
 
+    /**
+     *
+     * @param inflater The LayoutInflater object that can be used to inflate
+     * any views in the fragment,
+     * @param container If non-null, this is the parent view that the fragment's
+     * UI should be attached to.  The fragment should not add the view itself,
+     * but this can be used to generate the LayoutParams of the view.
+     * @param savedInstanceState If non-null, this fragment is being re-constructed
+     * from a previous saved state as given here.
+     *
+     * @return
+     */
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
@@ -103,18 +140,25 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
     }
 
 
-    //NOTE TO FUTURE SELF: THIS IS THE EQUIVALENT TO onCreate() in a lot of our base activities
+    /**
+     * As far as I'm concerned, this is the equivalent to onCreate() in a lot of the base activities
+     * @param view The View returned by {@link #onCreateView(LayoutInflater, ViewGroup, Bundle)}.
+     * @param savedInstanceState If non-null, this fragment is being re-constructed
+     * from a previous saved state as given here.
+     */
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState){
         super.onViewCreated(view, savedInstanceState);
 
+
+        //Java references to the xml layout
         EditText create_pin_title_field = view.findViewById(R.id.create_pin_pin_title);
         EditText create_pin_description_field = view.findViewById(R.id.create_pin_description_for_note);
-
         RadioGroup create_pin_base_filter_radio_group = view.findViewById(R.id.create_pin_base_filter_radio_group);
 
 
-
+        //These function calls
         create_pin_title_field.clearFocus();
         create_pin_description_field.clearFocus();
         view.requestFocus();

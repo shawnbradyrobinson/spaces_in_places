@@ -25,7 +25,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 public class ForgotPasswordActivity extends AppCompatActivity {
-    private String URL = "http://10.0.2.2:8080/users";
+    private String URL = ApiConfig.BASE_URL;
     private EditText emailBox;
     private EditText createNewPswd;
     private EditText confirmPswd;
@@ -57,7 +57,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
                 else {
                     JSONObject body = new JSONObject();
                     try {
-                        body.put("email", "TODO: email from email box");
+                        body.put("email", emailBox.getText().toString());
                         body.put("password", newPswd);
                         makePasswordChangeRequest(body);
                     } catch (JSONException e) {
@@ -74,11 +74,19 @@ public class ForgotPasswordActivity extends AppCompatActivity {
             return insets;
         });
     }
+//    private void makeGetUserRequest(JSONObject body){
+//        JsonObjectRequest req = new JsonObjectRequest((
+//                Request.Method.GET,
+//                URL + "/users/email/" + body.get("email"),
+//                null,
+//                new
+//                )){};
+//    }
     //update request for password
     private void makePasswordChangeRequest(JSONObject body) throws JSONException {
         JsonObjectRequest fpReq = new JsonObjectRequest(
                 Request.Method.PUT,
-                URL + "/" + body.get("email"),
+                URL + "/users/" + body.get("email"),
                 body,
                 new Response.Listener<JSONObject>() {
                     @Override

@@ -1,7 +1,8 @@
-package com.project1_sd_2.dynamicPins.lobby;
+package com.project1_sd_2.pin.dynamicPins.lobby;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
-import com.project1_sd_2.dynamicPins.*;
+import com.project1_sd_2.pin.dynamicPins.*;
 
 /**
  * Each Dynamic Pin will have a lobby, i.e. 1 row of this table
@@ -12,7 +13,6 @@ import com.project1_sd_2.dynamicPins.*;
  *   - title
  *   - public or invite only setting
  *
- * @author Isaiah Pridie
  */
 
 @Entity
@@ -23,13 +23,19 @@ public class Lobby {
     // Table Columns:
     private int id; // key column
     private int participantCount;
-    private int participantCap;
+
+    @JsonProperty("Capacity")
+    private Integer participantCap;
+
+    @JsonProperty("Title")
     private String title;
+
+    @JsonProperty("InviteOnly")
     private boolean inviteOnly;     // 0 for public, 1 for invite only  // TODO: Figure out how to invite
 
     // Trying something new here with transient. Trying to make it easier for frontend
     @OneToOne
-    @JoinColumn(name = "dPin_id")   // TODO: Fix name after creating DynamicPinTable
+    @JoinColumn(name = "PinId")   // TODO: Fix name after creating DynamicPinTable
     private DynamicPin dynamicPin;
 
     // Lobby ID stored in Dynamic Pin...? (for now, yes)
@@ -59,8 +65,8 @@ public class Lobby {
     public int getParticipantCount() { return participantCount; }
     public void setParticipantCount(int participantCount) { this.participantCount = participantCount; }
 
-    public int getParticipantCap() { return participantCap; }
-    public void setParticipantCap(int participantCap) { this.participantCap = participantCap; }
+    public Integer getParticipantCap() { return participantCap; }
+    public void setParticipantCap(Integer participantCap) { this.participantCap = participantCap; }
 
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }

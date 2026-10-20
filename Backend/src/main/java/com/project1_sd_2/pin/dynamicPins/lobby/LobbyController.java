@@ -1,10 +1,10 @@
-package com.project1_sd_2.dynamicPins.lobby;
+package com.project1_sd_2.pin.dynamicPins.lobby;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import com.project1_sd_2.notes.*;
 import com.project1_sd_2.user.*;
-import com.project1_sd_2.dynamicPins.lobby.*;
+import com.project1_sd_2.pin.dynamicPins.lobby.*;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -16,25 +16,107 @@ public class LobbyController {
     @Autowired
     LobbyRepository lobbyRepository;
 
+
     private static final String success = "{\"message\":\"success\"}";
     private static final String failure = "{\"message\":\"failure\"}";
     private static final String failureLobbyCapacityInvalid = "{\"message\":\"failure\", \"reason:\":\" Lobby Capacity is less than or equal to 0. Invalid Capacity.\"}";
 
 
-
     // Create a new lobby
     // Backend calls this method; A lobby is automatically created when a dynamic pin is created
+
+    /**
+     * Create New Lobby
+     * <br>Syntax of Body Response:
+     * <br> {           <ul>
+     *          "Capacity":    "int",
+     * <br>     "Title":       "String",
+     * <br>     "PinId":       "int",
+     * <br>     "InviteOnly":  "True/False"
+     * </ul> }
+     *
+     * @param lobby JSON Request body for a Lobby
+     * @return A new Lobby
+     */
     public String createLobby(@RequestBody Lobby lobby) {
         if (lobby == null) { return failure; }
 
-        if(lobby.getParticipantCap() <= 0) { return failureLobbyCapacityInvalid; }
-        lobby.setParticipantCount(0);   // default to empty lobby on creation. Frontend can send a request to add user if wanted
+        // Handling a negative input for Lobby Capacity
+        // TODO: Discuss with Shawn how this can be handled
+        if (lobby.getParticipantCap() != null) {
+            if (lobby.getParticipantCap() < 0) {
+                int newCap = lobby.getParticipantCap();
+                newCap *= -1;   // Make positive
+                lobby.setParticipantCap(newCap);
+            }
+        } else {    // else it is null, cap = inf*
+            lobby.setParticipantCap(Integer.MAX_VALUE);
+        }
+
+        lobby.setParticipantCount(0);   // Initialize Lobby as empty
         // booleans (inviteOnly) default to false if not set.
 
         lobbyRepository.save(lobby);
         return success;
     }
 
+
+    // Changing only two fields --> Isaiah thinks it will be best to have simple, individual patches
+//    @PutMapping(path = "/lobby/{lobbyId}")
+//    Lobby changeLobby(@PathVariable int lobbyId, @RequestBody Lobby newLobby) {
+//        if (newLobby == null) { return null; }
+//
+//        Lobby lobby = lobbyRepository.findById(lobbyId);
+//        if (lobby == null) { return null; }
+//
+//        // TODO: Decide if a user can change lobby capacity. If yes --> Problems if numUsers > new capacity
+//
+//        lobby.setTitle(newLobby.getTitle());
+//        lobby.setInviteOnly(newLobby.getInviteOnly());
+//
+//        return lobby;
+//    }
+
+    // Change the title of a Lobby for a Dynamic Pin
+
+    /**
+     * Patch Title
+     * @param lobbyId ID of the lobby being changed
+     * @param title Title of the Lobby
+     * @return Updated Lobby Object
+     */
+    @PatchMapping(path = "/lobby/{lobbyId}/title/{title}")
+    Lobby changeTitle(@PathVariable int lobbyId, @PathVariable String title) {
+        Lobby lobby = lobbyRepository.findById(lobbyId);
+        if (lobby == null) { return null; }
+
+        lobby.setTitle(title);
+        lobbyRepository.save(lobby);
+        return lobby;
+    }
+
+
+    /**
+     * Patch InviteOnly
+     * @param lobbyId   ID of the Lobby being changed
+     * @param InviteOnly Boolean that determines if only Users invited
+     * @return Updated Lobby Object
+     */
+    @PatchMapping(path = "/lobby/{lobbyId}/inviteOnly/{InviteOnly}")
+    Lobby changeInviteOnly(@PathVariable int lobbyId, @PathVariable boolean InviteOnly) {
+        Lobby lobby = lobbyRepository.findById(lobbyId);
+        if (lobby == null) { return null; }
+
+        lobby.setInviteOnly(InviteOnly);
+        lobbyRepository.save(lobby);
+        return lobby;
+    }
+
+
+
+
+
+    // Helper Methods
 
     /**
      * Call this method when adding a user in the lobbyParticipant Table
@@ -60,20 +142,5 @@ public class LobbyController {
         // If count == 0, cannot remove anymore users
         return lobby.getParticipantCount() != 0;
     }
-
-
-    // Change the title of a Lobby for a Dynamic Pin
-    @PatchMapping(path = "/lobby/{lobbyId}/title/{title}")
-    Lobby changeTitle(@PathVariable int lobbyId, @PathVariable String title) {
-        Lobby lobby = lobbyRepository.findById(lobbyId);
-
-        lobby.setTitle(title);
-        lobbyRepository.save(lobby);
-        return lobby;
-    }
-
-
-
-
 
 }

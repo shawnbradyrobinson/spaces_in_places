@@ -4,25 +4,38 @@ import java.time.LocalDateTime;
 import java.util.List;
 import com.project1_sd_2.notes.*;
 import com.project1_sd_2.user.*;
-import com.project1_sd_2.dynamicPins.lobby.*;
+import com.project1_sd_2.pin.dynamicPins.lobby.*;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 
 @RestController
 public class DynamicPinController {
+    // No inheritance here
+        // Most methods for dynamic pins can already use the methods in PinController.java
+        // Inherited methods would use pinRepository instead of dynamicPinRepository --> problems
 
     @Autowired
-    DynamicPinRepository dynamicPinRepository;
+    private DynamicPinRepository dynamicPinRepository;
 
-    @Autowired      // Get access to the note files
-    NoteController noteController;
+    @Autowired
+    private NoteRepository noteRepository;
 
-    @Autowired      // Get access to the lobby files
-    LobbyController lobbyController;
+    @Autowired
+    private NoteController noteController;
 
-    private static final String success = "{\"message\":\"success\"}";
+    @Autowired
+    private LobbyRepository lobbyRepository;
+
+    @Autowired
+    private LobbyController lobbyController;
+
+
+//    @Autowired      // Get access to the lobby files
+//    LobbyController lobbyController;
+
     private static final String failureBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"DynamicPin Post Body is empty (null)\"}";
     private static final String failureExpirationTimePastCurrent = "{\"message\":\"failure\", \"Reason\":\"Expiration time is already past current time\"}";
     private static final String failureNoteBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"Note Body is empty (null)\"}";
@@ -30,85 +43,94 @@ public class DynamicPinController {
     private static final String failureLobbyBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"Lobby Body is empty (null)\"}";
     private static final String failureFromNotePost = "{\"message\":\"failure\", \"Reason\":\"Note Post Request returned failure\"}";
     private static final String failureFromLobbyPost = "{\"message\":\"failure\", \"Reason\":\"Lobby Post Request returned failure\"}";
-    private static final String failureFromNoteDelete = "{\"message\":\"failure\", \"Reason\":\"Note Delete returned failure\"}";
     private static final String failure = "{\"message\":\"failure\"}";
-    @Autowired
-    private NoteRepository noteRepository;
+    private static final String failureFromNoteDelete = "{\"message\":\"failure\", \"Reason\":\"Note Delete returned failure\"}";
+    private static final String failureFromPinDelete = "{\"message\":\"failure\", \"Reason\":\"The entered pin ID does not belong to a pin\"}";
+    private static final String success = "{\"message\":\"success\"}";
+
+    private static final LocalDateTime MAX_TIME = LocalDateTime.of(9999, 12, 31, 23, 59, 59);
 
 
-    // Get all Dynamic Pins
+    // TODO: Look into creating GET methods with optional variable parameters to get all or one type of Pin
+    /**
+     * Get ALL dynamic pins.
+     * @return A list of DynamicPin objects
+     */
     @GetMapping(path = "/dynamicPins")
     List<DynamicPin> getAllPins() {
         return dynamicPinRepository.findAll();
     }
 
 
-    // Get Dynamic Pin by its ID
-    @GetMapping(path = "/dynamicPins/{id}")
-    DynamicPin getDynamicPin_Id(@PathVariable int id) {
-        return dynamicPinRepository.findById(id);
-    }
-
-
-    // Get Dynamic Pin(s) by userId
-    // Probably not needed by cool to have (assuming it works)
-    @GetMapping(path = "/dynamicPins/userId/{userId}")
-    List<DynamicPin> getAllDynamicPin_userId(@PathVariable int userId) {
-        return dynamicPinRepository.findByUserId(userId);
-    }
-
-
     /**
-     * Syntax of Body Response:
-     *  {
-     *      "dynPinName":   "String",
-     *      "dynPinLong":   "Double",
-     *      "dynPinLat":    "Double",
-     *      "duration":  "Double",
-     *      "note":
-     *      {
-     *          "note": "String",
-     *          "user": { "id": int}
-     *      }
-     *  }
-     * @param dPin Above is the required JSON body for the RequestBody dPin parameter
+     * <br>Create New Dynamic Pin
+     * <br>Syntax of Body Response:
+     * <br>     {                                   <ul>
+     *              "PinName:    "String",
+     * <br>         "Pin_Long":  "Double",
+     * <br>         "Pin_Lat":   "Double",
+     * <br>         "Duration":  "Double",
+     * <br>         "Note": {                       <ul>
+     *                  "Note":     "String",
+     * <br>             "user": { "id": "int" }
+     * </ul>        }
+     * <br>         "Lobby": {                      <ul>
+     *                  "Capacity": "int",
+     * <br>             "Title":    "String",
+     * <br>             "Private":  "True/False"
+     * </ul>        }
+     * </ul>    }
+     * @param dPin JSON Request body for a DynamicPin
      * @return returns a dynamicPin
      */
-    // Create a Dynamic Pin
+    @Transactional
     @PostMapping(path = "/dynamicPins")
-    String createDynamicPin(@RequestBody DynamicPin dPin) {
-        if (dPin == null) { return failureBodyEmpty; }  // Body is empty
+    DynamicPin createDynamicPin(@RequestBody DynamicPin dPin) {
 
+        if (dPin == null) { return null; }  // failureBodyEmpty
+
+        // Get and check duration
         LocalDateTime expirationTime = changeTime(LocalDateTime.now(), dPin.getDuration());
-        if (LocalDateTime.now().isAfter(expirationTime)) { return failureExpirationTimePastCurrent; }
+        if (LocalDateTime.now().isAfter(expirationTime)) { return null; }   // failureExpirationTimePastCurrent
 
-        Note note = dPin.getNote(); // get note out of dPin object.
-        if (note == null) { return failureNoteBodyEmpty; }
-        User user = note.getUser(); // Get user object out of note
-        if (user == null) { return failureUserBodyEmpty; }
+        // Pull sub objects out of Pin Object
+        Note note = dPin.getNote(); // Grab Note
+        if (note == null) { return null; }  // failureNoteBodyEmpty
+        User user = note.getUser(); // Grab User
+        if (user == null) { return  null; } // failureUserBodyEmpty
+        Lobby lobby = dPin.getLobby();  // Grab Lobby
+        if (lobby == null) { return null; } // failureLobbyBodyEmpty
 
         String noteString = noteController.createNote(note);    // createNote returns a success or failure string
-        if (!noteString.equals(success)) { return noteString; }
+        if (!noteString.equals(success)) { return null; }   // Return failure string from Note Post (noteString)
 
-//        Lobby lobby = dPin.getLobby();
-//        if (lobby == null) { return failureLobbyBodyEmpty; }
-//        String lobbyString = lobbyController.createLobby(lobby);
-//        if (!lobbyString.equals(success)) { return lobbyString; }
+        String lobbyString = lobbyController.createLobby(lobby);    // createLobby returns a success or failure string
+        if (!lobbyString.equals(success)) { return null; }  // Return failure string from Lobby Post (lobbyString)
 
-        // Default title = Name + Dynamic Pin   i.e.   Isaiah's Dynamic Pin
-//        if(lobby.getTitle() == null) { lobby.setTitle(dPin.getNote().getUser().getName() + "'s Dynamic Pin"); }
+        //Default title = Name + Dynamic Pin   i.e.   Isaiah's Dynamic Pin
+        if (lobby.getTitle() == null) { lobby.setTitle(dPin.getNote().getUser().getName() + "'s Dynamic Pin"); }
 
         dPin.setExpirationTime(expirationTime);
         dPin.setNote(note);
         dPin.setUser(note.getUser());
-//        dPin.setLobby(lobby);
+
+        dPin.setLobby(lobby);
+        lobby.setDynamicPin(dPin);
+        dPin.setLobby(lobby);
+        lobby.setDynamicPin(dPin);
 
         dynamicPinRepository.save(dPin);
-        return success;
-    }
+        return /*success*/ dPin;
+    }// end post
 
 
-    // Change a DynamicPin
+    /**
+     * Update Dynamic Pin
+     * @param id Pin ID of the pin to be changed
+     * @param newDynPin The new pin body
+     * @return pin containing the new/changed values
+     */
+    @Transactional
     @PutMapping(path = "/dynamicPins/{id}")
     DynamicPin updateDynamicPin(@PathVariable int id, @RequestBody DynamicPin newDynPin) {
         DynamicPin dynPin = dynamicPinRepository.findById(id);
@@ -120,26 +142,41 @@ public class DynamicPinController {
         if (LocalDateTime.now().isAfter(newExpTime)) { return /*failureExpirationTimePastCurrent*/ null; }
 
         dynPin.setExpirationTime(newExpTime);   // Save the expiration time
-        dynPin.setDynPinName(newDynPin.getDynPinName());
-        dynPin.setDynPinLong(newDynPin.getDynPinLong());
-        dynPin.setDynPinLat(newDynPin.getDynPinLat());
+        dynPin.setPinName(newDynPin.getPinName());
+        dynPin.setPinLong(newDynPin.getPinLong());
+        dynPin.setPinLat(newDynPin.getPinLat());
         dynPin.setDuration(newDynPin.getDuration());
+        // TODO: ? --> Lobby
 
         dynamicPinRepository.save(dynPin);
         return dynPin;
     }
 
 
-    // Delete a Dynamic Pin
-    @DeleteMapping(path = "/dynamicPins/{id}")
+    /**
+     * Delete Dynamic Pin.
+     * <br>Deletes a pin AND all notes created inside that pin.
+     * @param id Pin ID of the pin to delete
+     * @return Success or Failure string
+     */
+    @Transactional
+    @DeleteMapping(path = "/pins/dynamic/{id}")
     String deleteDynamicPin(@PathVariable int id) {
 
-        String noteString;
-        // Delete Note
+        // Get Dynamic Pin
         DynamicPin dPin = dynamicPinRepository.findById(id);
+        if (dPin == null) { return failureFromPinDelete; }
+
+        // Get Note
         Note note = noteRepository.findById(dPin.getNote().getId());
+
+        // Delete Dynamic Pin
+        dynamicPinRepository.deleteById(id);
+
+        // Delete Note
+        String noteString;
         noteString = noteController.deleteNote(note.getId());   // Use Delete Note method to delete notes recursively
-        if (!noteString.equals(success)) { return failureFromNoteDelete; }
+        if (!noteString.equals(success)) { return noteString; }
 
         // TODO: Delete Lobby's
             // TODO: Make Lobby
@@ -148,75 +185,7 @@ public class DynamicPinController {
             // TODO: Delete Chats
                 // TODO: Make Chats
 
-        dynamicPinRepository.deleteById(id);
         return success;
-    }
-
-
-    // Change only Title (pinName)
-    @PatchMapping(path = "/dynamicPins/{id}/pinName/{pinName}")
-    DynamicPin patchDynamicPinName(@PathVariable int id, @PathVariable String pinName) {
-        DynamicPin dynPin = dynamicPinRepository.findById(id);
-        dynPin.setDynPinName(pinName);
-
-        dynamicPinRepository.save(dynPin);
-        return dynPin;
-    }
-
-
-    // Change only Longitude (pinLong)
-    @PatchMapping(path = "/dynamicPins/{id}/pinLong/{pinLong}")
-    DynamicPin patchDynamicPinLong(@PathVariable int id, @PathVariable double pinLong) {
-        DynamicPin dynPin = dynamicPinRepository.findById(id);
-        dynPin.setDynPinLong(pinLong);
-
-        dynamicPinRepository.save(dynPin);
-        return dynPin;
-    }
-
-
-    // Change only Latitude (pinLat)
-    @PatchMapping(path = "/dynamicPins/{id}/pinLat/{pinLat}")
-    DynamicPin patchDynamicPinLat(@PathVariable int id, @PathVariable double pinLat) {
-        DynamicPin dynPin = dynamicPinRepository.findById(id);
-        dynPin.setDynPinLat(pinLat);
-
-        dynamicPinRepository.save(dynPin);
-        return dynPin;
-    }
-
-
-    // Change only Expiration Time
-    // Enter as decimal time i.e.  2.75 = 2 - 3/4 hours
-    // IMPORTANT: USE OLD EXPIRATION TIME AS A BASE. NEW EXPIRATION TIME IS CHANGING THE OLD EXPIRATION TIME
-        // i.e. oldExpirationTime +/- offset
-    @PatchMapping(path = "/dynamicPins/{id}/expirationOffset/{expirationOffset}")
-    DynamicPin patchDynamicPinExpirationOffset(@PathVariable int id, @PathVariable Double expirationOffset) {
-        DynamicPin dynPin = dynamicPinRepository.findById(id);
-
-        LocalDateTime newExpTime = changeTime(dynPin.getExpirationTime(), expirationOffset);
-        if (LocalDateTime.now().isAfter(newExpTime)) { return null; }
-        dynPin.setExpirationTime(newExpTime);
-
-        dynamicPinRepository.save(dynPin);
-        return dynPin;
-    }
-
-
-    // Change only Expiration Time
-    // Enter as decimal time i.e.  2.75 = 2 - 3/4 hours
-    // IMPORTANT: SETS A NEW EXPIRATION TIME BASED OFF CURRENT TIME. DOES NOT USE OLD EXPIRATION TIME
-        // i.e. currentLocalTime +/- offset
-    @PatchMapping(path = "/dynamicPins/{id}/expirationTime/{expirationTime}")
-    DynamicPin patchDynamicPinExpirationTime(@PathVariable int id, @PathVariable Double expirationTime) {
-        DynamicPin dynPin = dynamicPinRepository.findById(id);
-
-        LocalDateTime newExpTime = changeTime(LocalDateTime.now(), expirationTime);
-        if (LocalDateTime.now().isAfter(newExpTime)) { return null; }
-        dynPin.setExpirationTime(newExpTime);
-
-        dynamicPinRepository.save(dynPin);
-        return dynPin;
     }
 
 
@@ -234,9 +203,10 @@ public class DynamicPinController {
     LocalDateTime changeTime(LocalDateTime baseTime, Double duration) {
 
         if (duration == null) { // Set expiration time for the last second of the year 9999. i.e. it doesn't expire
-            return LocalDateTime.of(9999, 12, 31, 23, 59, 59);
+            return MAX_TIME;
         }
 
+        // Convert duration into computable LocalDateTime format
         LocalDateTime changedTime;
         int hours = (int) (double) duration; // get number of hours from input time     // Cast from Double to double, then double to int
         double minutes = ( (duration - hours) * 100);  // Get decimal part of duration (minutes)
@@ -244,9 +214,13 @@ public class DynamicPinController {
         minutes += (hours * 60);    // Get total time in minutes
         minutes = Math.round(minutes);
 
+        // Add duration to baseTime
         changedTime = baseTime.plusMinutes((int)minutes);
 
+        // Ensure new time is at or below MAX_TIME
+        if (changedTime.isAfter(MAX_TIME)) { return MAX_TIME; }
+
         return changedTime;
-    }
+    }   // end changeTime
 
 }

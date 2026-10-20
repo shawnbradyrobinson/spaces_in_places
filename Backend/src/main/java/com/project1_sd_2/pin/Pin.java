@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 /**
  * Represents a pin placed on the map.
  */
+// DO NOT TOUCH THE INHERITANCE
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED) // All pins stored in Pin table, Extra pin functionality stored in table extension
 @Table(name = "pins")
@@ -33,7 +34,6 @@ public class Pin {
     @JsonProperty("Pin_Lat")
     private double pinLat;
 
-    @JsonProperty("Exp_Time")
     private LocalDateTime expirationTime;
 
 //    @JsonProperty("UserId")
@@ -47,6 +47,7 @@ public class Pin {
     private int filterId;
 
     @Transient  // Don't make a column for this in the database
+    @JsonProperty("Duration")
     private Double duration;
 
 
@@ -60,7 +61,7 @@ public class Pin {
     // Replace NoteParentId by joining table to notes table
     @OneToOne       // One pin to one note
     @JoinColumn(name = "note_id")
-    @JsonProperty("NoteId")
+    @JsonProperty("Note")
     private Note note;
 
 

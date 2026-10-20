@@ -1,0 +1,102 @@
+package com.example.project1_sd_2;
+
+import android.content.Context;
+import android.util.Log;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.StringRequest;
+
+import org.json.JSONObject;
+import org.osmdroid.views.MapView;
+import org.osmdroid.views.overlay.Marker;
+import org.osmdroid.views.overlay.infowindow.InfoWindow;
+import org.osmdroid.views.overlay.infowindow.MarkerInfoWindow;
+
+import java.util.Optional;
+
+public class StaticPinInfoWindow extends InfoWindow {
+    /**
+     * @param layoutResId layout that must contain these ids: bubble_title,bubble_description,
+     *                    bubble_subdescription, bubble_image
+     * @param mapView
+     */
+    public StaticPinInfoWindow(/*int layoutResId, */ MapView mapView) {
+        //Passing in the static pin xml to the constructor
+        super(R.layout.static_pin, mapView);
+    }
+
+    @Override
+    public void onOpen(Object item){
+
+        //The item passed is the Marker that was clicked
+        final Marker marker = (Marker) item;
+
+        //This is how we get the specific content for this specific marker
+        //MyMarkerData data = (MyMarkerData) marker.getRelatedObject();
+
+        //Object relatedObject = marker.getRelatedObject();
+        final JSONObject pin = (JSONObject) marker.getRelatedObject();
+        final int pinId = pin.optInt("id", -1);
+
+        //Java mapping to xml elements
+        View m_view = getView();
+        TextView static_pin_title_field = m_view.findViewById(R.id.static_pin_title_text);
+        TextView static_pin_description_field = m_view.findViewById(R.id.static_pin_description_text);
+
+        ImageView edit_icon = m_view.findViewById(R.id.static_pin_editIcon);
+        ImageView delete_icon = m_view.findViewById(R.id.static_pin_deleteIcon);
+
+        static_pin_title_field.setText(pin.optString("PinName", "pin_fallback"));
+        static_pin_description_field.setText((pin.optString("PinDescription", "description_fallback")));
+
+
+        edit_icon.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                //edit dialog fragment/activity using relatedObject / ID
+
+                close();
+            }
+        });
+
+
+        delete_icon.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                //DELETE OBJ REQUEST
+                if (pinId == -1) {
+                    return;
+                }
+
+                String url = ApiConfig.BASE_URL + "/pins/" + pinId;
+                Context ctx = getMapView().getContext().getApplicationContext();
+
+                StringRequest delete_req = new StringRequest(
+                        Request.Method.DELETE,
+                        url,
+                        response -> {
+                            //Remove the marker from map overlay and refresh
+                            MapView mapView = getMapView();
+                            mapView.getOverlays().remove(marker);
+                            mapView.invalidate();
+                            close();
+
+                        },
+                        error -> Log.e("Volley error on pin delete", error.toString()));
+
+                VolleySingleton.getInstance(ctx).addToRequestQueue(delete_req);
+            };
+
+        });
+
+
+    }
+
+    @Override
+    public void onClose() {
+
+    }
+}

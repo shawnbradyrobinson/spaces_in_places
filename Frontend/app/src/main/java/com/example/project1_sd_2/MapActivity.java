@@ -429,12 +429,23 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
      * @return
      */
 
-    private Marker buildPinMarker(GeoPoint point, String title) {
+    private Marker buildPinMarker(GeoPoint point, String title, /*String description,*/ int parent_filter, /*String sub_filter, */ JSONObject pinJsonObject) {
         Marker m = new Marker(main_map);
         m.setPosition(point);
         m.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
         m.setTitle(title);
+        //m.setSubDescription("hello world");
         m.setIcon(ContextCompat.getDrawable(this, org.osmdroid.library.R.drawable.marker_default));
+
+        //adding our custom pop up window stuff (edit button, delete button)
+        m.setInfoWindow(new StaticPinInfoWindow(main_map));
+        int pin_id = pinJsonObject.optInt("id", -1);
+        int filter_id = pinJsonObject.optInt("FilterId", 5000);
+        //m.setRelatedObject(pin_id);
+
+        //Note to self...if we want the whole JSON object
+        m.setRelatedObject(pinJsonObject);
+
         return m;
 
     }
@@ -469,7 +480,10 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
                             Marker m = buildPinMarker(
                                     new GeoPoint(lat, lng),
-                                    pin.optString("PinName", "Pin"));
+                                    pin.optString("PinName", "Pin"),
+                                    //pin.optString("PinDescription" )
+                                    pin.optInt("FilterId", 1000),
+                                    pin);
                             pinMarkers.add(m);
                             main_map.getOverlays().add(m);
                         }

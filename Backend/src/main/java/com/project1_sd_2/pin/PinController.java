@@ -94,7 +94,7 @@ public class PinController {
      */
     @GetMapping(path = "/pins/userId/{userId}")
     List<Pin> getPinsByUserId(@PathVariable int userId) {
-        return pinRepository.findByUserId(userId);
+        return pinRepository.findByUser_Id(userId);
     }
 
 

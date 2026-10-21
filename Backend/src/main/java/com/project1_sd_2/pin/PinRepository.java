@@ -2,6 +2,7 @@ package com.project1_sd_2.pin;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 import java.util.List;
 
@@ -16,4 +17,6 @@ public interface PinRepository extends JpaRepository<Pin, Integer> {
 
     @Transactional
     void deleteById(int id);
+
+    List<Pin> findByUser_Id(int userId);
 }

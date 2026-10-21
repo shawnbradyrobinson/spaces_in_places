@@ -18,11 +18,7 @@ import org.osmdroid.views.overlay.infowindow.MarkerInfoWindow;
 import java.util.Optional;
 
 public class StaticPinInfoWindow extends InfoWindow {
-    /**
-     * @param layoutResId layout that must contain these ids: bubble_title,bubble_description,
-     *                    bubble_subdescription, bubble_image
-     * @param mapView
-     */
+    
     public StaticPinInfoWindow(/*int layoutResId, */ MapView mapView) {
         //Passing in the static pin xml to the constructor
         super(R.layout.static_pin, mapView);

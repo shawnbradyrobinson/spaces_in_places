@@ -10,7 +10,17 @@ import com.project1_sd_2.notes.NoteRepository;
 import com.project1_sd_2.pin.dynamicPins.DynamicPin;
 import com.project1_sd_2.pin.dynamicPins.DynamicPinController;
 import com.project1_sd_2.user.User;
+import com.project1_sd_2.notes.Note;
+import com.project1_sd_2.notes.NoteController;
+import com.project1_sd_2.notes.NoteRepository;
+//import com.project1_sd_2.pin.dynamicPins.DynamicPin;
+import com.project1_sd_2.user.User;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+
+// TODO: Look into try,catch and returning null + declarative rollbacks
+// https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -48,6 +58,7 @@ public class PinController {
 //  private static final String failure = "{\"message\":\"failure\"}";
     private static final String failureFromPinDelete = "{\"message\":\"failure\", \"Reason\":\"The entered pin ID does not belong to a pin\"}";
     private static final String success = "{\"message\":\"success\"}";
+    private static final String failure = "{\"message\":\"failure\"}";
 
     private static final LocalDateTime MAX_TIME = LocalDateTime.of(9999, 12, 31, 23, 59, 59);
 

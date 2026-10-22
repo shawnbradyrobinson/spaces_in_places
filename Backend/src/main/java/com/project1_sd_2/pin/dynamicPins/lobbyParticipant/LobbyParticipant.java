@@ -11,8 +11,12 @@ import jakarta.persistence.*;
 import com.project1_sd_2.user.*;
 import com.project1_sd_2.notes.*;
 
+/**
+ * This Table tracks who is in what Lobby.
+ * This is needed to see who is in your lobby AND to get # users in a lobby.
+ */
 @Entity
-public class lobbyParticipant {
+public class LobbyParticipant {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -27,6 +31,14 @@ public class lobbyParticipant {
     @JoinColumn(name = "user_id")
     private User user;
 
+    @Transient  // Don't make a table column for this variable
+    @JsonProperty("UserId")
+    private Integer userId;
+
+    @Transient
+    @JsonProperty("LobbyId")
+    private Integer lobbyId;
+
     // Getters and Setters
 
     public int getId() { return id; }
@@ -38,4 +50,9 @@ public class lobbyParticipant {
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
 
+    public Integer getUserId() { return userId; }
+    public void setUserId(Integer userId) { this.userId = userId; }
+
+    public Integer getLobbyId() { return lobbyId; }
+    public void setLobbyId(Integer lobbyId) { this.lobbyId = lobbyId; }
 }

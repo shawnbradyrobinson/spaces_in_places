@@ -55,24 +55,36 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * Sort of imagining this as the "main hub" after successful login of a user
- *
- *
- * Open to feedback on the details of that later, but for now going to build it out as the place
- * where "CREATE PIN" happens
+ * The "main hub" after successful login of a user
+ * Holds the logic for GET and POST of pins, as well as filtering and all of that
+ * Also handles navigation to bascially every other aspect of the system including...
+ * User views
+ * Admin Views
+ * [Developer Views -- once that's implemented lol]
+ * Notifications and Saved Pins
+ * And so on...
  *
  */
 
 public class MapActivity extends AppCompatActivity implements AddPinDialogFragment.OnPinSaveListener{
 
+    //selectedLocation is the "GeoPoint" you've done a single-tap on, on the map
     private GeoPoint selectedLocation = null;
+    //tempMarker shows on the screen where a pin will be dropped, before it's offically POSTed.
     private Marker tempMarker = null;
 
+    //This Overlay is necessary for persisting pins ON TOP OF the map view.
     private MyLocationNewOverlay myLocationOverlay;
 
+    //Where all of the GET pins are stored.
     private final List<Marker> pinMarkers = new ArrayList<>();
 
 
+    /**
+     * We ask the user if its okay we use their location upon first opening the app
+     *
+     *
+     */
     private final ActivityResultLauncher<String[]> locationPermissionLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(),
             result -> {
@@ -84,38 +96,49 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
             });
 
 
+    /**
+     * One map style from Open Street Maps (OSM)...leaving this commented-out but in the code
+     * for future test/debug purposes, but this is topographical and not what we want long term
+     */
+//    private static final org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase OPENTOPOMAP =
+//            new XYTileSource(
+//                    "OpenTopoMap",
+//                    0, 17,
+//                    256,
+//                    ".png",
+//                    new String[]{
+//                            "https://a.tile.opentopomap.org/",
+//                            "https://b.tile.opentopomap.org/",
+//                            "https://c.tile.opentopomap.org/"
+//                    },
+//                    "© OpenStreetMap contributors, SRTM | © OpenTopoMap (CC-BY-SA)"
+//            );
+
+    /**
+     * Another map tile source, which I'm leaving here for now just for debug purposes
+     *
+     *
+     */
+//    private static final org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase CARTO_VOYAGER = new XYTileSource(
+//            "CartoDB_Voyager",
+//            0, 19,
+//            256,
+//            ".png",
+//            new String[]{
+//                    "https://a.basemaps.cartocdn.com/rastertiles/voyager/",
+//                    "https://b.basemaps.cartocdn.com/rastertiles/voyager/",
+//                    "https://c.basemaps.cartocdn.com/rastertiles/voyager/", "https://d.basemaps.cartocdn.com/rastertiles/voyager/"
+//
+//
+//            },
+//            "© OpenStreetMap contributors, © CARTO"
+//    );
 
 
-
-    private static final org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase OPENTOPOMAP =
-            new XYTileSource(
-                    "OpenTopoMap",
-                    0, 17,
-                    256,
-                    ".png",
-                    new String[]{
-                            "https://a.tile.opentopomap.org/",
-                            "https://b.tile.opentopomap.org/",
-                            "https://c.tile.opentopomap.org/"
-                    },
-                    "© OpenStreetMap contributors, SRTM | © OpenTopoMap (CC-BY-SA)"
-            );
-
-    private static final org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase CARTO_VOYAGER = new XYTileSource(
-            "CartoDB_Voyager",
-            0, 19,
-            256,
-            ".png",
-            new String[]{
-                    "https://a.basemaps.cartocdn.com/rastertiles/voyager/",
-                    "https://b.basemaps.cartocdn.com/rastertiles/voyager/",
-                    "https://c.basemaps.cartocdn.com/rastertiles/voyager/", "https://d.basemaps.cartocdn.com/rastertiles/voyager/"
-
-
-            },
-            "© OpenStreetMap contributors, © CARTO"
-    );
-
+    /**
+     * Our current map tileset comes from here. osmdroid is like a handler for the tiles, and
+     * Humanitarian is like an API that provides the resource for us, for free since we're students!
+     */
     private static final org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase OSM_HUMANITARIAN =
             new XYTileSource(
                     "OSM_HOT",
@@ -129,10 +152,17 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
                     },
                     "© OpenStreetMap contributors, Tiles style by Humanitarian OpenStreetMap Team hosted by OpenStreetMap France"
             );
-    private static final ITileSource MAPNIK = TileSourceFactory.MAPNIK;
     private MapView main_map = null;
-    private TextView testing_text;
     private String URL_JSON_OBJECT = ApiConfig.BASE_URL + "/pins";
+
+
+    /**
+     *
+     * @param savedInstanceState If the activity is being re-initialized after
+     *     previously being shut down then this Bundle contains the data it most
+     *     recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
+     *
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -146,19 +176,7 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
         String customUA = "SpacesInPlacesApp/1.0 (contact: shawnr@iastate.edu)";
         config.setUserAgentValue(customUA);
-        // config.setUserAgentHttpHeader(customUA);
 
-
-        //Set custom User-Agent
-        // config.setUserAgentValue("spacesinplaces_user/1.0 (shawnr@iastate.edu)");
-
-        //Set map cahce path to internal app storage
-        //config.setOsmdroidBasePath(ctx.getCacheDir());
-        //config.setOsmdroidTileCache(new java.io.File(ctx.getCacheDir(), "osmdroid/tiles_v7"));
-
-
-
-//        Configuration.getInstance().setUserAgentValue(getPackageName());
 
         //NOTE: Map Config  always has to go before "setContentView" in osmdroid
         EdgeToEdge.enable(this);
@@ -167,17 +185,12 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         //Now initializing the map
         main_map = findViewById(R.id.map_view);
 
-        //main_map.setTileSource(TileSourceFactory.MAPNIK);
-
-        //main_map.setTileSource(CARTO_POSITRON);
-
-
-       // main_map.setTileSource(MAPNIK);
-       // main_map.setTileSource(CARTO_VOYAGER);
 
         main_map.setTileSource(OSM_HUMANITARIAN);
         main_map.setMultiTouchControls(true);
 
+
+        //This is like a controller in the truest sense of the word...to do stuff to the map, you use this
         IMapController mapController = main_map.getController();
 
         mapController.setZoom(19.5);
@@ -210,6 +223,8 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
             }
 
+
+            //We currently don't do anything with a "long press" by the user
             @Override
             public boolean longPressHelper(GeoPoint p) {
                 return false;
@@ -221,8 +236,8 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
 
 
-        //testing_text = findViewById(R.id.create_pin_testing_text);
 
+        //XML layout stuff
         Button add_pin_button = findViewById(R.id.map_act_add_pin_button);
         Button filterToggleButton = findViewById(R.id.filter_toggle_button);
         LinearLayout filterOptions = findViewById(R.id.filter_options);
@@ -282,10 +297,6 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         });
 
 
-        //EditText delete_pin_id_field = findViewById(R.id.pin_id_for_delete_field);
-
-       // EditText edit_pin_id_field = findViewById(R.id.pin_id_for_edit_field);
-
         add_pin_button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -307,10 +318,12 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
             }
         });
 
+        //Just like in MainActivity, these two lines have the top bar be transparent, and have the map view go end-to-end
         WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-
         insetsController.setAppearanceLightStatusBars(true);
 
+
+        //This is location permission stuff
         boolean hasPermission = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
 
         if (hasPermission){
@@ -325,6 +338,10 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         //loadPins();
 
     }
+
+    /**
+     * have the map show back up if you resume the activity, bring it back to the correct location
+     */
     @Override
     protected void onResume(){
         super.onResume();
@@ -340,6 +357,10 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
     }
 
+    /**
+     * disable location when the activity is paused, don't load map in the background
+     */
+
     @Override
     protected void onPause(){
         super.onPause();
@@ -353,7 +374,14 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
     }
 
 
-
+    /**
+     *
+     *  When the pin is being saved, remove the temporary marker stuff, and refresh the pins on screen
+     *
+     * @param title - title of the pin being created
+     * @param lat - passed in latitude where its being dropped
+     * @param lng - passed in longitude where its being dropped
+     */
     @Override
     public void onPinSave(String title, double lat, double lng){
         GeoPoint point = new GeoPoint(lat, lng);
@@ -368,6 +396,11 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
     }
 
+    /**
+     * Location permission stuff, I will provide the documentation links if you want to dive deeper
+     * before Demo 3
+     *
+     */
     private void enableMyLocation(){
         if (myLocationOverlay != null){
             return;
@@ -389,16 +422,37 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         main_map.getOverlays().add(myLocationOverlay);
     }
 
-    private Marker buildPinMarker(GeoPoint point, String title) {
+    /**
+     *  Marker is a built in utility with a default look -- maybe we want to change or adapt eventually?
+     * @param point
+     * @param title
+     * @return
+     */
+
+    private Marker buildPinMarker(GeoPoint point, String title, /*String description,*/ int parent_filter, /*String sub_filter, */ JSONObject pinJsonObject) {
         Marker m = new Marker(main_map);
         m.setPosition(point);
         m.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
         m.setTitle(title);
+        //m.setSubDescription("hello world");
         m.setIcon(ContextCompat.getDrawable(this, org.osmdroid.library.R.drawable.marker_default));
+
+        //adding our custom pop up window stuff (edit button, delete button)
+        m.setInfoWindow(new StaticPinInfoWindow(main_map));
+        int pin_id = pinJsonObject.optInt("id", -1);
+        int filter_id = pinJsonObject.optInt("FilterId", 5000);
+        //m.setRelatedObject(pin_id);
+
+        //Note to self...if we want the whole JSON object
+        m.setRelatedObject(pinJsonObject);
+
         return m;
 
     }
 
+    /**
+     * GET operation that both retrieves all current pins and displays them on the map overlay
+     */
     private void loadPins(){
         JsonArrayRequest req = new JsonArrayRequest(
                 URL_JSON_OBJECT,
@@ -426,7 +480,10 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
                             Marker m = buildPinMarker(
                                     new GeoPoint(lat, lng),
-                                    pin.optString("PinName", "Pin"));
+                                    pin.optString("PinName", "Pin"),
+                                    //pin.optString("PinDescription" )
+                                    pin.optInt("FilterId", 1000),
+                                    pin);
                             pinMarkers.add(m);
                             main_map.getOverlays().add(m);
                         }

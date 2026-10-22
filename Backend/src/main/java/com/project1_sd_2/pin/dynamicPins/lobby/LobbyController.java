@@ -19,6 +19,7 @@ public class LobbyController {
 
     private static final String success = "{\"message\":\"success\"}";
     private static final String failure = "{\"message\":\"failure\"}";
+    private static final String failureLobbyDNE = "{\"message\":\"failure\", \"reason:\":\"Provided Lobby ID does not identify an existing Lobby.\"}";
     private static final String failureLobbyCapacityInvalid = "{\"message\":\"failure\", \"reason:\":\" Lobby Capacity is less than or equal to 0. Invalid Capacity.\"}";
 
 
@@ -43,6 +44,7 @@ public class LobbyController {
 
         // Handling a negative input for Lobby Capacity
         // TODO: Discuss with Shawn how this can be handled
+            // Block joins to lobby until participant# < capacity
         if (lobby.getParticipantCap() != null) {
             if (lobby.getParticipantCap() < 0) {
                 int newCap = lobby.getParticipantCap();
@@ -77,7 +79,25 @@ public class LobbyController {
 //        return lobby;
 //    }
 
-    // Change the title of a Lobby for a Dynamic Pin
+
+    /**
+     * Delete a Lobby
+     *
+     */
+    @DeleteMapping(path = "/lobby/{lobbyId}")
+    public String deleteLobby(@PathVariable int lobbyId) {
+        Lobby lobby = lobbyRepository.findById(lobbyId);
+        if (lobby == null) { return failureLobbyDNE; }
+
+        // TODO: Disconnect Users
+        // TODO: Remove entries from Pin Participants
+        // TODO: Remove Chats
+
+        lobbyRepository.deleteById(lobbyId);
+
+        return success;
+    }
+
 
     /**
      * Patch Title

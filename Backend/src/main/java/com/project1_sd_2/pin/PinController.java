@@ -2,17 +2,19 @@ package com.project1_sd_2.pin;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.lang.String;
 
 import com.project1_sd_2.notes.Note;
 import com.project1_sd_2.notes.NoteController;
 import com.project1_sd_2.notes.NoteRepository;
-//import com.project1_sd_2.pin.dynamicPins.DynamicPin;
+import com.project1_sd_2.pin.dynamicPins.DynamicPin;
+import com.project1_sd_2.pin.dynamicPins.DynamicPinController;
 import com.project1_sd_2.user.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
-// TODO: Look into try,catch and returning null + declarative rollbacks
+// TODO: Look into try, catch and returning null + declarative rollbacks
 // https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
 
 /**
@@ -29,6 +31,9 @@ public class PinController {
 
     @Autowired
     private NoteController noteController;
+
+    @Autowired
+    private DynamicPinController dynamicPinController;
 
 //  private static final String success = "{\"message\":\"success\"}";
 //  private static final String failureBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"DynamicPin Post Body is empty (null)\"}";
@@ -76,7 +81,7 @@ public class PinController {
      * @param userId The ID
      * @return List of Pin Objects. Returns null if no pin exists
      */
-    @GetMapping(path = "/pins/userId{userId}")
+    @GetMapping(path = "/pins/userId/{userId}")
     List<Pin> getPinsByUserId(@PathVariable int userId) {
         return pinRepository.findByUserId(userId);
     }
@@ -85,17 +90,17 @@ public class PinController {
     /**
      * <br>Create New Pin
      * <br>Syntax of Body Response:
-     * <br> {                   <ul>
-     *          "PinName":   "String",
-     * <br>     "Pin_Long":  "Double",
-     * <br>     "Pin_Lat":   "Double",
-     * <br>     "Duration":  "Double",
-     * <br>     "note":
-     * <br>     {               <ul>
-     *           "Note":  "String",
-     * <br>      "user": { "id": int }
+     * <br>     {                               <ul>
+     *              "PinName":   "String",
+     * <br>         "Pin_Long":  Double,
+     * <br>         "Pin_Lat":   Double,
+     * <br>         "Duration":  Double,
+     * <br>         "Note":
+     * <br>         {                           <ul>
+     *                  "note":  "String",
+     * <br>             "user": { "id": int }
+     * </ul>        }
      * </ul>    }
-     * </ul>}
      * @param pin JSON Request body for a Pin
      * @return A new Pin
      */
@@ -169,8 +174,14 @@ public class PinController {
         Pin pin = pinRepository.findById(id);
         if (pin == null) { return failureFromPinDelete; }
 
+        // https://www.w3schools.com/java/ref_keyword_instanceof.asp
+        // If pin is actually a Dynamic Pin, make sure it goes to correct delete method
+        if (pin instanceof DynamicPin) { return dynamicPinController.deleteDynamicPin(id); }
+
         // Get Note
         Note note = noteRepository.findById(pin.getNote().getId());
+
+        // Deletion order matters. Cannot delete an object that is held by another object. Delete top object (pin) first
 
         // Delete Pin
         pinRepository.deleteById(id);

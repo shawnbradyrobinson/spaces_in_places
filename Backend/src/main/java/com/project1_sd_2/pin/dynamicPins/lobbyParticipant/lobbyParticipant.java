@@ -1,10 +1,10 @@
-package com.project1_sd_2.dynamicPins.lobbyParticipant;
+package com.project1_sd_2.pin.dynamicPins.lobbyParticipant;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDateTime;
 
-import com.project1_sd_2.dynamicPins.lobby.Lobby;
+import com.project1_sd_2.pin.dynamicPins.lobby.*;
 import com.project1_sd_2.user.*;
 import jakarta.persistence.*;
 

@@ -33,10 +33,7 @@ public class DynamicPinController {
     private LobbyController lobbyController;
 
 
-//    @Autowired      // Get access to the lobby files
-//    LobbyController lobbyController;
-
-    private static final String failureBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"DynamicPin Post Body is empty (null)\"}";
+    /*private static final String failureBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"DynamicPin Post Body is empty (null)\"}";
     private static final String failureExpirationTimePastCurrent = "{\"message\":\"failure\", \"Reason\":\"Expiration time is already past current time\"}";
     private static final String failureNoteBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"Note Body is empty (null)\"}";
     private static final String failureUserBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"User Body is empty (null)\"}";
@@ -44,7 +41,7 @@ public class DynamicPinController {
     private static final String failureFromNotePost = "{\"message\":\"failure\", \"Reason\":\"Note Post Request returned failure\"}";
     private static final String failureFromLobbyPost = "{\"message\":\"failure\", \"Reason\":\"Lobby Post Request returned failure\"}";
     private static final String failure = "{\"message\":\"failure\"}";
-    private static final String failureFromNoteDelete = "{\"message\":\"failure\", \"Reason\":\"Note Delete returned failure\"}";
+    private static final String failureFromNoteDelete = "{\"message\":\"failure\", \"Reason\":\"Note Delete returned failure\"}";   */
     private static final String failureFromPinDelete = "{\"message\":\"failure\", \"Reason\":\"The entered pin ID does not belong to a pin\"}";
     private static final String success = "{\"message\":\"success\"}";
 
@@ -67,17 +64,17 @@ public class DynamicPinController {
      * <br>Syntax of Body Response:
      * <br>     {                                   <ul>
      *              "PinName:    "String",
-     * <br>         "Pin_Long":  "Double",
-     * <br>         "Pin_Lat":   "Double",
-     * <br>         "Duration":  "Double",
+     * <br>         "Pin_Long":  Double,
+     * <br>         "Pin_Lat":   Double,
+     * <br>         "Duration":  Double,
      * <br>         "Note": {                       <ul>
-     *                  "Note":     "String",
-     * <br>             "user": { "id": "int" }
+     *                  "note":     "String",
+     * <br>             "user": { "id": int }
      * </ul>        }
      * <br>         "Lobby": {                      <ul>
-     *                  "Capacity": "int",
-     * <br>             "Title":    "String",
-     * <br>             "Private":  "True/False"
+     *                  "Capacity":    int,
+     * <br>             "Title":       "String",
+     * <br>             "InviteOnly":  "Boolean"
      * </ul>        }
      * </ul>    }
      * @param dPin JSON Request body for a DynamicPin
@@ -101,23 +98,21 @@ public class DynamicPinController {
         Lobby lobby = dPin.getLobby();  // Grab Lobby
         if (lobby == null) { return null; } // failureLobbyBodyEmpty
 
+        //Default title = Name + Dynamic Pin   i.e.   Isaiah's Dynamic Pin
+        if (lobby.getTitle() == null) { lobby.setTitle(dPin.getNote().getUser().getName() + "'s Dynamic Pin"); }
+
+        // Put Received Note Object into new Note
         String noteString = noteController.createNote(note);    // createNote returns a success or failure string
         if (!noteString.equals(success)) { return null; }   // Return failure string from Note Post (noteString)
 
+        // Put Received Lobby Object into new Lobby
         String lobbyString = lobbyController.createLobby(lobby);    // createLobby returns a success or failure string
         if (!lobbyString.equals(success)) { return null; }  // Return failure string from Lobby Post (lobbyString)
-
-        //Default title = Name + Dynamic Pin   i.e.   Isaiah's Dynamic Pin
-        if (lobby.getTitle() == null) { lobby.setTitle(dPin.getNote().getUser().getName() + "'s Dynamic Pin"); }
 
         dPin.setExpirationTime(expirationTime);
         dPin.setNote(note);
         dPin.setUser(note.getUser());
-
         dPin.setLobby(lobby);
-        lobby.setDynamicPin(dPin);
-        dPin.setLobby(lobby);
-        lobby.setDynamicPin(dPin);
 
         dynamicPinRepository.save(dPin);
         return /*success*/ dPin;
@@ -156,12 +151,13 @@ public class DynamicPinController {
     /**
      * Delete Dynamic Pin.
      * <br>Deletes a pin AND all notes created inside that pin.
+     * <br>Note: This method is not reachable by frontend.
+     * <br>  ↳ Frontend calls delete in PinController. If DynamicPin, call this method.
      * @param id Pin ID of the pin to delete
      * @return Success or Failure string
      */
     @Transactional
-    @DeleteMapping(path = "/pins/dynamic/{id}")
-    String deleteDynamicPin(@PathVariable int id) {
+    public String deleteDynamicPin(@PathVariable int id) {
 
         // Get Dynamic Pin
         DynamicPin dPin = dynamicPinRepository.findById(id);
@@ -169,6 +165,9 @@ public class DynamicPinController {
 
         // Get Note
         Note note = noteRepository.findById(dPin.getNote().getId());
+
+        // Get Lobby
+        Lobby lobby = lobbyRepository.findById(dPin.getLobby().getId());
 
         // Delete Dynamic Pin
         dynamicPinRepository.deleteById(id);
@@ -178,12 +177,10 @@ public class DynamicPinController {
         noteString = noteController.deleteNote(note.getId());   // Use Delete Note method to delete notes recursively
         if (!noteString.equals(success)) { return noteString; }
 
-        // TODO: Delete Lobby's
-            // TODO: Make Lobby
-            // TODO: Delete LobbyParticipants
-                // TODO: Make LobbyParticipants
-            // TODO: Delete Chats
-                // TODO: Make Chats
+        // Delete Lobby
+        String lobbyString;
+        lobbyString = lobbyController.deleteLobby(lobby.getId());
+        if (!lobbyString.equals(success)) { return lobbyString; }
 
         return success;
     }
@@ -208,14 +205,14 @@ public class DynamicPinController {
 
         // Convert duration into computable LocalDateTime format
         LocalDateTime changedTime;
-        int hours = (int) (double) duration; // get number of hours from input time     // Cast from Double to double, then double to int
+        long hours = (long) (double) duration; // get number of hours from input time     // Cast from Double to double, then double to long int (need in case big time conversion to minutes)
         double minutes = ( (duration - hours) * 100);  // Get decimal part of duration (minutes)
         minutes *= 0.6;    // Change scale from [0:100] to [0:60]
         minutes += (hours * 60);    // Get total time in minutes
         minutes = Math.round(minutes);
 
         // Add duration to baseTime
-        changedTime = baseTime.plusMinutes((int)minutes);
+        changedTime = baseTime.plusMinutes((long)minutes);
 
         // Ensure new time is at or below MAX_TIME
         if (changedTime.isAfter(MAX_TIME)) { return MAX_TIME; }

@@ -6,6 +6,8 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.fragment.app.FragmentActivity;
+
 import com.android.volley.Request;
 import com.android.volley.toolbox.StringRequest;
 
@@ -53,6 +55,16 @@ public class StaticPinInfoWindow extends InfoWindow {
             @Override
             public void onClick(View v) {
                 //edit dialog fragment/activity using relatedObject / ID
+
+                //This is needed for the support fragment manager
+                Context ctx = getMapView().getContext();
+
+                if (ctx instanceof FragmentActivity && pinId != -1){
+                    FragmentActivity activity = (FragmentActivity) ctx;
+                    EditPinDialogFragment edit_fragment = EditPinDialogFragment.newInstance(pinId);
+
+                    edit_fragment.show(activity.getSupportFragmentManager(), "EditPinDialogFragment");
+                }
 
                 close();
             }

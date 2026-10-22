@@ -158,7 +158,7 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
         RadioGroup create_pin_base_filter_radio_group = view.findViewById(R.id.create_pin_base_filter_radio_group);
 
 
-        //These function calls
+        //These function calls make sure that the text box doesn't start off selected with the cursor already
         create_pin_title_field.clearFocus();
         create_pin_description_field.clearFocus();
         view.requestFocus();
@@ -206,9 +206,22 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
                     pin_body.put("PinName", pin_name);
                     pin_body.put("Pin_Long", String.valueOf(mLong));
                     pin_body.put("Pin_Lat", String.valueOf(mLat));
-                    pin_body.put("UserId", "77");
-                    pin_body.put("NoteParentId", "100");
+                    pin_body.put("UserId", "77"); //change this maybe?
+                    pin_body.put("NoteParentId", "100"); // this is getting removed
                     pin_body.put("FilterId", convert_index);
+
+                    // FOR BOTH:
+                    // "Duration": "Double"
+                    // user.put("id": "int")    ??
+
+                    //fOR DYNAMIC PIN...
+                    /**
+                     * note parent id will be gone
+                     * Lobby:
+                     * "Capacity": "int",
+                     * "Title": "String",
+                     * "InviteOnly": "boolean"
+                     */
                 }catch(JSONException e){
                     e.printStackTrace();
                 }

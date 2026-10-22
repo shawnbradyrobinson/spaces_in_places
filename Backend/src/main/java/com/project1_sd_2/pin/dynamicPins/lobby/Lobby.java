@@ -34,7 +34,7 @@ public class Lobby {
     private boolean inviteOnly;     // 0 for public, 1 for invite only  // TODO: Figure out how to invite
 
     // Trying something new here with transient. Trying to make it easier for frontend
-    @OneToOne
+    @OneToOne(mappedBy = "lobby")   // Relationship managed by lobby field in DynPin class. Don't create another column.
     @JoinColumn(name = "PinId")   // TODO: Fix name after creating DynamicPinTable
     private DynamicPin dynamicPin;
 

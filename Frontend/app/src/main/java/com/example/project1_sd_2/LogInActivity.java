@@ -93,10 +93,22 @@ private void makeLoginRequest(){
                         try {
                             if (!password.equals(response.get("password"))) {
                             loginError("Wrong username or password. Please try again.");
-                            }
-                            else {
-                                loginError("");
-                                startActivity(new Intent(LogInActivity.this, AddNoteActivity.class));
+                            } else {
+                                //loginError("");
+                                Intent goToMap = new Intent(LogInActivity.this, MapActivity.class);
+
+
+                                Bundle bundle = new Bundle();
+                                bundle.putString("user_id", response.getString("id"));
+                                bundle.putString("user_name", response.getString("name"));
+                                /*
+                                More bundled things later?
+
+
+                                 */
+                                goToMap.putExtras(bundle);
+
+                                LogInActivity.this.startActivity(goToMap);
                                 //TODO: send JSONObject bundled with login (to get to right account)
                             }
                         }

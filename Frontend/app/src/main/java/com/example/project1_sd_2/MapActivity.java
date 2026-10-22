@@ -235,6 +235,13 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         main_map.getOverlays().add(0, overlay);
 
 
+        //USER BUNDLE FROM LOGIN ACTIVITY
+        Bundle bundleFromLogin = getIntent().getExtras();
+        String username = "empty bundle?";
+        //it says to always check if the bundle exists first so the app doesn't crash lol
+        if (bundleFromLogin != null){
+            username = bundleFromLogin.getString("user_name");
+        }
 
 
         //XML layout stuff
@@ -245,6 +252,11 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         ImageButton userProfileToggleButton = findViewById(R.id.user_profile_toggle_button);
         LinearLayout profileOptions = findViewById(R.id.map_act_user_profile_options);
         Button logout_button = findViewById(R.id.map_act_logout_button);
+        TextView userProfileUsername = findViewById(R.id.map_act_user_profile_username);
+
+
+        userProfileUsername.setText(username);
+
         Intent goToWelcomePage = new Intent(MapActivity.this, MainActivity.class);
 
 

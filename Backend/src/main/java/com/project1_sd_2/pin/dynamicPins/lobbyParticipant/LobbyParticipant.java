@@ -29,6 +29,7 @@ public class LobbyParticipant {
 
     @ManyToOne
     @JoinColumn(name = "user_id")
+    @JsonIgnoreProperties({"password", "email", "userType"})    // On request, (hopefully) don't show these fields
     private User user;
 
     @Transient  // Don't make a table column for this variable
@@ -50,9 +51,15 @@ public class LobbyParticipant {
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
 
-    public Integer getUserId() { return userId; }
+    public Integer getUserId() {
+        if (user!= null) { return user.getId(); }
+        return userId;
+    }
     public void setUserId(Integer userId) { this.userId = userId; }
 
-    public Integer getLobbyId() { return lobbyId; }
+    public Integer getLobbyId() {
+        if (lobby != null) { return lobby.getId(); }
+        return lobbyId;
+    }
     public void setLobbyId(Integer lobbyId) { this.lobbyId = lobbyId; }
 }

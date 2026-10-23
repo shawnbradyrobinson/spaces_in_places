@@ -44,6 +44,10 @@ public class DynamicPinController {
     private static final String failureFromNoteDelete = "{\"message\":\"failure\", \"Reason\":\"Note Delete returned failure\"}";   */
     private static final String failureFromPinDelete = "{\"message\":\"failure\", \"Reason\":\"The entered pin ID does not belong to a pin\"}";
     private static final String success = "{\"message\":\"success\"}";
+    private static final String failureFromPinDelete_NoteDNE = "{\"message\":\"failure\", \"Reason\":\"The Note to delete does not exist\"}";
+    private static final String failureFromPinDelete_LobbyDNE = "{\"message\":\"failure\", \"Reason\":\"The Lobby to delete does not exist\"}";
+
+
 
     private static final LocalDateTime MAX_TIME = LocalDateTime.of(9999, 12, 31, 23, 59, 59);
 
@@ -113,6 +117,7 @@ public class DynamicPinController {
         dPin.setNote(note);
         dPin.setUser(note.getUser());
         dPin.setLobby(lobby);
+        // lobby.setDynamicPin(dPin);   // Response is infinite recursion between the lobby and the dynamic pin //TODO: FIX ME
 
         dynamicPinRepository.save(dPin);
         return /*success*/ dPin;
@@ -165,9 +170,11 @@ public class DynamicPinController {
 
         // Get Note
         Note note = noteRepository.findById(dPin.getNote().getId());
+        if (note == null) { return failureFromPinDelete_NoteDNE; }
 
         // Get Lobby
         Lobby lobby = lobbyRepository.findById(dPin.getLobby().getId());
+        if (lobby == null) { return failureFromPinDelete_LobbyDNE; }
 
         // Delete Dynamic Pin
         dynamicPinRepository.deleteById(id);

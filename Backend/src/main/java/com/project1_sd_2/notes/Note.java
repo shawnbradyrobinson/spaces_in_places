@@ -1,5 +1,6 @@
 package com.project1_sd_2.notes;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 
 import com.project1_sd_2.user.User; // Import User table
@@ -37,6 +38,7 @@ public class Note {
      */
     @ManyToOne   // Many notes to one User
     @JoinColumn(name = "user_id")
+    @JsonIgnoreProperties({"password", "email", "userType"})    // On request, (hopefully) don't show these fields
     private User user;
 
 //    @ManyToOne  // Many notes to one Pin

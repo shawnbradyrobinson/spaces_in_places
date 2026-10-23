@@ -1,12 +1,13 @@
 package com.project1_sd_2.pin.dynamicPins.lobby;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import com.project1_sd_2.notes.*;
+import com.project1_sd_2.pin.dynamicPins.DynamicPin;
+import com.project1_sd_2.pin.dynamicPins.lobbyParticipant.LobbyParticipantRepository;
 import com.project1_sd_2.user.*;
-import com.project1_sd_2.pin.dynamicPins.lobby.*;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -16,18 +17,20 @@ public class LobbyController {
     @Autowired
     LobbyRepository lobbyRepository;
 
+    @Autowired
+    LobbyParticipantRepository lobbyParticipantRepository;
+
 
     private static final String success = "{\"message\":\"success\"}";
     private static final String failure = "{\"message\":\"failure\"}";
     private static final String failureLobbyDNE = "{\"message\":\"failure\", \"reason:\":\"Provided Lobby ID does not identify an existing Lobby.\"}";
-    private static final String failureLobbyCapacityInvalid = "{\"message\":\"failure\", \"reason:\":\" Lobby Capacity is less than or equal to 0. Invalid Capacity.\"}";
-
-
-    // Create a new lobby
-    // Backend calls this method; A lobby is automatically created when a dynamic pin is created
+    private static final String failureLobbyLobbyIdDNE = "{\"message\":\"failure\", \"reason:\":\" Tried to get Lobby Title. But Lobby ID does not exist.\"}";
+    private static final String failureLobbyDNE_GET = "{\"message\":\"failure\", \"reason:\":\" Tried to get Lobby Title. But Lobby does not exist for entered Lobby ID.\"}";
+                    //      (((; ఠ ਉ ఠ))        (◯Δ◯ ∥)
 
     /**
      * Create New Lobby
+     * <br> A Lobby is automatically created when a DynamicPin is created
      * <br>Syntax of Body Response:
      * <br> {           <ul>
      *          "Capacity":    "int",
@@ -39,58 +42,37 @@ public class LobbyController {
      * @param lobby JSON Request body for a Lobby
      * @return A new Lobby
      */
+    @Transactional
     public String createLobby(@RequestBody Lobby lobby) {
         if (lobby == null) { return failure; }
 
-        // Handling a negative input for Lobby Capacity
-        // TODO: Discuss with Shawn how this can be handled
-            // Block joins to lobby until participant# < capacity
-        if (lobby.getParticipantCap() != null) {
-            if (lobby.getParticipantCap() < 0) {
-                int newCap = lobby.getParticipantCap();
-                newCap *= -1;   // Make positive
-                lobby.setParticipantCap(newCap);
-            }
-        } else {    // else it is null, cap = inf*
-            lobby.setParticipantCap(Integer.MAX_VALUE);
-        }
+        // Handle a negative or null input for Capacity
+        int capacity = handleInvalidCapacity(lobby.getParticipantCap());   // Helper method. Ctrl + Left Click to see function
+        lobby.setParticipantCap(capacity);
 
         lobby.setParticipantCount(0);   // Initialize Lobby as empty
         // booleans (inviteOnly) default to false if not set.
+
+        // TODO: Create a Chat Object
 
         lobbyRepository.save(lobby);
         return success;
     }
 
 
-    // Changing only two fields --> Isaiah thinks it will be best to have simple, individual patches
-//    @PutMapping(path = "/lobby/{lobbyId}")
-//    Lobby changeLobby(@PathVariable int lobbyId, @RequestBody Lobby newLobby) {
-//        if (newLobby == null) { return null; }
-//
-//        Lobby lobby = lobbyRepository.findById(lobbyId);
-//        if (lobby == null) { return null; }
-//
-//        // TODO: Decide if a user can change lobby capacity. If yes --> Problems if numUsers > new capacity
-//
-//        lobby.setTitle(newLobby.getTitle());
-//        lobby.setInviteOnly(newLobby.getInviteOnly());
-//
-//        return lobby;
-//    }
-
-
     /**
      * Delete a Lobby
-     *
      */
-    @DeleteMapping(path = "/lobby/{lobbyId}")
+    @Transactional
+    // @DeleteMapping(path = "/lobby/{lobbyId}")
     public String deleteLobby(@PathVariable int lobbyId) {
         Lobby lobby = lobbyRepository.findById(lobbyId);
         if (lobby == null) { return failureLobbyDNE; }
 
-        // TODO: Disconnect Users
-        // TODO: Remove entries from Pin Participants
+        // Remove all Users from Lobby in LobbyParticipant Table
+        lobbyParticipantRepository.deleteAllByLobby_id(lobbyId);
+
+        // TODO: Remove entries from Lobby Participants
         // TODO: Remove Chats
 
         lobbyRepository.deleteById(lobbyId);
@@ -100,10 +82,128 @@ public class LobbyController {
 
 
     /**
+     * Get A single Lobby
+     * @param lobbyId ID of the Lobby to get.
+     * @return A single Lobby
+     */
+    @GetMapping(path ="/lobby/{lobbyId}")
+    Lobby getLobbyFromId(@PathVariable Integer lobbyId) {
+        if (lobbyId == null) { return null; }
+        Lobby lobby = lobbyRepository.findById((int)lobbyId);
+        if (lobby == null) { return null; }
+
+        return lobby;
+    }
+
+
+    /**
+     * Get ALL Lobbies
+     * @return All Lobbies in Database
+     */
+    @GetMapping(path = "/lobby")
+    List<Lobby> getAllLobbies() { return lobbyRepository.findAll(); }
+
+
+    /**
+     * Get Lobby User Count
+     * @param lobbyId ID of the Lobby to get the User Count from
+     * @return Integer giving the count of Users in the Lobby
+     */
+    @GetMapping(path = "/lobby/{lobbyId}/participantCount")
+    int getLobbyCount(@PathVariable Integer lobbyId) {
+        if (lobbyId == null) { return -1; }
+        Lobby lobby = lobbyRepository.findById((int)lobbyId);
+        if (lobby == null) { return -10; }
+
+        return lobby.getParticipantCount();
+    }
+
+
+    /**
+     * Get Lobby User Capacity
+     * @param lobbyId ID of the Lobby to get the User Capacity from
+     * @return Integer giving the capacity of User for the Lobby
+     */
+    @GetMapping(path = "/lobby/{lobbyId}/participantCap")
+    int getLobbyCapacity(@PathVariable Integer lobbyId) {
+        if (lobbyId == null) { return -2; }
+        Lobby lobby = lobbyRepository.findById((int) lobbyId);
+        if (lobby == null) { return -20; }
+
+        return lobby.getParticipantCap();
+    }
+
+
+    /**
+     * Get Lobby Title
+     * <br>Note: If something goes wrong, could set lobby title to an error message.
+     * <br>^^^ At least we will know there is a bug...
+     * @param lobbyId ID of the Lobby to get the Title from.
+     * @return Integer giving the capacity of User for the Lobby.
+     */
+    @GetMapping(path = "/lobby/{lobbyId}/title")
+    String getLobbyTitle(@PathVariable Integer lobbyId) {
+        if (lobbyId == null) { return failureLobbyLobbyIdDNE; }
+        Lobby lobby = lobbyRepository.findById((int) lobbyId);
+        if (lobby == null) { return failureLobbyDNE_GET; }
+
+        return lobby.getTitle();
+    }
+
+
+    /**
+     * Get Invite Only status
+     * @param lobbyId ID of the Lobby to get the Boolean InviteOnly from.
+     * @return A boolean true or false, or null (nothing) if input data or lobby is invalid.
+     */
+    @GetMapping(path = "/lobby/{lobbyId}/inviteOnly")
+    Boolean getInviteOnly(@PathVariable Integer lobbyId) {
+        if (lobbyId == null) { return null; }
+        Lobby lobby = lobbyRepository.findById((int) lobbyId);
+        if (lobby == null) { return null; }
+
+        return lobby.getInviteOnly();
+    }
+
+
+    /**
+     * Get Dynamic Pin the Lobby is made from
+     * @param lobbyId ID of the Lobby to get the Dynamic Pin from.
+     * @return The DynamicPin responsible for this Lobby
+     */
+    @GetMapping(path = "/lobby/{lobbyId}/dynamicPin")
+    DynamicPin getDynamicPin(@PathVariable Integer lobbyId) {
+        if (lobbyId == null) { return null; }
+        Lobby lobby = lobbyRepository.findById((int) lobbyId);
+        if (lobby == null) { return null; }
+
+        return lobby.getDynamicPin();
+    }
+
+
+    /**
+     * Patch Participant Capacity
+     * @param lobbyId ID of the lobby being changed
+     * @param newCap New Capacity for the Lobby
+     * @return Updated Lobby Object with new capacity
+     */
+    @PatchMapping(path = "/lobby/{lobbyId}/capacity/{newCap}")
+    Lobby changeCapacity(@PathVariable int lobbyId, @PathVariable Integer newCap) {
+        Lobby lobby = lobbyRepository.findById(lobbyId);
+        if (lobby == null) { return null; }
+
+        int capacity = handleInvalidCapacity(newCap);
+        lobby.setParticipantCap(capacity);
+        lobbyRepository.save(lobby);
+        return lobby;
+    }
+
+
+    /**
      * Patch Title
      * @param lobbyId ID of the lobby being changed
      * @param title Title of the Lobby
-     * @return Updated Lobby Object
+     * @return Updated Lobby Object with new title
      */
     @PatchMapping(path = "/lobby/{lobbyId}/title/{title}")
     Lobby changeTitle(@PathVariable int lobbyId, @PathVariable String title) {
@@ -120,7 +220,7 @@ public class LobbyController {
      * Patch InviteOnly
      * @param lobbyId   ID of the Lobby being changed
      * @param InviteOnly Boolean that determines if only Users invited
-     * @return Updated Lobby Object
+     * @return Updated Lobby Object with new InviteOnly status
      */
     @PatchMapping(path = "/lobby/{lobbyId}/inviteOnly/{InviteOnly}")
     Lobby changeInviteOnly(@PathVariable int lobbyId, @PathVariable boolean InviteOnly) {
@@ -133,34 +233,25 @@ public class LobbyController {
     }
 
 
-
-
-
-    // Helper Methods
+    //region /***** ***** HELPER METHODS ***** *****\
 
     /**
-     * Call this method when adding a user in the lobbyParticipant Table
-     * @param id is the ID of the lobby being changed
-     * @return True if successful in adding a participant. Else False. Will be false if lobby has reached its capacity.
+     * Helper function to handle an Invalid Capacity.
+     * <br>Pass in new Capacity. This checks for null and negative values.
+     * @param newCap New Capacity to be assigned to a Lobby
      */
-    boolean addParticipant(int id) {
-        Lobby lobby = lobbyRepository.findById(id);
-
-        // If count == cap, cannot add anymore users
-        return lobby.getParticipantCount() != lobby.getParticipantCap();
+    private int handleInvalidCapacity(Integer newCap) {
+        if (newCap != null) {   // If capacity is not null
+            if (newCap < 0) {   // If capacity < 0
+                newCap *= -1;   // Make positive
+                return newCap;
+            }
+        } else {    // else it is null, cap = inf*
+            newCap = Integer.MAX_VALUE;
+            return newCap;
+        }
+        return newCap;  // If everything looks fine, just return
     }
+    //endregion
 
-
-    /**
-     * Call this method when removing a user in the lobbyParticipant Table
-     * @param id is the ID of the lobby being changed
-     * @return True if successful in adding a participant. Else False. Will be false if lobby is already empty.
-     */
-    boolean removeParticipant(int id) {
-        Lobby lobby = lobbyRepository.findById(id);
-
-        // If count == 0, cannot remove anymore users
-        return lobby.getParticipantCount() != 0;
-    }
-
-}
+}   // end class

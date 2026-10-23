@@ -1,97 +1,54 @@
-
 package com.project1_sd_2.savedPins;
 
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 
 /**
- * Handles WebSocket notifications involving saved pins.
- *
- * When someone replies to a note on a saved pin,
- * users who saved that pin can receive a notification.
- *
- * Notifications are only sent if the user has not
- * muted the pin and has reply notifications enabled.
- *
- * TODO: Connect to NoteController after note creation
+ * WebSocket notifications for activities saved by users.
+ * A STOMP client subscribes to /topic/saved-pins/users/{userId}.
+ * Pin/Note controllers must call these methods after successful writes.
  */
 @Service
 public class SavedPinNotificationService {
-
     private final SavedPinRepository savedPins;
     private final SimpMessagingTemplate messaging;
 
-    public SavedPinNotificationService(
-            SavedPinRepository savedPins,
-            SimpMessagingTemplate messaging) {
-
+    public SavedPinNotificationService(SavedPinRepository savedPins,
+                                       SimpMessagingTemplate messaging) {
         this.savedPins = savedPins;
         this.messaging = messaging;
     }
 
-    /*
-     * Information sent to frontend through WebSocket.
-     *
-     * pinId = pin that received the reply
-     * noteId = newly created reply
-     * timestamp = time notification was created
-     * type = notification type
-     */
-    public record ReplyEvent(
-            int pinId,
-            int noteId,
-            LocalDateTime timestamp,
-            String type
-    ) {}
+    // Sent to the Android client when a reply is created
+    public record ReplyEvent(int pinId, int noteId, LocalDateTime timestamp, String type) {}
 
     /*
-     * Send a notification when a new reply is created.
-     *
-     * Finds all users who saved the pin and checks
-     * whether they have notifications enabled.
-     *
-     * FRONTEND:
-     * Subscribe to /topic/saved-pins/users/{userId}
+     * REPLY: Notify users who saved the pin and enabled reply notifications.
+     * Call only AFTER the note has been committed successfully.
+     * The note's parentId is a NOTE ID, not a pin ID.
      */
+    @Transactional(readOnly = true)
     public void notifyReply(int pinId, int noteId) {
-
-        ReplyEvent event = new ReplyEvent(
-                pinId,
-                noteId,
-                LocalDateTime.now(),
-                "REPLY"
-        );
-
-        savedPins.findByPin_Id(pinId)
-                .stream()
-                .filter(s -> !s.isMuted()
-                        && s.isNotifyReplies())
-                .forEach(s -> {
-
-                    messaging.convertAndSend(
-                            "/topic/saved-pins/users/"
-                                    + s.getUser().getId(),
-                            event
-                    );
-                });
+        ReplyEvent event = new ReplyEvent(pinId, noteId, LocalDateTime.now(), "REPLY");
+        savedPins.findByOriginalPinIdAndArchivedFalse(pinId).stream()
+                .filter(s -> !s.isMuted() && s.isNotifyReplies())
+                .forEach(s -> messaging.convertAndSend(
+                        "/topic/saved-pins/users/" + s.getUser().getId(), event));
     }
 
     /*
-     * TODO: Connect this to NoteController.
-     *
-     * Need to figure out which pin the new reply
-     * belongs to before sending the notification.
-     *
-     * notifyReply(pinId, noteId);
+     * DELETE: Keep bookmarks in history when the original pin is removed.
+     * Call BEFORE PinRepository.deleteById(pinId), in the same transaction.
      */
+    @Transactional
+    public void archiveDeletedPin(int pinId) {
+        savedPins.findByOriginalPinIdAndArchivedFalse(pinId)
+                .forEach(SavedPin::archive);
+    }
 
-    // TODO: Notify users when a new pin is created
-    // TODO: Add notifications based on selected filters
-    // TODO: Add notifications for pins near the user
-    // TODO: Add notification history
-    // TODO: Add option to mute individual notes
-
-    // Might need to prevent duplicate notifications if a user saves the same pin more than once
+    // New nearby pins and user-selected filter subscriptions require
+    // user-level preferences (area/radius and filter IDs). These are NOT
+    // equivalent to the per-saved-pin mute/reply settings above.
 }

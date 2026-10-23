@@ -1,99 +1,84 @@
-
 package com.project1_sd_2.savedPins;
 
 import com.project1_sd_2.pin.Pin;
 import com.project1_sd_2.user.User;
 import jakarta.persistence.*;
-
 import java.time.LocalDateTime;
 
 /**
- * Represents a pin that a user has saved from the homepage.
- *
- * Saved pins are stored separately from normal pins.
- * This allows multiple users to save the same pin without
- * creating duplicate pins in the original pins table.
- *
- * Also stores notification preferences for each saved pin.
+ * Represents an activity saved by a user from the homepage.
+ * Each user can save a pin once; multiple users can save the same pin.
+ * A snapshot keeps basic history available if the original pin is deleted.
  */
 @Entity
-@Table(name = "saved_pins",
-    uniqueConstraints = @UniqueConstraint(
-        columnNames = {"user_id", "pin_id"}
-    )
-)
+@Table(name = "saved_pins", uniqueConstraints =
+        @UniqueConstraint(columnNames = {"user_id", "original_pin_id"}))
 public class SavedPin {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    // Many saved pins can belong to one user
+    // User who saved the activity
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    // Many users can save the same original pin
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "pin_id", nullable = false)
+    // Original pin; set to null when a deleted pin is retained in history
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "pin_id")
     private Pin pin;
 
-    // Whether notifications are muted for this saved pin
+    // Keep the original ID and basic details even if the pin is deleted
+    @Column(name = "original_pin_id", nullable = false)
+    private int originalPinId;
+    private String pinNameSnapshot;
+    private Double latitudeSnapshot;
+    private Double longitudeSnapshot;
+    private Integer filterIdSnapshot;
+    private LocalDateTime expirationSnapshot;
+
+    @Column(nullable = false)
+    private boolean archived = false;
     @Column(nullable = false)
     private boolean muted = false;
-
-    // Whether the user wants notifications for replies
     @Column(nullable = false)
     private boolean notifyReplies = true;
-
-    // Time the user saved this pin
     @Column(nullable = false)
     private LocalDateTime savedAt = LocalDateTime.now();
 
-    // TODO: Add filter notification preferences
-    // TODO: Add option for nearby pin notifications
-
-    // Getters and Setters
-
-    public Integer getId() {
-        return id;
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public void setUser(User user) {
-        this.user = user;
-    }
-
-    public Pin getPin() {
-        return pin;
-    }
-
+    // Save pin information so history still works after deletion
     public void setPin(Pin pin) {
         this.pin = pin;
+        if (pin != null) {
+            originalPinId = pin.getId();
+            pinNameSnapshot = pin.getPinName();
+            latitudeSnapshot = pin.getPinLat();
+            longitudeSnapshot = pin.getPinLong();
+            filterIdSnapshot = pin.getFilterId();
+            expirationSnapshot = pin.getExpirationTime();
+        }
     }
 
-    public boolean isMuted() {
-        return muted;
+    public void archive() {
+        // Remove the foreign key before the original pin is deleted
+        archived = true;
+        pin = null;
     }
 
-    public void setMuted(boolean muted) {
-        this.muted = muted;
-    }
-
-    public boolean isNotifyReplies() {
-        return notifyReplies;
-    }
-
-    public void setNotifyReplies(boolean notifyReplies) {
-        this.notifyReplies = notifyReplies;
-    }
-
-    public LocalDateTime getSavedAt() {
-        return savedAt;
-    }
-
-    // TODO: Figure out if expired pins should stay saved after they are deleted from the original pins table to tell user it expired
+    public Integer getId() { return id; }
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
+    public Pin getPin() { return pin; }
+    public int getOriginalPinId() { return originalPinId; }
+    public String getPinNameSnapshot() { return pinNameSnapshot; }
+    public Double getLatitudeSnapshot() { return latitudeSnapshot; }
+    public Double getLongitudeSnapshot() { return longitudeSnapshot; }
+    public Integer getFilterIdSnapshot() { return filterIdSnapshot; }
+    public LocalDateTime getExpirationSnapshot() { return expirationSnapshot; }
+    public boolean isArchived() { return archived; }
+    public boolean isMuted() { return muted; }
+    public void setMuted(boolean muted) { this.muted = muted; }
+    public boolean isNotifyReplies() { return notifyReplies; }
+    public void setNotifyReplies(boolean notifyReplies) { this.notifyReplies = notifyReplies; }
+    public LocalDateTime getSavedAt() { return savedAt; }
 }

@@ -8,6 +8,7 @@ import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
+import android.view.animation.OvershootInterpolator;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -78,6 +79,20 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
     //Where all of the GET pins are stored.
     private final List<Marker> pinMarkers = new ArrayList<>();
+
+    /**
+     * Fields that hold values related to the "create pin" animation and sub menus
+     *
+     */
+    private boolean button_submenu_open = false;
+    private static final float SUBMENU_RADIUS_DP = 130f;
+    private static final float STATIC_ANGLE_DEG = 165f;
+    private static final float DYNAMIC_ANGLE_DEG = 195f;
+    Button add_pin_button;
+    Button static_pin_subbutton;
+    Button dynamic_pin_subbutton;
+
+
 
 
     /**
@@ -245,7 +260,13 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
 
         //XML layout stuff
-        Button add_pin_button = findViewById(R.id.map_act_add_pin_button);
+        add_pin_button = findViewById(R.id.map_act_add_pin_button);
+        static_pin_subbutton = findViewById(R.id.map_act_static_pin_sub_button);
+        dynamic_pin_subbutton = findViewById(R.id.map_act_dynamic_pin_sub_button);
+
+
+
+
         Button filterToggleButton = findViewById(R.id.filter_toggle_button);
         LinearLayout filterOptions = findViewById(R.id.filter_options);
 
@@ -308,8 +329,19 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
             }
         });
 
-
         add_pin_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if(button_submenu_open == true){
+                    closeButtonSubmenu();
+                }else{
+                    openButtonSubmenu();
+                }
+            }
+        });
+
+
+        static_pin_subbutton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
 
@@ -328,6 +360,8 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
                 fragment.show(getSupportFragmentManager(), "AddPinDialogFragment");
             }
+
+
         });
 
         //Just like in MainActivity, these two lines have the top bar be transparent, and have the map view go end-to-end
@@ -512,6 +546,51 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         );
         VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(req);
     }
+
+    /**
+     * Button Submenu animation functions
+     *
+     *
+     */
+    private void openButtonSubmenu(){
+        button_submenu_open = true;
+        buttonsExpanding(static_pin_subbutton, STATIC_ANGLE_DEG);
+        buttonsExpanding(dynamic_pin_subbutton, DYNAMIC_ANGLE_DEG);
+        add_pin_button.animate().rotation(45f).setDuration(200).start();
+    }
+
+    private void closeButtonSubmenu(){
+        if(button_submenu_open == false){
+            return;
+        }else{
+            button_submenu_open = false;
+            buttonsContracting(static_pin_subbutton);
+            buttonsContracting(dynamic_pin_subbutton);
+            add_pin_button.animate().rotation(0f).setDuration(200).start();
+        }
+    }
+
+    private void buttonsExpanding(Button button, float angle){
+        float radius = SUBMENU_RADIUS_DP * getResources().getDisplayMetrics().density;
+        //According to Claude: "Math angles run counter-clockwise with y up; screen y is down, so negate your sine"
+        float dx = (float) (radius * Math.cos(Math.toRadians(angle)));
+        float dy = (float) (-radius * Math.sin(Math.toRadians(angle)));
+
+        button.setVisibility(View.VISIBLE);
+        button.setAlpha(0f);
+        button.setScaleX(0.6f);
+        button.setScaleY(0.6f);
+        //wow this line is complicated and I hope it works as described in the tutorial
+        button.animate().translationX(dx).translationY(dy).alpha(1f).scaleX(1f).scaleY(1f).setDuration(220).setInterpolator(new OvershootInterpolator()).start();
+
+    }
+
+    private void buttonsContracting(Button button){
+        button.animate().translationX(0f).translationY(0f).alpha(0f).scaleX(0.6f).scaleY(0.6f).setDuration(150).setInterpolator(null).withEndAction(() -> button.setVisibility(View.GONE)).start();
+    }
+
+
+
 
 
 }

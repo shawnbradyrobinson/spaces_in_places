@@ -155,6 +155,46 @@
 
 
     </LinearLayout>
+    <Button
+        android:id="@+id/map_act_static_pin_sub_button"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_margin="46dp"
+        android:contentDescription="Create static pin"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:padding="0dp"
+        android:text="S"
+        android:textSize="20sp"
+        android:elevation="4dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+    </Button>
+
+    <Button
+        android:id="@+id/map_act_dynamic_pin_sub_button"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_margin="46dp"
+        android:contentDescription="Create dynamic pin"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:padding="0dp"
+        android:text="D"
+        android:textSize="20sp"
+        android:elevation="4dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+    </Button>
+
+
+
+
+
 
     <Button
         android:id="@+id/map_act_add_pin_button"

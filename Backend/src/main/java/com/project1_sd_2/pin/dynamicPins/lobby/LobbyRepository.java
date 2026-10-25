@@ -10,5 +10,4 @@ public interface LobbyRepository extends JpaRepository<Lobby, Integer> {
 
     @Transactional
     void deleteById(int id);
-
 }

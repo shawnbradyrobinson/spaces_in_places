@@ -3,6 +3,7 @@ package com.project1_sd_2.pin.dynamicPins.lobby;
 import java.util.List;
 import com.project1_sd_2.notes.*;
 import com.project1_sd_2.pin.dynamicPins.DynamicPin;
+import com.project1_sd_2.pin.dynamicPins.chat.ChatRepository;
 import com.project1_sd_2.pin.dynamicPins.lobbyParticipant.LobbyParticipantRepository;
 import com.project1_sd_2.user.*;
 
@@ -20,13 +21,16 @@ public class LobbyController {
     @Autowired
     LobbyParticipantRepository lobbyParticipantRepository;
 
+    @Autowired
+    private ChatRepository chatRepository;
+    //      (((; ఠ ਉ ఠ))        (◯Δ◯ ∥)
+
 
     private static final String success = "{\"message\":\"success\"}";
     private static final String failure = "{\"message\":\"failure\"}";
     private static final String failureLobbyDNE = "{\"message\":\"failure\", \"reason:\":\"Provided Lobby ID does not identify an existing Lobby.\"}";
     private static final String failureLobbyLobbyIdDNE = "{\"message\":\"failure\", \"reason:\":\" Tried to get Lobby Title. But Lobby ID does not exist.\"}";
     private static final String failureLobbyDNE_GET = "{\"message\":\"failure\", \"reason:\":\" Tried to get Lobby Title. But Lobby does not exist for entered Lobby ID.\"}";
-                    //      (((; ఠ ਉ ఠ))        (◯Δ◯ ∥)
 
     /**
      * Create New Lobby
@@ -69,11 +73,11 @@ public class LobbyController {
         Lobby lobby = lobbyRepository.findById(lobbyId);
         if (lobby == null) { return failureLobbyDNE; }
 
+        // Remove all Chats from the chats table that exist in the lobby being deleted
+        chatRepository.deleteAllByLobbyId(lobbyId);
+
         // Remove all Users from Lobby in LobbyParticipant Table
         lobbyParticipantRepository.deleteAllByLobby_id(lobbyId);
-
-        // TODO: Remove entries from Lobby Participants
-        // TODO: Remove Chats
 
         lobbyRepository.deleteById(lobbyId);
 

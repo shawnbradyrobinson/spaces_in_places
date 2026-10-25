@@ -102,12 +102,18 @@ public class DynamicPinController {
         Lobby lobby = dPin.getLobby();  // Grab Lobby
         if (lobby == null) { return null; } // failureLobbyBodyEmpty
 
-        //Default title = Name + Dynamic Pin   i.e.   Isaiah's Dynamic Pin
-        if (lobby.getTitle() == null) { lobby.setTitle(dPin.getNote().getUser().getName() + "'s Dynamic Pin"); }
-
         // Put Received Note Object into new Note
         String noteString = noteController.createNote(note);    // createNote returns a success or failure string
         if (!noteString.equals(success)) { return null; }   // Return failure string from Note Post (noteString)
+
+        user = note.getUser();  // Update user object
+
+        // Assign Names for Pin and Lobby if not provided
+        // Default Dynamic Pin title = Name + Dynamic Pin   i.e. Isaiah's Dynamic Pin
+        if (dPin.getPinName() == null) { dPin.setPinName(user.getName() + "'s Dynamic Pin"); }
+
+        // Default Lobby title = Name + Lobby   i.e.   Isaiah's Lobby
+        if (lobby.getTitle() == null) { lobby.setTitle(user.getName() + "'s Lobby"); }
 
         // Put Received Lobby Object into new Lobby
         String lobbyString = lobbyController.createLobby(lobby);    // createLobby returns a success or failure string

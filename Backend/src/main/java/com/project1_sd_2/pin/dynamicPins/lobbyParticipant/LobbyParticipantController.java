@@ -41,14 +41,14 @@ public class LobbyParticipantController {
     // Success and Failure strings
 
     private static final String success = "{\"message\":\"success\"}";
-    private static final String failureLobbyId_Null = "{\"message\":\"failure\", \"reason:\":\"Tried to Add User to Lobby. But Lobby ID does not exist.\"}";
-    private static final String failureLobbyFull = "{\"message\":\"failure\", \"reason:\":\"Tried to Add User to Lobby. But Lobby is full.\"}";
-    private static final String failureUserId_Null = "{\"message\":\"failure\", \"reason:\":\"Tried to Add User to Lobby. But User ID does not exist.\"}";
+    private static final String failureLobbyId_Null = "{\"message\":\"failure\", \"reason\":\"Tried to Add User to Lobby. But Lobby ID does not exist.\"}";
+    private static final String failureLobbyFull = "{\"message\":\"failure\", \"reason\":\"Tried to Add User to Lobby. But Lobby is full.\"}";
+    private static final String failureUserId_Null = "{\"message\":\"failure\", \"reason\":\"Tried to Add User to Lobby. But User ID does not exist.\"}";
     private static final String failureUserId_Null_Participant = "{\"message\":\"failure\", \"reason:\":\"Tried to Remove User from Lobby. But User ID does not exist.\"}";
-    private static final String failureParticipantDNE = "{\"message\":\"failure\", \"reason:\":\"Tried to Remove User from Lobby. But User does not exist in LobbyParticipant Table.\"}";
-    private static final String failureLobbyDNE = "{\"message\":\"failure\", \"reason:\":\"Tried to add User to Lobby. But the Lobby does not exist.\"}";
-    private static final String failureUserDNE = "{\"message\":\"failure\", \"reason:\":\"Tried to add User to Lobby. But the User does not exist.\"}";
-    private static final String failureDuplicateUserInSomeLobby = "{\"message\":\"failure\", \"reason:\":\"Tried to add User to a Lobby. But the User already exists in a Lobby.\"}";
+    private static final String failureParticipantDNE = "{\"message\":\"failure\", \"reason\":\"Tried to Remove User from Lobby. But User does not exist in LobbyParticipant Table.\"}";
+    private static final String failureLobbyDNE = "{\"message\":\"failure\", \"reason\":\"Tried to add User to Lobby. But the Lobby does not exist.\"}";
+    private static final String failureUserDNE = "{\"message\":\"failure\", \"reason\":\"Tried to add User to Lobby. But the User does not exist.\"}";
+    private static final String failureDuplicateUserInSomeLobby = "{\"message\":\"failure\", \"reason\":\"Tried to add User to a Lobby. But the User already exists in a Lobby.\"}";
 
     /**
      * Create a Lobby participant.
@@ -195,6 +195,9 @@ public class LobbyParticipantController {
 
         // Check if New Lobby has capacity available
         if (newLobby.getParticipantCount() >= newLobby.getParticipantCap()) { return null; }
+
+        // If trying to move user from current lobby to current lobby, just return the user
+        if (oldLobby.getId() == newLobby.getId()) { return lobbyUser; }
 
         // Change participation counts
         newLobby.setParticipantCount(newLobby.getParticipantCount() + 1);

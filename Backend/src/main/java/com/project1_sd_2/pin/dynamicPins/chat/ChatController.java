@@ -53,9 +53,9 @@ public class ChatController {
      * Create a new Chat.
      * <br>Request Body Syntax:
      * <br>     {                                           <ul>
-     *              "LobbyId": Integer,
-     * <br>         "UserId":  Integer,
-     * <br>         "Note":    "Throw some text into this bad boy"
+     *              "LobbyId": int,
+     * <br>         "UserId":  int,
+     * <br>         "Note":    "String"
      * </ul>    }
      *
      * @param chat Request Body sent from Frontend to create a new chat

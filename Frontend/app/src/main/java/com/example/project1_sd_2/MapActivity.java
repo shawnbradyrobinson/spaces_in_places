@@ -253,9 +253,14 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         //USER BUNDLE FROM LOGIN ACTIVITY
         Bundle bundleFromLogin = getIntent().getExtras();
         String username = "empty bundle?";
+        int user_id;
         //it says to always check if the bundle exists first so the app doesn't crash lol
         if (bundleFromLogin != null){
             username = bundleFromLogin.getString("user_name");
+            user_id = bundleFromLogin.getInt("user_id");
+
+        } else {
+            user_id = -5;
         }
 
 
@@ -362,6 +367,22 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
             }
 
 
+        });
+
+        dynamic_pin_subbutton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                GeoPoint local_location_variable;
+                if (selectedLocation == null){
+                    local_location_variable = (GeoPoint) main_map.getMapCenter();
+                }else{
+                    local_location_variable = selectedLocation;
+                }
+
+                CreateDynamicPinDialogFragment fragment = CreateDynamicPinDialogFragment.newInstance(local_location_variable.getLatitude(), local_location_variable.getLongitude(), user_id);
+
+                fragment.show(getSupportFragmentManager(), "CreateDynamicPinDialogFragment");
+            }
         });
 
         //Just like in MainActivity, these two lines have the top bar be transparent, and have the map view go end-to-end

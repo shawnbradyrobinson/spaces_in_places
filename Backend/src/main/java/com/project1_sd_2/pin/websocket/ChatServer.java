@@ -3,6 +3,12 @@ package com.project1_sd_2.pin.websocket;
 import java.io.IOException;
 import java.util.Hashtable;
 import java.util.Map;
+
+import com.project1_sd_2.pin.dynamicPins.lobbyParticipant.LobbyParticipantRepository;
+import com.project1_sd_2.pinParticipant.PinParticipant;
+import com.project1_sd_2.pinParticipant.PinParticipantRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
 import org.springframework.web.socket.server.standard.SpringConfigurator;
 
 import com.project1_sd_2.pin.dynamicPins.lobby.LobbyRepository;
@@ -37,7 +43,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class ChatServer {
 
-    /*   TEMPORARY
 
     // Store all socket session and their corresponding userId AND corresponding lobbyId.
     // Autowire UserRepository to get usernames from UserIds
@@ -47,37 +52,71 @@ public class ChatServer {
     private static Map < Integer, Session > userIdSessionMap  = new Hashtable < > ();
     private static Map < Session, Integer > sessionLobbyIdMap = new Hashtable < > ();
 
-    */  // TEMPORARY
 
     // server side logger
     private final Logger logger = LoggerFactory.getLogger(ChatServer.class);
-//    private final LobbyRepository lobbyRepository;        // Temporarily commented out
-//    private final UserRepository userRepository;          // Temporarily commented out
+//    private final LobbyRepository lobbyRepository;
+//    private final UserRepository userRepository;
+    private static LobbyParticipantRepository LppRepo; // How to address repository in the rest of this class
 
-    /*  TEMPORARY
+    @Autowired
+    public void setPinParticipantRepository(LobbyParticipantRepository repo) {
+        LppRepo = repo;
+    }
 
+    // region OldConstructor*
+/*  // Constructor. Uses inputs to get access to repositories
     public ChatServer(LobbyRepository lobbyRepository, UserRepository userRepository) {
         this.lobbyRepository = lobbyRepository;
         this.userRepository = userRepository;
-    }
-
-    */  // TEMPORARY
+    }   */
+    //endregion
 
 
     /**
      * This method is called when a new WebSocket connection is established.
      *
      * @param session represents the WebSocket session for the connected user.
-     * @param userId ID of the User specified in path parameter.
+     * @param lobbyId ID of the User specified in path parameter.
+     * @param userId ID of the Lobby specified in the path parameter
+     * @throws IOException throws exception...? This JavaDoc wasn't in the original code example...?
      */
     @OnOpen
     public void onOpen(Session session, @PathParam("lobbyId") int lobbyId, @PathParam("userId") int userId) throws IOException {
 
 
+        boolean verify = LppRepo.existsByUserIdAndLobbyId(userId, lobbyId);
+        if (!verify) {  // If the provided UserId and LobbyId do not exist in the LobbyParticipant table, close the new users session (close connection)
+            session.getBasicRemote().sendText("User is not present in this Lobby");
+            session.close();
+        } else {
+            // Map current session with userId
+            sessionUserIdMap.put(session, userId);
+
+            // Map current userId with session
+            userIdSessionMap.put(userId, session);
+
+            // Map current session with lobbyId
+            sessionLobbyIdMap.put(session, lobbyId);
+
+
+
+
+
+//            // send to the user joining in
+//            sendMessageToPArticularUser(userId, "Welcome to " + lobbyRepository.findById(lobbyId).getTitle() +"!");
+//
+//            // send to everyone in the chat
+//            broadcast("User: " + userRepository.findById(userId).getName() + "has Joined the Chat");
+
+
+        }   // end else
+
+
         // Immediately send this message when a client connects to the server
         logger.info("[onOpen] User " + userId + " connected to lobby " + lobbyId);
 
-/*
+/*      Original Code Region
         if(userIdSessionMap.containsKey(userId)) {  // If a user is already present inside a lobby, close the new users session (close connection)
             session.getBasicRemote().sendText("Username already exists");
             session.close();
@@ -99,13 +138,20 @@ public class ChatServer {
         } // end else
 
         session.getBasicRemote().sendText("Connected to the server! User: " + userId + ", Lobby: " + lobbyId);
+        End Original Code Region    */
 
-*/
         // Delete this post mini assigment
         session.getBasicRemote().sendText("Connected to the server! User: " + userId + ", Lobby: " + lobbyId);
 
 
     }   // end OnOpen
+
+
+//    private void localBroadcast(Session session, int lobbyId, String message) {
+//        sessionLobbyIdMap.forEach(session, sessionLobbyId) {
+//
+//        }
+//    }
 
     /**
      * Handles incoming WebSocket messages from a client.
@@ -183,12 +229,6 @@ public class ChatServer {
 
 
 
-
-
-
-
-
-
  /*
     /**
      * Handles WebSocket errors that occur during the connection.
@@ -235,9 +275,6 @@ public class ChatServer {
         });
 
     }
-
-
-
     */
 
 }

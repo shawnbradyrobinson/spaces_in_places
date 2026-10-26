@@ -20,6 +20,8 @@ U:\CprE309\1_sd_2\Backend\src\main\java\com\project1_sd_2\pin\dynamicPins\lobbyP
 U:\CprE309\1_sd_2\Backend\src\main\java\com\project1_sd_2\pin\Pin.java
 U:\CprE309\1_sd_2\Backend\src\main\java\com\project1_sd_2\pin\PinController.java
 U:\CprE309\1_sd_2\Backend\src\main\java\com\project1_sd_2\pin\PinRepository.java
+U:\CprE309\1_sd_2\Backend\src\main\java\com\project1_sd_2\pin\websocket\ChatServer.java
+U:\CprE309\1_sd_2\Backend\src\main\java\com\project1_sd_2\pin\websocket\WebSocketConfig.java
 U:\CprE309\1_sd_2\Backend\src\main\java\com\project1_sd_2\pinParticipant\PinParticipant.java
 U:\CprE309\1_sd_2\Backend\src\main\java\com\project1_sd_2\pinParticipant\PinParticipantController.java
 U:\CprE309\1_sd_2\Backend\src\main\java\com\project1_sd_2\pinParticipant\PinParticipantRepository.java

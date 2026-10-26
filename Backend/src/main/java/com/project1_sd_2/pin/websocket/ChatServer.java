@@ -3,7 +3,10 @@ package com.project1_sd_2.pin.websocket;
 import java.io.IOException;
 import java.util.Hashtable;
 import java.util.Map;
+import org.springframework.web.socket.server.standard.SpringConfigurator;
 
+import com.project1_sd_2.pin.dynamicPins.lobby.LobbyRepository;
+import com.project1_sd_2.user.UserRepository;
 import jakarta.websocket.OnClose;
 import jakarta.websocket.OnError;
 import jakarta.websocket.OnMessage;
@@ -34,50 +37,73 @@ import org.springframework.stereotype.Component;
 @Component
 public class ChatServer {
 
-    // Store all socket session and their corresponding username
-    // Two maps for the ease of retrieval by key
-    private static Map < Session, String > sessionUsernameMap = new Hashtable < > ();
-    private static Map < String, Session > usernameSessionMap = new Hashtable < > ();
+    /*   TEMPORARY
+
+    // Store all socket session and their corresponding userId AND corresponding lobbyId.
+    // Autowire UserRepository to get usernames from UserIds
+    // Autowire LobbyRepository to get lobby shit
+    // THREE maps for the ease of retrieval by key
+    private static Map < Session, Integer > sessionUserIdMap  = new Hashtable < > ();
+    private static Map < Integer, Session > userIdSessionMap  = new Hashtable < > ();
+    private static Map < Session, Integer > sessionLobbyIdMap = new Hashtable < > ();
+
+    */  // TEMPORARY
 
     // server side logger
     private final Logger logger = LoggerFactory.getLogger(ChatServer.class);
+//    private final LobbyRepository lobbyRepository;        // Temporarily commented out
+//    private final UserRepository userRepository;          // Temporarily commented out
+
+    /*  TEMPORARY
+
+    public ChatServer(LobbyRepository lobbyRepository, UserRepository userRepository) {
+        this.lobbyRepository = lobbyRepository;
+        this.userRepository = userRepository;
+    }
+
+    */  // TEMPORARY
+
 
     /**
      * This method is called when a new WebSocket connection is established.
-     * space
-     * param session represents the WebSocket session for the connected user.
-     * param username username specified in path parameter.
+     *
+     * @param session represents the WebSocket session for the connected user.
+     * @param userId ID of the User specified in path parameter.
      */
     @OnOpen
-    public void onOpen(Session session, @PathParam("lobbyId") String lobbyId, @PathParam("userId") String userId) throws IOException {
+    public void onOpen(Session session, @PathParam("lobbyId") int lobbyId, @PathParam("userId") int userId) throws IOException {
 
-        // When Android connects, Spring Boot immediately sends a message back.
-        // Don't access the database yet.
 
-        // server side log
+        // Immediately send this message when a client connects to the server
         logger.info("[onOpen] User " + userId + " connected to lobby " + lobbyId);
+
+/*
+        if(userIdSessionMap.containsKey(userId)) {  // If a user is already present inside a lobby, close the new users session (close connection)
+            session.getBasicRemote().sendText("Username already exists");
+            session.close();
+        } else {
+            // Map current session with userId
+            sessionUserIdMap.put(session, userId);
+
+            // Map current userId with session
+            userIdSessionMap.put(userId, session);
+
+            // Map current session with lobbyId
+            sessionLobbyIdMap.put(session, lobbyId);
+
+            // send to the user joining in
+            sendMessageToPArticularUser(userId, "Welcome to " + lobbyRepository.findById(lobbyId).getTitle() +"!");
+
+            // send to everyone in the chat
+            broadcast("User: " + userRepository.findById(userId).getName() + "has Joined the Chat");
+        } // end else
 
         session.getBasicRemote().sendText("Connected to the server! User: " + userId + ", Lobby: " + lobbyId);
 
-        /*      Save for Later
-        // Handle the case of a duplicate username
-        if (usernameSessionMap.containsKey(username)) {
-            session.getBasicRemote().sendText("Username already exists");
-            session.close();
-        }
-        else {
-            // map current session with username
-            sessionUsernameMap.put(session, username);
+*/
+        // Delete this post mini assigment
+        session.getBasicRemote().sendText("Connected to the server! User: " + userId + ", Lobby: " + lobbyId);
 
-            // map current username with session
-            usernameSessionMap.put(username, session);
-
-            // send to the user joining in
-            sendMessageToPArticularUser(username, "Welcome to the chat server, "+username);
-
-            // send to everyone in the chat
-            broadcast("User: " + username + " has Joined the Chat");
-        }   // end else     */
 
     }   // end OnOpen
 
@@ -149,13 +175,28 @@ public class ChatServer {
         */
     }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ /*
     /**
      * Handles WebSocket errors that occur during the connection.
      *
      * @param session   The WebSocket session where the error occurred.
      * @param throwable The Throwable representing the error condition.
      */
-    @OnError
+ /*   @OnError
     public void onError(Session session, Throwable throwable) {
 
         // get the username from session-username mapping
@@ -171,7 +212,7 @@ public class ChatServer {
      * @param username The username of the recipient.
      * @param message  The message to be sent.
      */
-    private void sendMessageToPArticularUser(String username, String message) {
+ /*   private void sendMessageToPArticularUser(int userId, String message) {
         try {
             usernameSessionMap.get(username).getBasicRemote().sendText(message);
         } catch (IOException e) {
@@ -184,7 +225,7 @@ public class ChatServer {
      *
      * @param message The message to be broadcasted to all users.
      */
-    private void broadcast(String message) {
+ /*   private void broadcast(String message) {
         sessionUsernameMap.forEach((session, username) -> {
             try {
                 session.getBasicRemote().sendText(message);
@@ -192,5 +233,11 @@ public class ChatServer {
                 logger.info("[Broadcast Exception] " + e.getMessage());
             }
         });
+
     }
+
+
+
+    */
+
 }

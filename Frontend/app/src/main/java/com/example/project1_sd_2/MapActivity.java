@@ -5,9 +5,13 @@ import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
+import android.view.animation.OvershootInterpolator;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -78,6 +82,25 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
     //Where all of the GET pins are stored.
     private final List<Marker> pinMarkers = new ArrayList<>();
+
+
+    //Dynamic pins have a different marker than static pins
+    private Drawable dynamicPinIcon;
+
+
+    /**
+     * Fields that hold values related to the "create pin" animation and sub menus
+     *
+     */
+    private boolean button_submenu_open = false;
+    private static final float SUBMENU_RADIUS_DP = 130f;
+    private static final float STATIC_ANGLE_DEG = 165f;
+    private static final float DYNAMIC_ANGLE_DEG = 195f;
+    Button add_pin_button;
+    Button static_pin_subbutton;
+    Button dynamic_pin_subbutton;
+
+
 
 
     /**
@@ -155,6 +178,8 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
     private MapView main_map = null;
     private String URL_JSON_OBJECT = ApiConfig.BASE_URL + "/pins";
 
+    private int currentUserId = -5;
+
 
     /**
      *
@@ -181,6 +206,11 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         //NOTE: Map Config  always has to go before "setContentView" in osmdroid
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_map);
+
+        //building the dynamic pic icon
+        dynamicPinIcon = buildScaledIcon(R.drawable.exclamation_mark, 40);
+
+
 
         //Now initializing the map
         main_map = findViewById(R.id.map_view);
@@ -238,14 +268,27 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         //USER BUNDLE FROM LOGIN ACTIVITY
         Bundle bundleFromLogin = getIntent().getExtras();
         String username = "empty bundle?";
+        int user_id;
         //it says to always check if the bundle exists first so the app doesn't crash lol
         if (bundleFromLogin != null){
             username = bundleFromLogin.getString("user_name");
+            user_id = bundleFromLogin.getInt("user_id");
+
+        } else {
+            user_id = -5;
         }
+
+        currentUserId = user_id;
 
 
         //XML layout stuff
-        Button add_pin_button = findViewById(R.id.map_act_add_pin_button);
+        add_pin_button = findViewById(R.id.map_act_add_pin_button);
+        static_pin_subbutton = findViewById(R.id.map_act_static_pin_sub_button);
+        dynamic_pin_subbutton = findViewById(R.id.map_act_dynamic_pin_sub_button);
+
+
+
+
         Button filterToggleButton = findViewById(R.id.filter_toggle_button);
         LinearLayout filterOptions = findViewById(R.id.filter_options);
 
@@ -308,8 +351,19 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
             }
         });
 
-
         add_pin_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if(button_submenu_open == true){
+                    closeButtonSubmenu();
+                }else{
+                    openButtonSubmenu();
+                }
+            }
+        });
+
+
+        static_pin_subbutton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
 
@@ -327,6 +381,24 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
                 );
 
                 fragment.show(getSupportFragmentManager(), "AddPinDialogFragment");
+            }
+
+
+        });
+
+        dynamic_pin_subbutton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                GeoPoint local_location_variable;
+                if (selectedLocation == null){
+                    local_location_variable = (GeoPoint) main_map.getMapCenter();
+                }else{
+                    local_location_variable = selectedLocation;
+                }
+
+                CreateDynamicPinDialogFragment fragment = CreateDynamicPinDialogFragment.newInstance(local_location_variable.getLatitude(), local_location_variable.getLongitude(), user_id);
+
+                fragment.show(getSupportFragmentManager(), "CreateDynamicPinDialogFragment");
             }
         });
 
@@ -441,16 +513,25 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
      * @return
      */
 
-    private Marker buildPinMarker(GeoPoint point, String title, /*String description,*/ int parent_filter, /*String sub_filter, */ JSONObject pinJsonObject) {
+    private Marker buildPinMarker(GeoPoint point, String title,  JSONObject pinJsonObject) {
         Marker m = new Marker(main_map);
         m.setPosition(point);
         m.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
         m.setTitle(title);
         //m.setSubDescription("hello world");
-        m.setIcon(ContextCompat.getDrawable(this, org.osmdroid.library.R.drawable.marker_default));
+
+        if (isDynamicPin(pinJsonObject)){
+            m.setIcon(dynamicPinIcon);
+            m.setInfoWindow(new DynamicPinInfoWindow(main_map, currentUserId));
+        }else{
+            m.setIcon(ContextCompat.getDrawable(this, org.osmdroid.library.R.drawable.marker_default));
+            m.setInfoWindow( new StaticPinInfoWindow(main_map));
+        }
+
+
 
         //adding our custom pop up window stuff (edit button, delete button)
-        m.setInfoWindow(new StaticPinInfoWindow(main_map));
+       // m.setInfoWindow(new StaticPinInfoWindow(main_map));
         int pin_id = pinJsonObject.optInt("id", -1);
         int filter_id = pinJsonObject.optInt("FilterId", 5000);
         //m.setRelatedObject(pin_id);
@@ -493,8 +574,7 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
                             Marker m = buildPinMarker(
                                     new GeoPoint(lat, lng),
                                     pin.optString("PinName", "Pin"),
-                                    //pin.optString("PinDescription" )
-                                    pin.optInt("FilterId", 1000),
+                                    //pin.optInt("FilterId", 1000),
                                     pin);
                             pinMarkers.add(m);
                             main_map.getOverlays().add(m);
@@ -512,6 +592,72 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         );
         VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(req);
     }
+
+    /**
+     * Button Submenu animation functions
+     *
+     *
+     */
+    private void openButtonSubmenu(){
+        button_submenu_open = true;
+        buttonsExpanding(static_pin_subbutton, STATIC_ANGLE_DEG);
+        buttonsExpanding(dynamic_pin_subbutton, DYNAMIC_ANGLE_DEG);
+        add_pin_button.animate().rotation(45f).setDuration(200).start();
+    }
+
+    private void closeButtonSubmenu(){
+        if(button_submenu_open == false){
+            return;
+        }else{
+            button_submenu_open = false;
+            buttonsContracting(static_pin_subbutton);
+            buttonsContracting(dynamic_pin_subbutton);
+            add_pin_button.animate().rotation(0f).setDuration(200).start();
+        }
+    }
+
+    private void buttonsExpanding(Button button, float angle){
+        float radius = SUBMENU_RADIUS_DP * getResources().getDisplayMetrics().density;
+        //According to Claude: "Math angles run counter-clockwise with y up; screen y is down, so negate your sine"
+        float dx = (float) (radius * Math.cos(Math.toRadians(angle)));
+        float dy = (float) (-radius * Math.sin(Math.toRadians(angle)));
+
+        button.setVisibility(View.VISIBLE);
+        button.setAlpha(0f);
+        button.setScaleX(0.6f);
+        button.setScaleY(0.6f);
+        //wow this line is complicated and I hope it works as described in the tutorial
+        button.animate().translationX(dx).translationY(dy).alpha(1f).scaleX(1f).scaleY(1f).setDuration(220).setInterpolator(new OvershootInterpolator()).start();
+
+    }
+
+    private void buttonsContracting(Button button){
+        button.animate().translationX(0f).translationY(0f).alpha(0f).scaleX(0.6f).scaleY(0.6f).setDuration(150).setInterpolator(null).withEndAction(() -> button.setVisibility(View.GONE)).start();
+    }
+
+
+    /**
+     * Loads a drawable resource and scales it to the given width in dp, keeping aspect ratio.
+     * Falls back to the unscaled drawable if the resource isn't a bitmap.
+     */
+    private Drawable buildScaledIcon(int resId, int widthDp) {
+        Drawable raw = ContextCompat.getDrawable(this, resId);
+        if (!(raw instanceof BitmapDrawable)) {
+            return raw;
+        }
+        Bitmap bmp = ((BitmapDrawable) raw).getBitmap();
+
+        int widthPx = (int) (widthDp * getResources().getDisplayMetrics().density);
+        int heightPx = widthPx * bmp.getHeight() / bmp.getWidth();
+
+        Bitmap scaled = Bitmap.createScaledBitmap(bmp, widthPx, heightPx, true);
+        return new BitmapDrawable(getResources(), scaled);
+    }
+
+    private boolean isDynamicPin(JSONObject pin){
+        return pin.optJSONObject("Lobby") != null;
+    }
+
 
 
 }

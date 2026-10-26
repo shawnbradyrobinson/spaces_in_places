@@ -42,6 +42,7 @@ dependencies {
     implementation("org.osmdroid:osmdroid-android:6.1.20")
     implementation("androidx.preference:preference-ktx:1.2.1")
 
+    implementation("org.java-websocket:Java-WebSocket:1.5.1")
 
 
     testImplementation(libs.junit)

@@ -5,6 +5,9 @@ import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -79,6 +82,11 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
     //Where all of the GET pins are stored.
     private final List<Marker> pinMarkers = new ArrayList<>();
+
+
+    //Dynamic pins have a different marker than static pins
+    private Drawable dynamicPinIcon;
+
 
     /**
      * Fields that hold values related to the "create pin" animation and sub menus
@@ -170,6 +178,8 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
     private MapView main_map = null;
     private String URL_JSON_OBJECT = ApiConfig.BASE_URL + "/pins";
 
+    private int currentUserId = -5;
+
 
     /**
      *
@@ -196,6 +206,11 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         //NOTE: Map Config  always has to go before "setContentView" in osmdroid
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_map);
+
+        //building the dynamic pic icon
+        dynamicPinIcon = buildScaledIcon(R.drawable.exclamation_mark, 40);
+
+
 
         //Now initializing the map
         main_map = findViewById(R.id.map_view);
@@ -262,6 +277,8 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         } else {
             user_id = -5;
         }
+
+        currentUserId = user_id;
 
 
         //XML layout stuff
@@ -496,16 +513,25 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
      * @return
      */
 
-    private Marker buildPinMarker(GeoPoint point, String title, /*String description,*/ int parent_filter, /*String sub_filter, */ JSONObject pinJsonObject) {
+    private Marker buildPinMarker(GeoPoint point, String title,  JSONObject pinJsonObject) {
         Marker m = new Marker(main_map);
         m.setPosition(point);
         m.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
         m.setTitle(title);
         //m.setSubDescription("hello world");
-        m.setIcon(ContextCompat.getDrawable(this, org.osmdroid.library.R.drawable.marker_default));
+
+        if (isDynamicPin(pinJsonObject)){
+            m.setIcon(dynamicPinIcon);
+            m.setInfoWindow(new DynamicPinInfoWindow(main_map, currentUserId));
+        }else{
+            m.setIcon(ContextCompat.getDrawable(this, org.osmdroid.library.R.drawable.marker_default));
+            m.setInfoWindow( new StaticPinInfoWindow(main_map));
+        }
+
+
 
         //adding our custom pop up window stuff (edit button, delete button)
-        m.setInfoWindow(new StaticPinInfoWindow(main_map));
+       // m.setInfoWindow(new StaticPinInfoWindow(main_map));
         int pin_id = pinJsonObject.optInt("id", -1);
         int filter_id = pinJsonObject.optInt("FilterId", 5000);
         //m.setRelatedObject(pin_id);
@@ -548,8 +574,7 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
                             Marker m = buildPinMarker(
                                     new GeoPoint(lat, lng),
                                     pin.optString("PinName", "Pin"),
-                                    //pin.optString("PinDescription" )
-                                    pin.optInt("FilterId", 1000),
+                                    //pin.optInt("FilterId", 1000),
                                     pin);
                             pinMarkers.add(m);
                             main_map.getOverlays().add(m);
@@ -611,6 +636,27 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
     }
 
 
+    /**
+     * Loads a drawable resource and scales it to the given width in dp, keeping aspect ratio.
+     * Falls back to the unscaled drawable if the resource isn't a bitmap.
+     */
+    private Drawable buildScaledIcon(int resId, int widthDp) {
+        Drawable raw = ContextCompat.getDrawable(this, resId);
+        if (!(raw instanceof BitmapDrawable)) {
+            return raw;
+        }
+        Bitmap bmp = ((BitmapDrawable) raw).getBitmap();
+
+        int widthPx = (int) (widthDp * getResources().getDisplayMetrics().density);
+        int heightPx = widthPx * bmp.getHeight() / bmp.getWidth();
+
+        Bitmap scaled = Bitmap.createScaledBitmap(bmp, widthPx, heightPx, true);
+        return new BitmapDrawable(getResources(), scaled);
+    }
+
+    private boolean isDynamicPin(JSONObject pin){
+        return pin.optJSONObject("Lobby") != null;
+    }
 
 
 

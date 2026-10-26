@@ -42,6 +42,8 @@ public class MainActivity extends AppCompatActivity {
         Button admin_button = findViewById(R.id.admin_button);
         Button map_button = findViewById(R.id.map_activity);
         Button notes_button = findViewById(R.id.notes_button);
+        Button websocket_chat = findViewById(R.id.websocket_chat);
+
 
         //Intents set up screen to screen navigation
         Intent goToLogIn = new Intent(MainActivity.this, LogInActivity.class);

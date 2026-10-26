@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/static_pin_background"
+    android:padding="10dp">
+
+    <TextView
+        android:id="@+id/dynamic_pin_title_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textStyle="bold"
+        android:text="Default Title Text"
+        android:textColor="@android:color/black">
+
+    </TextView>
+
+    <TextView
+        android:id="@+id/dynamic_pin_description_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@android:color/darker_gray"
+        android:text="Default subtext"
+
+        />
+
+    <!-- Layout to hold the delete and edit buttons -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="end"
+        android:layout_marginTop="8dp">
+
+
+        <!-- EDIT ICON -->
+        <!-- They say they want attribution, but the icon is free: href="https://www.flaticon.com/free-icons/pencil" title="pencil icons">Pencil icons created by Pixel perfect - Flaticon</a> -->
+
+        <ImageView
+            android:id="@+id/dynamic_pin_editIcon"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@drawable/static_pin_edit_icon"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:padding="4dp"
+            android:layout_marginEnd="12dp">
+
+        </ImageView>
+
+
+        <Button
+            android:id="@+id/dynamic_pin_join"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="JOIN">
+
+        </Button>
+
+
+        <!-- DELETE ICON -->
+        <!-- Same attribution thing as the edit icon, shout out Flaticon! <a href="https://www.flaticon.com/free-icons/trash-can" title="trash can icons">Trash can icons created by Magnific - Flaticon</a> -->
+        <ImageView
+            android:id="@+id/dynamic_pin_deleteIcon"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@drawable/static_pin_delete_icon"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:padding="4dp"
+            android:layout_marginEnd="12dp">
+
+        </ImageView>
+
+    </LinearLayout>
+
+
+
+
+
+</LinearLayout>

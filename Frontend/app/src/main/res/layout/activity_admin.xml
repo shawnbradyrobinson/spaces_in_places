@@ -51,13 +51,29 @@
 
     </EditText>
 
-    <Button
-        android:id="@+id/delete_pin_button_admin"
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="DELETE PIN">
+        android:orientation="horizontal">
+        <Button
+            android:id="@+id/delete_pin_button_admin"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="DELETE PIN">
 
-    </Button>
+        </Button>
+
+        <Button
+            android:id="@+id/delete_dynamic_pin_button_admin"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="DELETE DYNAMIC PIN">
+
+        </Button>
+    </LinearLayout>
+
+
+
 
     <EditText
         android:id="@+id/new_pin_name_admin"

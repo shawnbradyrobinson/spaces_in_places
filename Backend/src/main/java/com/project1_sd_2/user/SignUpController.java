@@ -29,6 +29,18 @@ public class SignUpController {
 
 
     // Create a user
+
+    /**
+     * Create a user
+     *<br>Syntax of a Body Response for a User object:
+     *<br>  {                       <ul>
+     *          "name":     "String",
+     *<br>      "password": "String",
+     *<br>      "email":    "String",
+     *</ul> }
+     * @param user JSON body for a User object.
+     * @return A string sending feedback for if the post succeeded or failed.
+     */
     @PostMapping(path = "/users/signup")
     String createUser(@RequestBody User user) {
         if (user == null) { return failure; }   // If post failed

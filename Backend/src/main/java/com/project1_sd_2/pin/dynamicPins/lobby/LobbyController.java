@@ -1,0 +1,261 @@
+package com.project1_sd_2.pin.dynamicPins.lobby;
+
+import java.util.List;
+import com.project1_sd_2.notes.*;
+import com.project1_sd_2.pin.dynamicPins.DynamicPin;
+import com.project1_sd_2.pin.dynamicPins.chat.ChatRepository;
+import com.project1_sd_2.pin.dynamicPins.lobbyParticipant.LobbyParticipantRepository;
+import com.project1_sd_2.user.*;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+
+
+@RestController
+public class LobbyController {
+
+    @Autowired
+    LobbyRepository lobbyRepository;
+
+    @Autowired
+    LobbyParticipantRepository lobbyParticipantRepository;
+
+    @Autowired
+    private ChatRepository chatRepository;
+    //      (((; ఠ ਉ ఠ))        (◯Δ◯ ∥)
+
+
+    private static final String success = "{\"message\":\"success\"}";
+    private static final String failure = "{\"message\":\"failure\"}";
+    private static final String failureLobbyDNE = "{\"message\":\"failure\", \"reason:\":\"Provided Lobby ID does not identify an existing Lobby.\"}";
+    private static final String failureLobbyLobbyIdDNE = "{\"message\":\"failure\", \"reason:\":\" Tried to get Lobby Title. But Lobby ID does not exist.\"}";
+    private static final String failureLobbyDNE_GET = "{\"message\":\"failure\", \"reason:\":\" Tried to get Lobby Title. But Lobby does not exist for entered Lobby ID.\"}";
+
+    /**
+     * Create New Lobby
+     * <br> A Lobby is automatically created when a DynamicPin is created
+     * <br>Syntax of Body Response:
+     * <br> {           <ul>
+     *          "Capacity":    "int",
+     * <br>     "Title":       "String",
+     * <br>     "PinId":       "int",
+     * <br>     "InviteOnly":  "True/False"
+     * </ul> }
+     *
+     * @param lobby JSON Request body for a Lobby
+     * @return A new Lobby
+     */
+    @Transactional
+    public String createLobby(@RequestBody Lobby lobby) {
+        if (lobby == null) { return failure; }
+
+        // Handle a negative or null input for Capacity
+        int capacity = handleInvalidCapacity(lobby.getParticipantCap());   // Helper method. Ctrl + Left Click to see function
+        lobby.setParticipantCap(capacity);
+
+        lobby.setParticipantCount(0);   // Initialize Lobby as empty
+        // booleans (inviteOnly) default to false if not set.
+
+        // TODO: Create a Chat Object
+
+        lobbyRepository.save(lobby);
+        return success;
+    }
+
+
+    /**
+     * Delete a Lobby
+     */
+    @Transactional
+    // @DeleteMapping(path = "/lobby/{lobbyId}")
+    public String deleteLobby(@PathVariable int lobbyId) {
+        Lobby lobby = lobbyRepository.findById(lobbyId);
+        if (lobby == null) { return failureLobbyDNE; }
+
+        // Remove all Chats from the chats table that exist in the lobby being deleted
+        chatRepository.deleteAllByLobbyId(lobbyId);
+
+        // Remove all Users from Lobby in LobbyParticipant Table
+        lobbyParticipantRepository.deleteAllByLobby_id(lobbyId);
+
+        lobbyRepository.deleteById(lobbyId);
+
+        return success;
+    }
+
+
+    /**
+     * Get A single Lobby
+     * @param lobbyId ID of the Lobby to get.
+     * @return A single Lobby
+     */
+    @GetMapping(path ="/lobby/{lobbyId}")
+    Lobby getLobbyFromId(@PathVariable Integer lobbyId) {
+        if (lobbyId == null) { return null; }
+        Lobby lobby = lobbyRepository.findById((int)lobbyId);
+        if (lobby == null) { return null; }
+
+        return lobby;
+    }
+
+
+    /**
+     * Get ALL Lobbies
+     * @return All Lobbies in Database
+     */
+    @GetMapping(path = "/lobby")
+    List<Lobby> getAllLobbies() { return lobbyRepository.findAll(); }
+
+
+    /**
+     * Get Lobby User Count
+     * @param lobbyId ID of the Lobby to get the User Count from
+     * @return Integer giving the count of Users in the Lobby
+     */
+    @GetMapping(path = "/lobby/{lobbyId}/participantCount")
+    int getLobbyCount(@PathVariable Integer lobbyId) {
+        if (lobbyId == null) { return -1; }
+        Lobby lobby = lobbyRepository.findById((int)lobbyId);
+        if (lobby == null) { return -10; }
+
+        return lobby.getParticipantCount();
+    }
+
+
+    /**
+     * Get Lobby User Capacity
+     * @param lobbyId ID of the Lobby to get the User Capacity from
+     * @return Integer giving the capacity of User for the Lobby
+     */
+    @GetMapping(path = "/lobby/{lobbyId}/participantCap")
+    int getLobbyCapacity(@PathVariable Integer lobbyId) {
+        if (lobbyId == null) { return -2; }
+        Lobby lobby = lobbyRepository.findById((int) lobbyId);
+        if (lobby == null) { return -20; }
+
+        return lobby.getParticipantCap();
+    }
+
+
+    /**
+     * Get Lobby Title
+     * <br>Note: If something goes wrong, could set lobby title to an error message.
+     * <br>^^^ At least we will know there is a bug...
+     * @param lobbyId ID of the Lobby to get the Title from.
+     * @return Integer giving the capacity of User for the Lobby.
+     */
+    @GetMapping(path = "/lobby/{lobbyId}/title")
+    String getLobbyTitle(@PathVariable Integer lobbyId) {
+        if (lobbyId == null) { return failureLobbyLobbyIdDNE; }
+        Lobby lobby = lobbyRepository.findById((int) lobbyId);
+        if (lobby == null) { return failureLobbyDNE_GET; }
+
+        return lobby.getTitle();
+    }
+
+
+    /**
+     * Get Invite Only status
+     * @param lobbyId ID of the Lobby to get the Boolean InviteOnly from.
+     * @return A boolean true or false, or null (nothing) if input data or lobby is invalid.
+     */
+    @GetMapping(path = "/lobby/{lobbyId}/inviteOnly")
+    Boolean getInviteOnly(@PathVariable Integer lobbyId) {
+        if (lobbyId == null) { return null; }
+        Lobby lobby = lobbyRepository.findById((int) lobbyId);
+        if (lobby == null) { return null; }
+
+        return lobby.getInviteOnly();
+    }
+
+
+    /**
+     * Get Dynamic Pin the Lobby is made from
+     * @param lobbyId ID of the Lobby to get the Dynamic Pin from.
+     * @return The DynamicPin responsible for this Lobby
+     */
+    @GetMapping(path = "/lobby/{lobbyId}/dynamicPin")
+    DynamicPin getDynamicPin(@PathVariable Integer lobbyId) {
+        if (lobbyId == null) { return null; }
+        Lobby lobby = lobbyRepository.findById((int) lobbyId);
+        if (lobby == null) { return null; }
+
+        return lobby.getDynamicPin();
+    }
+
+
+    /**
+     * Patch Participant Capacity
+     * @param lobbyId ID of the lobby being changed
+     * @param newCap New Capacity for the Lobby
+     * @return Updated Lobby Object with new capacity
+     */
+    @PatchMapping(path = "/lobby/{lobbyId}/capacity/{newCap}")
+    Lobby changeCapacity(@PathVariable int lobbyId, @PathVariable Integer newCap) {
+        Lobby lobby = lobbyRepository.findById(lobbyId);
+        if (lobby == null) { return null; }
+
+        int capacity = handleInvalidCapacity(newCap);
+        lobby.setParticipantCap(capacity);
+        lobbyRepository.save(lobby);
+        return lobby;
+    }
+
+
+    /**
+     * Patch Title
+     * @param lobbyId ID of the lobby being changed
+     * @param title Title of the Lobby
+     * @return Updated Lobby Object with new title
+     */
+    @PatchMapping(path = "/lobby/{lobbyId}/title/{title}")
+    Lobby changeTitle(@PathVariable int lobbyId, @PathVariable String title) {
+        Lobby lobby = lobbyRepository.findById(lobbyId);
+        if (lobby == null) { return null; }
+
+        lobby.setTitle(title);
+        lobbyRepository.save(lobby);
+        return lobby;
+    }
+
+
+    /**
+     * Patch InviteOnly
+     * @param lobbyId   ID of the Lobby being changed
+     * @param InviteOnly Boolean that determines if only Users invited
+     * @return Updated Lobby Object with new InviteOnly status
+     */
+    @PatchMapping(path = "/lobby/{lobbyId}/inviteOnly/{InviteOnly}")
+    Lobby changeInviteOnly(@PathVariable int lobbyId, @PathVariable boolean InviteOnly) {
+        Lobby lobby = lobbyRepository.findById(lobbyId);
+        if (lobby == null) { return null; }
+
+        lobby.setInviteOnly(InviteOnly);
+        lobbyRepository.save(lobby);
+        return lobby;
+    }
+
+
+    //region /***** ***** HELPER METHODS ***** *****\
+
+    /**
+     * Helper function to handle an Invalid Capacity.
+     * <br>Pass in new Capacity. This checks for null and negative values.
+     * @param newCap New Capacity to be assigned to a Lobby
+     */
+    private int handleInvalidCapacity(Integer newCap) {
+        if (newCap != null) {   // If capacity is not null
+            if (newCap < 0) {   // If capacity < 0
+                newCap *= -1;   // Make positive
+                return newCap;
+            }
+        } else {    // else it is null, cap = inf*
+            newCap = Integer.MAX_VALUE;
+            return newCap;
+        }
+        return newCap;  // If everything looks fine, just return
+    }
+    //endregion
+
+}   // end class

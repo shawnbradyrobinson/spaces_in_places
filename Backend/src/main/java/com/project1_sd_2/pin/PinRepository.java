@@ -3,12 +3,16 @@ package com.project1_sd_2.pin;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 /**
  * Gives the Pin table access to the database.
  */
 public interface PinRepository extends JpaRepository<Pin, Integer> {
 
     Pin findById(int id);
+
+    List<Pin> findByUserId(int userId);
 
     @Transactional
     void deleteById(int id);

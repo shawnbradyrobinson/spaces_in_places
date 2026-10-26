@@ -1,15 +1,11 @@
 package com.project1_sd_2.notes;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.JoinColumn;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.persistence.*;
 
 import com.project1_sd_2.user.User; // Import User table
 
-/**
+/**s
  * Notes Table. Interacts with User Table
  * There may exist many notes to one user.
  * Thus, this is a many-to-one table (Note to User)
@@ -28,6 +24,8 @@ public class Note {
     private int likeCount;
     private int dislikeCount;
     private boolean isFlagged;  // True if moderation intervention is requested.   False otherwise
+   
+    @Lob    // "Large Object"
     private String note;
 
 
@@ -40,6 +38,7 @@ public class Note {
      */
     @ManyToOne   // Many notes to one User
     @JoinColumn(name = "user_id")
+    @JsonIgnoreProperties({"password", "email", "userType"})    // On request, (hopefully) don't show these fields
     private User user;
 
 //    @ManyToOne  // Many notes to one Pin

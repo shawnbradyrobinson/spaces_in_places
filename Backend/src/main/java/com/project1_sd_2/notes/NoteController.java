@@ -56,7 +56,7 @@ public class NoteController {
         }
      */
     @PostMapping(path = {"/notes"})
-    String createNote(@RequestBody Note note/*, HttpSession userSession*/) {
+    public String createNote(@RequestBody Note note/*, HttpSession userSession*/) {     // Public so dynamicPin Class can see it
 
         // Get user from login. Also ensure a user is using their account
 //        Integer userId = (Integer) userSession.getAttribute("keepUserId");      // Yells at me until I make and cast it to Integer
@@ -132,7 +132,7 @@ public class NoteController {
     // Delete a note
     // (for now) When a note is deleted, all responding notes are also deleted
     @DeleteMapping(path = "/notes/{id}")
-    String deleteNote(@PathVariable int id) {
+    public String deleteNote(@PathVariable int id) {
         Note note = noteRepository.findById(id);
         if (note == null) { return failure; }
         if (note.getIsFlagged()) {      // If note is flagged

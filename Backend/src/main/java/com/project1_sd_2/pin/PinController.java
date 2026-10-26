@@ -1,15 +1,21 @@
 package com.project1_sd_2.pin;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.lang.String;
 
+import com.project1_sd_2.notes.Note;
+import com.project1_sd_2.notes.NoteController;
+import com.project1_sd_2.notes.NoteRepository;
+import com.project1_sd_2.pin.dynamicPins.DynamicPin;
+import com.project1_sd_2.pin.dynamicPins.DynamicPinController;
+import com.project1_sd_2.user.User;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+
+// TODO: Look into try, catch and returning null + declarative rollbacks
+// https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
 
 /**
  * Handles requests involving pins.
@@ -18,75 +24,307 @@ import org.springframework.web.bind.annotation.RestController;
 public class PinController {
 
     @Autowired
-    PinRepository pinRepository;
+    private PinRepository pinRepository;
 
+    @Autowired
+    private NoteRepository noteRepository;
+
+    @Autowired
+    private NoteController noteController;
+
+    @Autowired
+    private DynamicPinController dynamicPinController;
+
+//  private static final String success = "{\"message\":\"success\"}";
+//  private static final String failureBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"DynamicPin Post Body is empty (null)\"}";
+//  private static final String failureExpirationTimePastCurrent = "{\"message\":\"failure\", \"Reason\":\"Expiration time is already past current time\"}";
+//  private static final String failureNoteBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"Note Body is empty (null)\"}";
+//  private static final String failureUserBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"User Body is empty (null)\"}";
+//  private static final String failureLobbyBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"Lobby Body is empty (null)\"}";
+//  private static final String failureFromNotePost = "{\"message\":\"failure\", \"Reason\":\"Note Post Request returned failure\"}";
+//  private static final String failureFromLobbyPost = "{\"message\":\"failure\", \"Reason\":\"Lobby Post Request returned failure\"}";
+//  private static final String failureFromNoteDelete = "{\"message\":\"failure\", \"Reason\":\"Note Delete returned failure\"}";
+//  private static final String failure = "{\"message\":\"failure\"}";
+//  private static final String failure = "{\"message\":\"failure\"}";
+    private static final String failureFromPinDelete = "{\"message\":\"failure\", \"Reason\":\"The entered pin ID does not belong to a pin\"}";
     private static final String success = "{\"message\":\"success\"}";
-    private static final String failure = "{\"message\":\"failure\"}";
+
+    private static final LocalDateTime MAX_TIME = LocalDateTime.of(9999, 12, 31, 23, 59, 59);
 
 
-    // Get all pins
+    /**
+     * Get ALL pins.
+     * <br> Works for all pin types.
+     * @return A list of Pin objects
+     */
     @GetMapping(path = "/pins")
     List<Pin> getAllPins() {
         return pinRepository.findAll();
     }
 
 
-    // Get a specific pin
+    /**
+     * Get a specific pin.
+     * <br> Works for all pin types.
+     * @param id Pin ID of the pin to retrieve
+     * @return Pin
+     */
     @GetMapping(path = "/pins/{id}")
     Pin getPinById(@PathVariable int id) {
         return pinRepository.findById(id);
     }
 
 
-    // Create a pin
-    @PostMapping(path = "/pins")
-    Pin createPin(@RequestBody Pin pin) {
-
-        if (pin == null) {
-            return null;
-        }
-
-        pinRepository.save(pin);
-
-        return pin;
+    /**
+     * Get a Pin(s) by userID.
+     * <br> Works for all pin types.
+     * @param userId The ID
+     * @return List of Pin Objects. Returns null if no pin exists
+     */
+    @GetMapping(path = "/pins/userId/{userId}")
+    List<Pin> getPinsByUserId(@PathVariable int userId) {
+        return pinRepository.findByUserId(userId);
     }
 
 
-    // Update a pin
+    /**
+     * <br>Create New Pin
+     * <br>Syntax of Body Response:
+     * <br>     {                               <ul>
+     *              "PinName":   "String",
+     * <br>         "Pin_Long":  Double,
+     * <br>         "Pin_Lat":   Double,
+     * <br>         "Duration":  Double,
+     * <br>         "Note":
+     * <br>         {                           <ul>
+     *                  "note":  "String",
+     * <br>             "user": { "id": int }
+     * </ul>        }
+     * </ul>    }
+     * @param pin JSON Request body for a Pin
+     * @return A new Pin
+     */
+    @Transactional
+    @PostMapping(path = "/pins")
+    Pin createPin(@RequestBody Pin pin) {
+
+        if (pin == null) { return /*failureBodyEmpty*/ null; }  // Body is empty
+
+        LocalDateTime expirationTime = changeTime(LocalDateTime.now(), pin.getDuration());
+        if (LocalDateTime.now().isAfter(expirationTime)) { return /*failureExpirationTimePastCurrent*/ null; }
+
+        Note note = pin.getNote(); // get note out of dPin object
+        if (note == null) { return /*failureNoteBodyEmpty*/ null; }
+        User user = note.getUser(); // Get user object out of note
+        if (user == null) { return /*failureUserBodyEmpty*/ null; }
+
+        String noteString = noteController.createNote(note);    // createNote returns a success or failure string
+        if (!noteString.equals(success)) { return /*noteString*/ null; }
+
+        pin.setExpirationTime(expirationTime);
+        pin.setNote(note);
+        pin.setUser(note.getUser());
+
+        pinRepository.save(pin);
+        return /*success*/ pin;
+    }
+
+
+    /**
+     * Update Pin
+     * @param id Pin ID of the pin to be changed
+     * @param request The new pin body
+     * @return pin containing the new/changed values
+     */
+    @Transactional
     @PutMapping(path = "/pins/{id}")
     Pin updatePin(@PathVariable int id, @RequestBody Pin request) {
 
         Pin pin = pinRepository.findById(id);
+        if (pin == null) { return null; }
+        if (request == null) { return null; }
 
-        if (pin == null) {
-            return null;
-        }
+        // pin.setExpirationTime(request.getExpirationTime());
+        // IMPORTANT: USE OLD EXPIRATION TIME AS A BASE. NEW EXPIRATION TIME IS CHANGING THE OLD EXPIRATION TIME
+        LocalDateTime newExpTime = changeTime(pin.getExpirationTime(), request.getDuration());
+        if (LocalDateTime.now().isAfter(newExpTime)) { return /*failureExpirationTimePastCurrent*/ null; }
 
+        pin.setExpirationTime(newExpTime);   // Save the expiration time
         pin.setPinName(request.getPinName());
         pin.setPinLong(request.getPinLong());
         pin.setPinLat(request.getPinLat());
-        pin.setUserId(request.getUserId());
-        pin.setNoteParentId(request.getNoteParentId());
-        pin.setFilterId(request.getFilterId());
+        pin.setDuration(request.getDuration());
 
         pinRepository.save(pin);
-
-        return pinRepository.findById(id);
+        return pin;
     }
 
 
-    // Delete a pin
+    /**
+     * Delete Pin
+     * Deletes a pin AND all notes created inside that pin.
+     * @param id Pin ID of the pin to delete
+     * @return Success or Failure string
+     */
+    @Transactional      // If something fails, (hopefully) roll back deletion
     @DeleteMapping(path = "/pins/{id}")
     String deletePin(@PathVariable int id) {
 
+        // Get Pin
         Pin pin = pinRepository.findById(id);
+        if (pin == null) { return failureFromPinDelete; }
 
-        if (pin == null) {
-            return failure;
-        }
+        // https://www.w3schools.com/java/ref_keyword_instanceof.asp
+        // If pin is actually a Dynamic Pin, make sure it goes to correct delete method
+        if (pin instanceof DynamicPin) { return dynamicPinController.deleteDynamicPin(id); }
 
+        // Get Note
+        Note note = noteRepository.findById(pin.getNote().getId());
+
+        // Deletion order matters. Cannot delete an object that is held by another object. Delete top object (pin) first
+
+        // Delete Pin
         pinRepository.deleteById(id);
+
+        // Delete Note
+        String noteString;
+        noteString = noteController.deleteNote(note.getId());   // Use Delete Note method to delete notes recursively
+        if (!noteString.equals(success)) { return noteString; } // If DeleteNote fails, return failure string generated by note
 
         return success;
     }
-}
+
+
+    /**
+     * Change Pin Title
+     * @param id Pin ID of the pin to be changed
+     * @param pinName The new name of the pin
+     * @return pin containing the new pin name
+     */
+    @PatchMapping(path = "/pins/{id}/pinName/{pinName}")
+    Pin patchPinName(@PathVariable int id, @PathVariable String pinName) {
+        Pin pin  = pinRepository.findById(id);
+        if (pin == null) { return null; }
+
+        pin.setPinName(pinName);
+        pinRepository.save(pin);
+        return pin;
+    }
+
+
+    /**
+     * Change Pin Longitude
+     * @param id Pin ID of the pin to be changed
+     * @param pinLong The new Pin Longitude
+     * @return pin containing new Longitude
+     */
+    @PatchMapping(path = "/pins/{id}/pinLong/{pinLong}")
+    Pin patchPinLong(@PathVariable int id, @PathVariable double pinLong) {
+        Pin pin = pinRepository.findById(id);
+        if (pin == null) { return null; }
+
+        pin.setPinLong(pinLong);
+        pinRepository.save(pin);
+        return pin;
+    }
+
+
+    /**
+     * Change Pin Latitude
+     * @param id Pin ID of the pin to be changed
+     * @param pinLat The new Pin Latitude
+     * @return pin containing new latitude
+     */
+    @PatchMapping(path = "/pins/{id}/pinLat/{pinLat}")
+    Pin patchPinLat(@PathVariable int id, @PathVariable double pinLat) {
+        Pin pin = pinRepository.findById(id);
+        if (pin == null) { return null; }
+
+        pin.setPinLat(pinLat);
+        pinRepository.save(pin);
+        return pin;
+    }
+
+
+    /**
+     * Change Expiration Time
+     * <br>Enter as decimal time i.e. 2.75 = 2 - 3/4 hours
+     * <br>Sets a new expiration time based off of CURRENT EXPIRATION TIME + offset
+     * <br>  ↳ i.e. oldExpirationTime +/- offset
+     * @param id Pin ID of the pin to be changed
+     * @param offset Offset is the time to be added to the original expiration time
+     * @return pin holding new expiration time
+     */
+    @PatchMapping(path = "/pins/{id}/currentTime/offset/{offset}")
+    Pin patchPinExp_CurrentPlusOffset(@PathVariable int id, @PathVariable Double offset) {
+        Pin pin = pinRepository.findById(id);
+        if (pin == null) { return null; }
+
+        LocalDateTime newExpTime = changeTime(pin.getExpirationTime(), offset);
+        if (LocalDateTime.now().isAfter(newExpTime)) { return null; }
+        pin.setExpirationTime(newExpTime);
+
+        pinRepository.save(pin);
+        return pin;
+    }
+
+
+    /**
+     * Change Expiration Time
+     * <br>Enter as decimal time i.e.  2.75 = 2 - 3/4 hours
+     * <br>Sets a new expiration time based off of CURRENT EXPIRATION TIME + offset
+     * <br>  ↳ i.e. currentLocalTime +/- offset
+     * @param id Pin ID of the pin to be changed
+     * @param offset Offset is the time to be added to the current local time
+     * @return pin holding new expiration time
+     */
+    @PatchMapping(path = "/pins/{id}/localTime/offset/{offset}")
+    Pin patchPinExp_LocalPlusOffset(@PathVariable int id, @PathVariable Double offset) {
+        Pin pin = pinRepository.findById(id);
+        if (pin == null) { return null; }
+
+        LocalDateTime newExpTime = changeTime(LocalDateTime.now(), offset);
+        if (LocalDateTime.now().isAfter(newExpTime)) { return null; }
+        pin.setExpirationTime(newExpTime);
+
+        pinRepository.save(pin);
+        return pin;
+    }
+
+
+    // Helper Methods
+
+    /**
+     * <br>Enter some decimal. Positive to add. Negative to subtract.
+     * <br>Whole number is hours. Decimal number is minutes (decimal time)
+     * <br>EXAMPLE: 1.25 = 1:15 | 2.5 = 2:30 | 3.75 = 3:45
+     * <br>NOTE: Value is rounded to nearest hundredth* i.e.
+     * @param baseTime  Time to be modified.
+     * @param duration  How much to modify baseTime by.
+     * @return changedTime
+     */
+    // This method is purposefully longer than needed to make it easier to understand
+    LocalDateTime changeTime(LocalDateTime baseTime, Double duration) {
+
+        if (duration == null) { // Set expiration time for the last second of the year 9999. i.e. it doesn't expire
+            return MAX_TIME;
+        }
+
+        // Convert duration into computable LocalDateTime format
+        LocalDateTime changedTime;
+        int hours = (int) (double) duration; // get number of hours from input time     // Cast from Double to double, then double to int
+        double minutes = ( (duration - hours) * 100);  // Get decimal part of duration (minutes)
+        minutes *= 0.6;    // Change scale from [0:100] to [0:60]
+        minutes += (hours * 60);    // Get total time in minutes
+        minutes = Math.round(minutes);
+
+        // Add duration to baseTime
+        changedTime = baseTime.plusMinutes((int)minutes);
+
+        // Ensure new time is at or below MAX_TIME
+        if (changedTime.isAfter(MAX_TIME)) { return MAX_TIME; }
+
+        return changedTime;
+    }   // end changeTime
+
+} // end PinController

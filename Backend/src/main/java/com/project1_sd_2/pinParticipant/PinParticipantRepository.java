@@ -5,26 +5,25 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-public class PinParticipantRepository 
+// changed from public class to public interface. Also commented out code - Isaiah
+public interface PinParticipantRepository
     extends JpaRepository<PinParticipant, Integer>{
-
-
-
-    PinParticipant findById(int id);
-
-    List<PinParticipant> findById(int pinId);
-
-    List<PinParticipant> findByUserId(int userId);
-
-    PinParticipant findByPinIdAndUserId(int pinId, userId);
-
-    boolean existsByPinIdAndUserId(int pinId, userId);
-
-    @Transactional 
-    void deleteById(userId);
-
-    @Transactional 
-    void deleteByUserId(userId);
+//
+//    PinParticipant findById(int id);
+//
+//    List<PinParticipant> findById(int pinId);
+//
+//    List<PinParticipant> findByUserId(int userId);
+//
+//    PinParticipant findByPinIdAndUserId(int pinId, userId);
+//
+//    boolean existsByPinIdAndUserId(int pinId, userId);
+//
+//    @Transactional
+//    void deleteById(userId);
+//
+//    @Transactional
+//    void deleteByUserId(userId);
 
     
     }

@@ -208,7 +208,7 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         setContentView(R.layout.activity_map);
 
         //building the dynamic pic icon
-        dynamicPinIcon = buildScaledIcon(R.drawable.exclamation_mark, 40);
+        dynamicPinIcon = buildScaledIcon(R.drawable.exclamation_2, 16);
 
 
 

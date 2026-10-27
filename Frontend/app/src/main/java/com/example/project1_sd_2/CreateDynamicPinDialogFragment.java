@@ -13,6 +13,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.RadioGroup;
 
 import com.android.volley.Request;
 import com.android.volley.Response;
@@ -122,6 +123,11 @@ public class CreateDynamicPinDialogFragment extends BottomSheetDialogFragment {
         Button dynamic_pin_cancel = view.findViewById(R.id.create_dynamic_pin_cancel_button);
         Button dynamic_pin_create = view.findViewById(R.id.create_dynamic_pin_create_button);
 
+        RadioGroup dynamic_pin_filter_options = view.findViewById(R.id.create_dynamic_pin_base_filter_radio_group);
+
+
+
+
         dynamic_pin_cancel.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -132,22 +138,41 @@ public class CreateDynamicPinDialogFragment extends BottomSheetDialogFragment {
         dynamic_pin_create.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+
+                String PinName = dynamic_pin_title_field.getText().toString();
+
+                int checkedId = dynamic_pin_filter_options.getCheckedRadioButtonId();
+                int selected_index = -1;
+
+                if (checkedId != -1){
+                    View radioButton = dynamic_pin_filter_options.findViewById(checkedId);
+                    selected_index = dynamic_pin_filter_options.indexOfChild(radioButton);
+                }
+
+                String NoteFromDescrip = dynamic_pin_description_field.getText().toString();
+
+                Integer set_capacity = Integer.parseInt((dynamic_pin_max_capacity_field.getText().toString()));
+
+                Boolean invite_choice = invite_toggle_field.isChecked();
+
+                Integer set_duration = Integer.parseInt((dynamic_pin_duration_field.getText().toString()));
+
                 JSONObject dynamic_pin_body = new JSONObject();
                 JSONObject user_innerbody = new JSONObject();
                 JSONObject note_innerbody = new JSONObject();
                 JSONObject lobby_innerbody = new JSONObject();
                 try{
-                    dynamic_pin_body.put("PinName", "hard_coded_shawn");
+                    dynamic_pin_body.put("PinName", PinName);
                     dynamic_pin_body.put("Pin_Long", mLong);
                     dynamic_pin_body.put("Pin_Lat", mLat);
-                    dynamic_pin_body.put("FilterId", 0);
-                    dynamic_pin_body.put("Duration", 100.0);
-                    note_innerbody.put("note", "hard_coded_note");
+                    dynamic_pin_body.put("FilterId", selected_index);
+                    dynamic_pin_body.put("Duration", set_duration);
+                    note_innerbody.put("note", NoteFromDescrip);
                     user_innerbody.put("id", mUserId);
                     note_innerbody.put("user", user_innerbody);
-                    lobby_innerbody.put("Capacity", 100);
-                    lobby_innerbody.put("Title", "hardcoded_lobby_title");
-                    lobby_innerbody.put("InviteOnly", false);
+                    lobby_innerbody.put("Capacity", set_capacity);
+                    lobby_innerbody.put("Title", PinName);
+                    lobby_innerbody.put("InviteOnly", invite_choice);
 
                     dynamic_pin_body.put("Note", note_innerbody);
                     dynamic_pin_body.put("Lobby", lobby_innerbody);

@@ -1,3 +1,4 @@
+
 package com.project1_sd_2.notes;
 
 import com.project1_sd_2.moderation.Moderator;
@@ -11,6 +12,10 @@ import com.project1_sd_2.user.UserRepository;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import com.project1_sd_2.pin.Pin;
+import com.project1_sd_2.pin.PinRepository;
+import com.project1_sd_2.savedPins.SavedPinNotificationService;
 
 // For some reason this file has 23 errors even though it doesn't. Sometimes it has 0. It has 0. It is supposed to have 0. TODO: get this shit figured out
 
@@ -28,6 +33,12 @@ public class NoteController {
 
     @Autowired
     UserRepository userRepository;
+
+    @Autowired
+    PinRepository pinRepository;
+
+    @Autowired
+    SavedPinNotificationService savedPinNotificationService;
 
     private static final String success = "{\"message\":\"success\"}";
     private static final String failure = "{\"message\":\"failure\"}";
@@ -82,7 +93,16 @@ public class NoteController {
         note.setDislikeCount(0);    // Initialize dislike count to 0
         note.setIsFlagged(false);   // Initialize as no action needed by mod or admin
 
+        // Saved Pins: find which pin this reply belongs to
+        Integer pinId = findPinIdForReply(note.getParentId());
+
         noteRepository.save(note);  // Save note to database
+
+        // Saved Pins: notify users who saved the pin
+        if (pinId != null) {
+            savedPinNotificationService.notifyReply(pinId, note.getId());
+        }
+
         return success;
     }
 
@@ -174,7 +194,7 @@ public class NoteController {
         if (note == null) { return null; }
 
         note.setLikeCount( (note.getLikeCount() + 1) ); // increment
-        noteRepository.save(note);  // Save note to database
+        noteRepository.save(note);  // Save to database
         return note;    // Make sure to update like count on the frontend
     }
 
@@ -186,7 +206,7 @@ public class NoteController {
         if (note == null) { return null; }
 
         note.setDislikeCount((note.getDislikeCount() + 1)); // increment
-        noteRepository.save(note);  // Save note to database
+        noteRepository.save(note);  // Save to database
         return note;    // Make sure to update dislike count on the frontend
     }
 
@@ -200,5 +220,38 @@ public class NoteController {
         note.setNote(message);      // Update Note
         noteRepository.save(note);  // Save to database
         return note;    // Return note to frontend to reflect change
+    }
+
+
+    // Saved Pins: find the pin associated with a reply
+    private Integer findPinIdForReply(Integer parentId) {
+
+        if (parentId == null) {
+            return null;
+        }
+
+        // Get the note being replied to
+        Note current = noteRepository.findById(parentId).orElse(null);
+
+        // Follow parent notes until we reach the original note
+        int depth = 0;
+
+        while (current != null && current.getParentId() != null && depth++ < 100) {
+            current = noteRepository.findById(current.getParentId()).orElse(null);
+        }
+
+        if (current == null || current.getParentId() != null) {
+            return null;
+        }
+
+        // Find the pin connected to the original note
+        for (Pin pin : pinRepository.findAll()) {
+            if (pin.getNote() != null &&
+                    pin.getNote().getId() == current.getId()) {
+                return pin.getId();
+            }
+        }
+
+        return null;
     }
 }

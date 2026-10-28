@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Saved Pins WebSocket Test</title>
+    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7/bundles/stomp.umd.min.js"></script>
+</head>
+<body>
+    <h2>Saved Pins WebSocket Test</h2>
+
+    <label>User ID:</label>
+    <input id="userId" type="number" value="1">
+
+    <button onclick="connect()">Connect</button>
+    <button onclick="disconnect()">Disconnect</button>
+
+    <h3>Status: <span id="status">Disconnected</span></h3>
+
+    <h3>Notifications:</h3>
+    <pre id="messages"></pre>
+
+    <script>
+        let client = null;
+
+        function connect() {
+            if (client && client.active) return;
+
+            const userId = document.getElementById("userId").value;
+            const status = document.getElementById("status");
+            const messages = document.getElementById("messages");
+
+            client = new StompJs.Client({
+                brokerURL: "ws://localhost:8080/ws-saved-pins",
+                reconnectDelay: 5000,
+
+                onConnect: function(frame) {
+                    status.textContent = "CONNECTED";
+                    messages.textContent += "Connected to Spring Boot!\n";
+
+                    client.subscribe(
+                        "/topic/saved-pins/users/" + userId,
+                        function(message) {
+                            messages.textContent +=
+                                "Notification: " + message.body + "\n";
+                        }
+                    );
+
+                    messages.textContent +=
+                        "Subscribed to notifications for user " + userId + "\n";
+                },
+
+                onStompError: function(frame) {
+                    status.textContent = "STOMP ERROR";
+                    messages.textContent +=
+                        "Error: " + frame.headers["message"] + "\n";
+                },
+
+                onWebSocketError: function(error) {
+                    status.textContent = "WEBSOCKET ERROR";
+                    console.error(error);
+                },
+
+                onWebSocketClose: function() {
+                    status.textContent = "DISCONNECTED";
+                }
+            });
+
+            status.textContent = "Connecting...";
+            client.activate();
+        }
+
+        function disconnect() {
+            if (client) {
+                client.deactivate();
+                client = null;
+            }
+            document.getElementById("status").textContent = "Disconnected";
+        }
+    </script>
+</body>
+</html>

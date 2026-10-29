@@ -1,3 +1,4 @@
+/* 
 package com.project1_sd_2.pinParticipant;
 
 import com.project1_sd_2.pin.Pin;
@@ -14,9 +15,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-  /*
-    Handles Users joining and leaving pins
-    */
+  
+   // Handles Users joining and leaving pins
+    
    @RestController 
 public class PinParticipantController {
      
@@ -35,3 +36,4 @@ public class PinParticipantController {
 
 
 }
+ */

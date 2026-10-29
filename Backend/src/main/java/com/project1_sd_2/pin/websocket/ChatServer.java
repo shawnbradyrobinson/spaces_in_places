@@ -5,16 +5,12 @@ import java.util.Hashtable;
 import java.util.Map;
 
 import com.project1_sd_2.pin.dynamicPins.lobbyParticipant.LobbyParticipantRepository;
-import com.project1_sd_2.pinParticipant.PinParticipant;
-import com.project1_sd_2.pinParticipant.PinParticipantRepository;
+import com.project1_sd_2.user.User;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
-import org.springframework.web.socket.server.standard.SpringConfigurator;
 
 import com.project1_sd_2.pin.dynamicPins.lobby.LobbyRepository;
 import com.project1_sd_2.user.UserRepository;
 import jakarta.websocket.OnClose;
-import jakarta.websocket.OnError;
 import jakarta.websocket.OnMessage;
 import jakarta.websocket.OnOpen;
 import jakarta.websocket.Session;
@@ -55,22 +51,21 @@ public class ChatServer {
 
     // server side logger
     private final Logger logger = LoggerFactory.getLogger(ChatServer.class);
-//    private final LobbyRepository lobbyRepository;
 //    private final UserRepository userRepository;
     private static LobbyParticipantRepository LppRepo; // How to address repository in the rest of this class
+    private static LobbyRepository lobbyRepo;
+    private static UserRepository userRepo;
 
     @Autowired
     public void setPinParticipantRepository(LobbyParticipantRepository repo) {
         LppRepo = repo;
     }
 
-    // region OldConstructor*
-/*  // Constructor. Uses inputs to get access to repositories
-    public ChatServer(LobbyRepository lobbyRepository, UserRepository userRepository) {
-        this.lobbyRepository = lobbyRepository;
-        this.userRepository = userRepository;
-    }   */
-    //endregion
+    @Autowired
+    public void setLobbyRepository(LobbyRepository repo) { lobbyRepo = repo; }
+
+    @Autowired
+    public void setUserRepository(UserRepository repo) { userRepo = repo; }
 
 
     /**
@@ -85,42 +80,14 @@ public class ChatServer {
     public void onOpen(Session session, @PathParam("lobbyId") int lobbyId, @PathParam("userId") int userId) throws IOException {
 
 
-        boolean verify = LppRepo.existsByUserIdAndLobbyId(userId, lobbyId);
+        boolean verify = LppRepo.existsByUser_IdAndLobby_Id(userId, lobbyId);
         if (!verify) {  // If the provided UserId and LobbyId do not exist in the LobbyParticipant table, close the new users session (close connection)
             session.getBasicRemote().sendText("User is not present in this Lobby");
             session.close();
         } else {
-            // Map current session with userId
-            sessionUserIdMap.put(session, userId);
+            // Immediately send this message when a client connects to the server
+            logger.info("[onOpen] User " + userId + " connected to lobby " + lobbyId);
 
-            // Map current userId with session
-            userIdSessionMap.put(userId, session);
-
-            // Map current session with lobbyId
-            sessionLobbyIdMap.put(session, lobbyId);
-
-
-
-
-
-//            // send to the user joining in
-//            sendMessageToPArticularUser(userId, "Welcome to " + lobbyRepository.findById(lobbyId).getTitle() +"!");
-//
-//            // send to everyone in the chat
-//            broadcast("User: " + userRepository.findById(userId).getName() + "has Joined the Chat");
-
-
-        }   // end else
-
-
-        // Immediately send this message when a client connects to the server
-        logger.info("[onOpen] User " + userId + " connected to lobby " + lobbyId);
-
-/*      Original Code Region
-        if(userIdSessionMap.containsKey(userId)) {  // If a user is already present inside a lobby, close the new users session (close connection)
-            session.getBasicRemote().sendText("Username already exists");
-            session.close();
-        } else {
             // Map current session with userId
             sessionUserIdMap.put(session, userId);
 
@@ -131,19 +98,23 @@ public class ChatServer {
             sessionLobbyIdMap.put(session, lobbyId);
 
             // send to the user joining in
-            sendMessageToPArticularUser(userId, "Welcome to " + lobbyRepository.findById(lobbyId).getTitle() +"!");
+            sendMessageToPArticularUser(userId, "Welcome to " + lobbyRepo.findById(lobbyId).getTitle() +"!");
 
-            // send to everyone in the chat
-            broadcast("User: " + userRepository.findById(userId).getName() + "has Joined the Chat");
-        } // end else
+            String message_join = "User: " + userRepo.findById(userId).getName() + " has Joined the Chat";
 
-        session.getBasicRemote().sendText("Connected to the server! User: " + userId + ", Lobby: " + lobbyId);
-        End Original Code Region    */
+            // Send join message to every other user in the lobby
+            // Iterate through every session
+            for (Session thisSesh : sessionLobbyIdMap.keySet())  {
 
-        // Delete this post mini assigment
-        session.getBasicRemote().sendText("Connected to the server! User: " + userId + ", Lobby: " + lobbyId);
+                // If the user that entered the lobby, skip the rest of this loop
+                if (sessionUserIdMap.get(thisSesh) == userId) { continue; }
 
-
+                // Out of all sessions, if it is open AND in the current Lobby
+                if (sessionLobbyIdMap.get(thisSesh) == lobbyId && thisSesh.isOpen()) {
+                    thisSesh.getBasicRemote().sendText(message_join);
+                }
+            }
+        }   // end else
     }   // end OnOpen
 
 
@@ -162,13 +133,20 @@ public class ChatServer {
     @OnMessage
     public void onMessage(Session session, String message) throws IOException {
 
+
+        // Get the userId and lobbyId for this session
+        Integer lobbyId = sessionLobbyIdMap.get(session);
+        Integer userId = sessionUserIdMap.get(session);
+
+        if (userId == null) { return; }
+        if (lobbyId == null) { return; }
+
+        // server side log
         logger.info("[onMessage] Received" + message);
 
-        session.getBasicRemote().sendText("Server received: " + message);
-
-        /*  Save as a reference for later
         // get the username by session
-        String username = sessionUsernameMap.get(session);
+        User user = userRepo.findById((int)userId);
+        String username = user.getName();
 
         // server side log
         logger.info("[onMessage] " + username + ": " + message);
@@ -185,15 +163,26 @@ public class ChatServer {
                 actualMessageBuilder.append(split_msg[i]).append(" ");
             }
             String destUserName = split_msg[0].substring(1);    //@username and get rid of @
+            User destUser = userRepo.findByName(destUserName);
+            if (destUser == null) { return; }
+            int destUserId = destUser.getId();
             String actualMessage = actualMessageBuilder.toString();
-            sendMessageToPArticularUser(destUserName, "[DM from " + username + "]: " + actualMessage);
-            sendMessageToPArticularUser(username, "[DM from " + username + "]: " + actualMessage);
+            sendMessageToPArticularUser(destUserId, "[DM from " + username + "]: " + actualMessage);
+            sendMessageToPArticularUser(userId, "[DM to " + destUserName + "]: " + actualMessage);
         }
-        else { // Message to whole chat
-            broadcast(username + ": " + message);
-        } // end OnMessage  */
+        else { // Message to whole Lobby
+            for (Session thisSesh : sessionLobbyIdMap.keySet())  {
 
-    }
+//                // If the user that entered the lobby, skip the rest of this loop
+//                if (sessionUserIdMap.get(thisSesh).equals(userId)) { continue; }
+
+                // Out of all sessions, if it is open AND in the current Lobby
+                if (sessionLobbyIdMap.get(thisSesh).equals(lobbyId) && thisSesh.isOpen()) {
+                    thisSesh.getBasicRemote().sendText(username + ": " + message);
+                }
+            }
+        } // end if else
+    } // end OnMessage
 
     /**
      * Handles the closure of a WebSocket connection.
@@ -201,24 +190,35 @@ public class ChatServer {
      * @param session The WebSocket session that is being closed.
      */
     @OnClose
-    public void onClose(Session session) {
+    public void onClose(Session session) throws IOException {
+
+        Integer userId = sessionUserIdMap.get(session);
+        Integer lobbyId = sessionLobbyIdMap.get(session);
+
+        if (userId != null && userIdSessionMap.get(userId) == session) { userIdSessionMap.remove(userId); }
 
         logger.info("[onClose] WebSocket disconnected");
 
-        /*  Save this to reference later
-        // get the username from session-username mapping
-        String username = sessionUsernameMap.get(session);
+        sessionUserIdMap.remove(session);
+        sessionLobbyIdMap.remove(session);
+
+        if (lobbyId == null) { return; }
+        if (userId == null) { return; }
+
+        // get the username from user repository
+        String username = userRepo.findById((int)userId).getName();
 
         // server side log
         logger.info("[onClose] " + username);
 
-        // remove user from memory mappings
-        sessionUsernameMap.remove(session);
-        usernameSessionMap.remove(username);
-
         // send the message to chat
-        broadcast(username + " disconnected");
-        */
+        for (Session thisSesh : sessionLobbyIdMap.keySet())  {
+
+            // Out of all sessions, if it is open AND in the current Lobby
+            if (sessionLobbyIdMap.get(thisSesh).equals(lobbyId) && thisSesh.isOpen()) {
+                thisSesh.getBasicRemote().sendText(username + ": " + "disconnected");
+            }
+        }
     }
 
 
@@ -249,32 +249,19 @@ public class ChatServer {
     /**
      * Sends a message to a specific user in the chat (DM).
      *
-     * @param username The username of the recipient.
+     * @param username userId the ID of the receivers
      * @param message  The message to be sent.
      */
- /*   private void sendMessageToPArticularUser(int userId, String message) {
+  private void sendMessageToPArticularUser(int userId, String message) {
         try {
-            usernameSessionMap.get(username).getBasicRemote().sendText(message);
+            Session receiver = userIdSessionMap.get(userId);
+
+            if (receiver == null) { return; }
+            if (receiver.isOpen()) { receiver.getBasicRemote().sendText(message); }
+
         } catch (IOException e) {
             logger.info("[DM Exception] " + e.getMessage());
         }
-    }
+    } // end method
 
-    /**
-     * Broadcasts a message to all users in the chat.
-     *
-     * @param message The message to be broadcasted to all users.
-     */
- /*   private void broadcast(String message) {
-        sessionUsernameMap.forEach((session, username) -> {
-            try {
-                session.getBasicRemote().sendText(message);
-            } catch (IOException e) {
-                logger.info("[Broadcast Exception] " + e.getMessage());
-            }
-        });
-
-    }
-    */
-
-}
+} // end class

@@ -14,7 +14,7 @@ public interface LobbyParticipantRepository extends JpaRepository<LobbyParticipa
     // Find first in case, somehow, there is one user in multiple lobbies
     LobbyParticipant findFirstByUser_Id(int userId);
 
-    boolean existsByUserIdAndLobbyId(int userId, int lobbyId);
+    boolean existsByUser_IdAndLobby_Id(int userId, int lobbyId);
 
     // Returns number of entries holding a specific lobby id.
     // i.e. how many users in a specific lobby

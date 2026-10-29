@@ -4,12 +4,105 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="500dp"
     android:layout_height="wrap_content"
+    android:orientation="vertical"
     tools:context=".EditPinDialogFragment">
 
-    <!-- TODO: Update blank fragment layout -->
     <TextView
+        android:id="@+id/edit_pin_title"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:text="@string/hello_blank_fragment" />
+        android:layout_height="wrap_content"
+        android:text="default pin title" />
+
+
+    <TextView
+        android:id="@+id/edit_pin_filter"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="FILTER"
+        >
+    </TextView>
+
+    <RadioGroup
+        android:id="@+id/edit_pin_base_filter_radio_group"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="2dp">
+        <RadioButton
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Sports">
+
+        </RadioButton>
+
+        <RadioButton
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="School">
+
+        </RadioButton>
+
+        <RadioButton
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Hobbies">
+
+        </RadioButton>
+
+        <RadioButton
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Social">
+
+        </RadioButton>
+
+    </RadioGroup>
+
+
+
+    <TextView
+        android:id="@+id/edit_pin_capacity"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="CAPACITY">
+    </TextView>
+
+    <EditText
+        android:id="@+id/edit_pin_capacity_changed"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="shouldchange">
+
+    </EditText>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="end">
+        <Button
+            android:id="@+id/edit_pin_cancel_button"
+            android:layout_height="wrap_content"
+            android:layout_width="wrap_content"
+            android:text="CANCEL">
+
+        </Button>
+        <Button
+            android:id="@+id/edit_pin_save_button"
+            android:layout_height="wrap_content"
+            android:layout_width="wrap_content"
+            android:text="SAVE">
+
+        </Button>
+    </LinearLayout>
+
+
+
+
+
 
 </LinearLayout>

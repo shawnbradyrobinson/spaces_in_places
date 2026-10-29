@@ -1,102 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="20dp"
-    tools:context=".AdminActivity">
-
-    <ScrollView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content">
-
-    </ScrollView>
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Type user id to delete them"
-        android:textSize="20sp">
-
-    </TextView>
-
-
-    <EditText
-        android:id="@+id/admin_user_id_todelete"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:hint="user_id">
-
-    </EditText>
-
-    <Button
-        android:id="@+id/admin_delete_button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="DELETE USER">
-
-    </Button>
-
-    <EditText
-        android:id="@+id/pin_id_field"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:hint="pin_id"
-
-        >
-
-    </EditText>
+    android:padding="12dp">
 
     <LinearLayout
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Admin"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
         <Button
-            android:id="@+id/delete_pin_button_admin"
+            android:id="@+id/admin_goback_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="DELETE PIN">
-
-        </Button>
-
-        <Button
-            android:id="@+id/delete_dynamic_pin_button_admin"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="DELETE DYNAMIC PIN">
-
-        </Button>
+            android:text="Back" />
     </LinearLayout>
 
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/admin_tabs"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
 
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Users" />
 
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Pins" />
+    </com.google.android.material.tabs.TabLayout>
 
-    <EditText
-        android:id="@+id/new_pin_name_admin"
-        android:layout_width="wrap_content"
+    <TextView
+        android:id="@+id/admin_status"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="new pin name">
+        android:padding="12dp"
+        android:text="Loading..." />
 
-    </EditText>
-    <Button
-        android:id="@+id/change_pin_button_admin"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="CHANGE PIN TITLE">
-
-    </Button>
-
-    <Button
-        android:id="@+id/admin_goback_button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="GO BACK">
-
-    </Button>
-
-
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/admin_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 </LinearLayout>

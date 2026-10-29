@@ -207,7 +207,7 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
                     pin_body.put("Pin_Long", String.valueOf(mLong));
                     pin_body.put("Pin_Lat", String.valueOf(mLat));
                     pin_body.put("UserId", "77"); //change this maybe?
-                    pin_body.put("NoteParentId", "100"); // this is getting removed
+                    //pin_body.put("NoteParentId", "100"); // this is getting removed
                     pin_body.put("FilterId", convert_index);
 
                     // FOR BOTH:

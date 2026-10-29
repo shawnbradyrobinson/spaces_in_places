@@ -119,6 +119,7 @@
             android:visibility="gone">
 
             <CheckBox
+                android:id="@+id/filter_checkbox_sports"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Sports"
@@ -127,6 +128,7 @@
             </CheckBox>
 
             <CheckBox
+                android:id="@+id/filter_checkbox_school"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="School"
@@ -135,6 +137,7 @@
             </CheckBox>
 
             <CheckBox
+                android:id="@+id/filter_checkbox_hobbies"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Hobbies"
@@ -143,6 +146,7 @@
             </CheckBox>
 
             <CheckBox
+                android:id="@+id/filter_checkbox_social"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Social"
@@ -150,11 +154,8 @@
 
             </CheckBox>
         </LinearLayout>
-
-
-
-
     </LinearLayout>
+
     <Button
         android:id="@+id/map_act_static_pin_sub_button"
         android:layout_width="56dp"

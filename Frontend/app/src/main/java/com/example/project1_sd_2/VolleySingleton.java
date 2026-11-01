@@ -9,6 +9,10 @@ import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.ImageLoader;
 import com.android.volley.toolbox.Volley;
 
+/**
+ * Creates the single Volley instance that is used throughout the various CRUD requests of the app
+ *
+ */
 public class VolleySingleton {
     private static VolleySingleton instance;
 

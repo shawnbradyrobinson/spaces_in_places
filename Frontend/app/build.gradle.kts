@@ -32,6 +32,7 @@ android {
 }
 
 dependencies {
+    implementation(files("C:\\Users\\shawn\\AppData\\Local\\Android\\Sdk\\platforms\\android-35\\android.jar"))
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)

@@ -2,6 +2,7 @@ package com.project1_sd_2.moderation;
 
 import com.project1_sd_2.moderation.Moderator;
 import com.project1_sd_2.user.User;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,6 +32,7 @@ public class ModeratorController {
 
 
     // Create a new mod
+    @Operation(summary = "Create a New Mod - Add a current User to the Mod List to make a mod.")
     @PostMapping(path = "/moderation/post/mod/{userId}")
     String createMod(@PathVariable Integer userId) {
         if (userId == null) { return failure; }
@@ -50,6 +52,7 @@ public class ModeratorController {
 
 
     // Returns true if moderator is busy with another task, else false.
+    @Operation(summary = "Check if a moderator is busy with a task. Return true if busy, else false if free.")
     @GetMapping(path = "/moderator/busyStatus/{modId}")
     boolean checkIfBusy(@PathVariable Integer modId) {
         Moderator mod = moderatorRepository.findById(modId).orElse(null);
@@ -60,6 +63,7 @@ public class ModeratorController {
 
 
     // Returns false is moderator is not open to working, else true.
+    @Operation(summary = "Check if a Mod is working. True if working, else false.")
     @GetMapping(path = "/moderator/openToWork/{modId}")
     boolean checkIfOpenToWork(@PathVariable Integer modId) {
         Moderator mod = moderatorRepository.findById(modId).orElse(null);
@@ -69,6 +73,7 @@ public class ModeratorController {
     }
 
 
+    @Operation(summary = "Check if a user is a mod. Returns true if mod, else false.")
     @GetMapping(path = "/moderator/isMod/{userId}")
     Boolean checkIfMod(@PathVariable Integer userId) {
         if(userId == null) { return null; }
@@ -83,6 +88,7 @@ public class ModeratorController {
 
 
     // Return the current task assigned to a moderator
+    @Operation(summary = "Return the current task assigned to moderator. Returns ID of a note.")
     @GetMapping(path = "/moderator/getTask/{modId}")
     Integer getTask(@PathVariable Integer modId) {
         if (modId == null) { return null; }
@@ -94,6 +100,7 @@ public class ModeratorController {
 
 
     // Change if moderator is busy with a task or not
+    @Operation(summary = "Change flag indicating if a moderator is busy with task or not.")
     @PatchMapping(path = "/moderator/changeBusy/{modId}")
     void toggleIsBusy(@PathVariable Integer modId) {
         Moderator mod = moderatorRepository.findById(modId).orElse(null);
@@ -106,6 +113,7 @@ public class ModeratorController {
     }
 
 
+    @Operation(summary = "Change flag indicating if a Mod is open to work or not.")
     @PatchMapping(path = "/moderator/changeCanWork/{modId}")
     void toggleCanWork(@PathVariable Integer modId) {
         Moderator mod = moderatorRepository.findById(modId).orElse(null);
@@ -118,6 +126,7 @@ public class ModeratorController {
     }
 
 
+    @Operation(summary = "Change flag indicating a Mod has completed the task being worked on.")
     @PatchMapping(path = "/moderator/taskResolved/{modId}")
     void taskResolved(@PathVariable Integer modId) {
         Moderator mod = moderatorRepository.findById(modId).orElse(null);
@@ -130,6 +139,7 @@ public class ModeratorController {
     }
 
 
+    @Operation(summary = "Helper method that checks several status flags of moderators and assigns tasks to moderators accordingly.")
     // TODO: Discuss with team and verify if this is how we want to operate the modQueue
     // When a moderator updates their status or the taskQueue is updated, call this method
     void assignTask() {

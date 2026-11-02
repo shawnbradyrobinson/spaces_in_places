@@ -24,12 +24,29 @@ import com.android.volley.toolbox.JsonObjectRequest;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+/**
+ * A class to showcase adding notes.
+ * Can perform GET, POST, DELETE, and PATCH requests.
+ */
 public class AddNoteActivity extends AppCompatActivity {
     // Buttons
+    /**
+     * A Button for each Volley function
+     */
     private Button getButton, postButton, deleteButton, updateButton;
+    /**
+     * A Volley error TextView in the top right corner of the screen
+     */
     private TextView getNoteView, errBox;
+    /**
+     * Input/output boxes
+     */
     private EditText noteIdText, createNoteText, deleteIdText, updateIdText, updateNoteText;
 
+    /**
+     *
+     * @param savedInstanceState Does not contain anything
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -123,7 +140,9 @@ public class AddNoteActivity extends AppCompatActivity {
 
     }
 
-    //requests
+    /**
+     * Sends a GET request to the server to get the note at id 1, then shows that object in getNoteView
+     */
     private void getRequest() {
         JsonObjectRequest noteRequest = new JsonObjectRequest(
                 Request.Method.GET,
@@ -149,6 +168,12 @@ public class AddNoteActivity extends AppCompatActivity {
 
         VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(noteRequest);
     }
+
+    /**
+     * Sends a POST request to the backend with the user id and the text for the note they want to create
+     * @param body the assembled JSONObject with user/note information
+     * @throws JSONException if the JsonObjectRequest fails
+     */
     private void postRequest(JSONObject body) throws JSONException {
         JsonObjectRequest noteRequest = new JsonObjectRequest(
                 Request.Method.POST,
@@ -173,7 +198,11 @@ public class AddNoteActivity extends AppCompatActivity {
 
         VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(noteRequest);
     }
-
+    /**
+     * Sends a DELETE request with id of the note they wish to delete
+     * @param body the assembled JSONObject with user/note information
+     * @throws JSONException if the JsonObjectRequest fails
+     */
     private void deleteRequest(JSONObject body) throws JSONException {
         JsonObjectRequest noteRequest = new JsonObjectRequest(
                 Request.Method.DELETE,
@@ -199,7 +228,11 @@ public class AddNoteActivity extends AppCompatActivity {
         VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(noteRequest);
 
     }
-
+    /**
+     * Sends a PATCH request to change the note with given id to what the user types in updateNoteText
+     * @param body the assembled JSONObject with user/note information
+     * @throws JSONException if the JsonObjectRequest fails
+     */
     private void updateRequest(JSONObject body) throws JSONException {
         JsonObjectRequest noteRequest = new JsonObjectRequest(
                 Request.Method.PATCH,

@@ -2,6 +2,7 @@ package com.project1_sd_2.user;
 
 import java.util.List;
 
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 // import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -34,12 +35,14 @@ public class UserController {
     private static final String failureAccessDenied = "{\"message\":\"failure\", \"reason\":\"AccessDenied\"}";
 
     // Get all users
+    @Operation(summary = "Get all users")
     @GetMapping(path = "/users")
     List<User> getAllUsers() {
         return userRepository.findAll();
     }
 
     // Get a specific user
+    @Operation(summary = "Get a specific user")
     @GetMapping(path = "/users/{id}")
     User getUserById(@PathVariable int id) {
         User user = userRepository.findById(id);
@@ -52,6 +55,7 @@ public class UserController {
     // This is why the following method has a weird URL
 
     // Get a specific user by email
+    @Operation(summary = "Get a specific user by email")
     @GetMapping(path = "/users/email/{email}")
     User getUserByEmail(@PathVariable String email){
         User user = userRepository.findByEmail(email);
@@ -73,6 +77,7 @@ public class UserController {
 //    }
 
     // Update a user
+    @Operation(summary = "Update a user")
     @PutMapping(path = "/users/{id}")
     User updateUser(@PathVariable int id, @RequestBody User request) {
         User user = userRepository.findById(id);
@@ -96,7 +101,8 @@ public class UserController {
         return userRepository.findById(id);
     }
 
-    //Update a user by Mod or Admin
+    // Update a user by Mod or Admin
+    @Operation(summary = "Update a user by Mod or Admin")
     @PutMapping(path = "/mods/{modId}/users/{id}")
     User updateUser(@PathVariable int modId, @PathVariable int id, @RequestBody User request) {
         User user = userRepository.findById(id);    // User ID
@@ -118,6 +124,7 @@ public class UserController {
     }
 
         // Delete a user
+    @Operation(summary = "Delete a user")
     @DeleteMapping(path = "/users/{id}")
     String deleteUser(@PathVariable int id) {
         User user = userRepository.findById(id);
@@ -138,6 +145,7 @@ public class UserController {
     }
 
     // Delete a user by Mod or Admin
+    @Operation(summary = "Delete a user by Mod or Admin")
     @DeleteMapping(path = "/mods/{modId}/users/{id}")    // Mod command
     String deleteUser(@PathVariable int modId, @PathVariable int id) {
         User user = userRepository.findById(id);    // User ID
@@ -168,6 +176,7 @@ public class UserController {
     // READ ME: THIS METHOD WIPES THE USER TABLE (except for Admin)
         // USE ONLY FOR A FRESH TESTING ENVIRONMENT
         // Use this if you want to start with a clean table without terminating and rerunning main
+    @Operation(summary = "CAUTION: THIS METHOD WIPES THE USER TABLE. FOR INITIAL TESTING ONLY.")
     @DeleteMapping(path = "/admin/wipeUserTable/{id}")
     String deleteUsers(@PathVariable int id) {
         User admin = userRepository.findById(id);   // grab user from id input

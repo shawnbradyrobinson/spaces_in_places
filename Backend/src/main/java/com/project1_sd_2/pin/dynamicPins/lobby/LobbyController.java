@@ -7,6 +7,7 @@ import com.project1_sd_2.pin.dynamicPins.chat.ChatRepository;
 import com.project1_sd_2.pin.dynamicPins.lobbyParticipant.LobbyParticipantRepository;
 import com.project1_sd_2.user.*;
 
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -46,6 +47,7 @@ public class LobbyController {
      * @param lobby JSON Request body for a Lobby
      * @return A new Lobby
      */
+    @Operation(summary = "Create New Lobby")
     @Transactional
     public String createLobby(@RequestBody Lobby lobby) {
         if (lobby == null) { return failure; }
@@ -57,7 +59,6 @@ public class LobbyController {
         lobby.setParticipantCount(0);   // Initialize Lobby as empty
         // booleans (inviteOnly) default to false if not set.
 
-        // TODO: Create a Chat Object
 
         lobbyRepository.save(lobby);
         return success;
@@ -67,6 +68,7 @@ public class LobbyController {
     /**
      * Delete a Lobby
      */
+    @Operation(summary = "Delete a Lobby")
     @Transactional
     // @DeleteMapping(path = "/lobby/{lobbyId}")
     public String deleteLobby(@PathVariable int lobbyId) {
@@ -90,6 +92,7 @@ public class LobbyController {
      * @param lobbyId ID of the Lobby to get.
      * @return A single Lobby
      */
+    @Operation(summary = "Get A single Lobby")
     @GetMapping(path ="/lobby/{lobbyId}")
     Lobby getLobbyFromId(@PathVariable Integer lobbyId) {
         if (lobbyId == null) { return null; }
@@ -104,6 +107,7 @@ public class LobbyController {
      * Get ALL Lobbies
      * @return All Lobbies in Database
      */
+    @Operation(summary = "Get ALL Lobbies")
     @GetMapping(path = "/lobby")
     List<Lobby> getAllLobbies() { return lobbyRepository.findAll(); }
 
@@ -113,6 +117,7 @@ public class LobbyController {
      * @param lobbyId ID of the Lobby to get the User Count from
      * @return Integer giving the count of Users in the Lobby
      */
+    @Operation(summary = "Get Lobby User Count")
     @GetMapping(path = "/lobby/{lobbyId}/participantCount")
     int getLobbyCount(@PathVariable Integer lobbyId) {
         if (lobbyId == null) { return -1; }
@@ -128,6 +133,7 @@ public class LobbyController {
      * @param lobbyId ID of the Lobby to get the User Capacity from
      * @return Integer giving the capacity of User for the Lobby
      */
+    @Operation(summary = "Get Lobby User Capacity")
     @GetMapping(path = "/lobby/{lobbyId}/participantCap")
     int getLobbyCapacity(@PathVariable Integer lobbyId) {
         if (lobbyId == null) { return -2; }
@@ -145,6 +151,7 @@ public class LobbyController {
      * @param lobbyId ID of the Lobby to get the Title from.
      * @return Integer giving the capacity of User for the Lobby.
      */
+    @Operation(summary = "Get Lobby Title")
     @GetMapping(path = "/lobby/{lobbyId}/title")
     String getLobbyTitle(@PathVariable Integer lobbyId) {
         if (lobbyId == null) { return failureLobbyLobbyIdDNE; }
@@ -160,6 +167,7 @@ public class LobbyController {
      * @param lobbyId ID of the Lobby to get the Boolean InviteOnly from.
      * @return A boolean true or false, or null (nothing) if input data or lobby is invalid.
      */
+    @Operation(summary = "Get Invite Only status")
     @GetMapping(path = "/lobby/{lobbyId}/inviteOnly")
     Boolean getInviteOnly(@PathVariable Integer lobbyId) {
         if (lobbyId == null) { return null; }
@@ -175,6 +183,7 @@ public class LobbyController {
      * @param lobbyId ID of the Lobby to get the Dynamic Pin from.
      * @return The DynamicPin responsible for this Lobby
      */
+    @Operation(summary = "Get Dynamic Pin the Lobby is made from")
     @GetMapping(path = "/lobby/{lobbyId}/dynamicPin")
     DynamicPin getDynamicPin(@PathVariable Integer lobbyId) {
         if (lobbyId == null) { return null; }
@@ -191,6 +200,7 @@ public class LobbyController {
      * @param newCap New Capacity for the Lobby
      * @return Updated Lobby Object with new capacity
      */
+    @Operation(summary = "Patch Participant Capacity")
     @PatchMapping(path = "/lobby/{lobbyId}/capacity/{newCap}")
     Lobby changeCapacity(@PathVariable int lobbyId, @PathVariable Integer newCap) {
         Lobby lobby = lobbyRepository.findById(lobbyId);
@@ -209,6 +219,7 @@ public class LobbyController {
      * @param title Title of the Lobby
      * @return Updated Lobby Object with new title
      */
+    @Operation(summary = "Patch Title")
     @PatchMapping(path = "/lobby/{lobbyId}/title/{title}")
     Lobby changeTitle(@PathVariable int lobbyId, @PathVariable String title) {
         Lobby lobby = lobbyRepository.findById(lobbyId);
@@ -226,6 +237,7 @@ public class LobbyController {
      * @param InviteOnly Boolean that determines if only Users invited
      * @return Updated Lobby Object with new InviteOnly status
      */
+    @Operation(summary = "Patch InviteOnly")
     @PatchMapping(path = "/lobby/{lobbyId}/inviteOnly/{InviteOnly}")
     Lobby changeInviteOnly(@PathVariable int lobbyId, @PathVariable boolean InviteOnly) {
         Lobby lobby = lobbyRepository.findById(lobbyId);
@@ -244,6 +256,7 @@ public class LobbyController {
      * <br>Pass in new Capacity. This checks for null and negative values.
      * @param newCap New Capacity to be assigned to a Lobby
      */
+    @Operation(summary = "Handles negative and/or overflow inputs for Lobby Capacity.")
     private int handleInvalidCapacity(Integer newCap) {
         if (newCap != null) {   // If capacity is not null
             if (newCap < 0) {   // If capacity < 0

@@ -6,6 +6,7 @@ import com.project1_sd_2.notes.*;
 import com.project1_sd_2.user.*;
 import com.project1_sd_2.pin.dynamicPins.lobby.*;
 
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -84,6 +85,7 @@ public class DynamicPinController {
      * @param dPin JSON Request body for a DynamicPin
      * @return returns a dynamicPin
      */
+    @Operation(summary = "Create a dynamic Pin")
     @Transactional
     @PostMapping(path = "/dynamicPins")
     DynamicPin createDynamicPin(@RequestBody DynamicPin dPin) {
@@ -136,6 +138,7 @@ public class DynamicPinController {
      * @param newDynPin The new pin body
      * @return pin containing the new/changed values
      */
+    @Operation(summary = "Update a Dynamic Pin")
     @Transactional
     @PutMapping(path = "/dynamicPins/{id}")
     DynamicPin updateDynamicPin(@PathVariable int id, @RequestBody DynamicPin newDynPin) {
@@ -167,6 +170,7 @@ public class DynamicPinController {
      * @param id Pin ID of the pin to delete
      * @return Success or Failure string
      */
+    @Operation(summary = "Delete a Dynamic Pin - also removes users from and deletes the pin's activity")
     @Transactional
     public String deleteDynamicPin(@PathVariable int id) {
 

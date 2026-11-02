@@ -59,7 +59,6 @@ public class LobbyController {
         lobby.setParticipantCount(0);   // Initialize Lobby as empty
         // booleans (inviteOnly) default to false if not set.
 
-        // TODO: Create a Chat Object
 
         lobbyRepository.save(lobby);
         return success;

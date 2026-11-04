@@ -87,7 +87,7 @@ public class DynamicPinInfoWindow extends InfoWindow{
                     return;
                 }
 
-                String url = ApiConfig.BASE_URL + "/dynamicPins/" + pinId;
+                String url = ApiConfig.BASE_URL + "/pins/" + pinId;
                 Context ctx = getMapView().getContext().getApplicationContext();
 
                 StringRequest delete_req = new StringRequest(

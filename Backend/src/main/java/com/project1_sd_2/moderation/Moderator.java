@@ -1,13 +1,11 @@
 package com.project1_sd_2.moderation;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToOne;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.MapsId;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.*;
 
 
-import com.project1_sd_2.user.User;
+import com.project1_sd_2.user.*;
+import com.project1_sd_2.moderation.moderationTask.*;
 
 import java.util.ArrayDeque;
 import java.util.Queue;
@@ -15,10 +13,9 @@ import java.util.Queue;
 /**
  *  Moderator.java will hold the Moderator Table
  *  Will hold:
- *    - modId
- *    - userId (@JoinColumn) (@OneToOne)
+ *    -
  *    - Current id of entity they are assigned to moderate
- *    - filterId? (@JoinColumn) (@OneToMany) (0-many Mods per Filter)
+ *    - modFilterId? (@JoinColumn) (@OneToMany) (0-many Mods per Filter)
  *
  * @author Isaiah Pridie
  */
@@ -26,22 +23,71 @@ import java.util.Queue;
 
 @Entity
 public class Moderator {
+
     @Id
-    private Integer userId;
+    @GeneratedValue(strategy =  GenerationType.IDENTITY)
+    private int id;
 
     @OneToOne
-    @MapsId // Maps column from another table to key of this table
     @JoinColumn(name = "user_id")
     private User user;
 
-    // Rest of columns
-    private Integer task;   // Task given my ModQueue
-    private boolean isBusy; // Used for scheduling a task.  True if busy, False if free
-    private boolean openToWork; // Used for scheduling a task. False if not working, True if working
+    @Transient
+    @JsonProperty("UserId")
+    private int userId; // makes it easier to format request body
 
-    //ModQueue
-    public static Queue<Integer> modQueue = new ArrayDeque<>();
+    //    private Integer task;   // Task given my ModQueue
+    @OneToOne
+    @JoinColumn(name = "task_id")
+    private ModeratorTask task;
 
+    // Assigned Filter for moderator(s)
+    // TODO: Figure out if this should be subfilter?
+        // Can also create a second table (many-to-many) that links a moderator(s) and a subfilter(s) if needed
+    @JsonProperty("ModFilterId")
+    private int modFilter;
+    /*
+        0: null
+        1:
+        2:
+        3:
+        4:
+     */
+
+    // Assume moderator is busy if task is assigned, otherwise task will be null for the moderator
+    // Assume open to work when moderator connects to the websocket
+
+
+    // Getters and Setters
+
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
+
+    public int getUserId() { return userId; }
+    public void setUserId(int userId) { this.userId = userId; }
+
+    public User getUser() { return user; }
+    public void setUser(User mod) { this.user = mod; }
+
+    public ModeratorTask getTask() { return task; }
+    public void setTask(ModeratorTask task) { this.task = task; }
+
+    public int getModFilter() { return modFilter;}
+    public void setModFilter(int modFilter) { this.modFilter = modFilter; }
+
+
+} // end class
+
+
+
+
+
+
+
+
+// Parts of old class that have not been DIRECTLY replaced:
+
+/*
     // Getters and Setters
     public User getMod() { return user; }
     public void setMod(User user) { this.user = user; }
@@ -54,44 +100,4 @@ public class Moderator {
 
     public boolean getOpenToWork() { return openToWork; }
     public void setOpenToWork(boolean workStatus) { this.openToWork = workStatus; }
-
-}
-
-
-
-
-
-// Ignore Below
-// Keeping notes:
-
-/*
- * This class is responsible for the Queue that contains flagged posts, pins, etc.
- * The Queue assigns the next entity requested to be reviewed to the next available moderator.
- *      ⤷ This may be changed slightly; next available moderator assigned to that entity's filter
- * @ author Isaiah Pridie. Unless the code is bad. Then it was Marian Eluszkiewicz
  */
-
-
-/*
-    List[0] --> Queue_0
-    List[1] --> Queue_1
-    List[2] --> Queue_2
-      ...         ...
-    List[n] --> Queue_n
-
-    To access a specific queue:
-        modQueue.get(index_of_queue)            // get index to a specific queue
-
-    Operations:
-        // Let "index" = "modQueue.get(y)"
-        index.peek()    // Look at front value of the queue index y
-        index.add(x)    // Add x to the queue at index y
-        index.poll()    // remove + return front of queue at index y    // Like a pop()
-        index.contains(x)   // search for x in queue at index y
-        index.remove(x) // Find and remove x from queue at index y
-
-    From another class:
-        ModQueue.modQueue.get(index).queueOp
- */
-
-//List<Queue<Integer>> modQueue = new ArrayList<>();

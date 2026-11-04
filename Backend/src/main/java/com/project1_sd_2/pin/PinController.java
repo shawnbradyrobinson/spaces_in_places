@@ -183,9 +183,9 @@ public class PinController {
      * @param id Pin ID of the pin to delete
      * @return Success or Failure string
      */
-    @Operation(summary = "Delete Pin")
-    @Transactional      // If something fails, (hopefully) roll back deletion
+    // @Operation(summary = "Delete Pin")
     @DeleteMapping(path = "/pins/{id}")
+    // @Transactional
     String deletePin(@PathVariable int id) {
 
         // Get Pin
@@ -194,7 +194,10 @@ public class PinController {
 
         // https://www.w3schools.com/java/ref_keyword_instanceof.asp
         // If pin is actually a Dynamic Pin, make sure it goes to correct delete method
-        if (pin instanceof DynamicPin) { return dynamicPinController.deleteDynamicPin(id); }
+        if (pin instanceof DynamicPin) {
+            String dynamicPin = dynamicPinController.deleteDynamicPin(id);
+            return dynamicPin;
+        }
 
         // Get Note
         Note note = noteRepository.findById(pin.getNote().getId());

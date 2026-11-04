@@ -24,7 +24,7 @@ public class ModeratorTaskService {
     @Autowired
     ChatRepository chatRepository;
 
-    public ModeratorTask postMethod(ModeratorTask task) {
+    ModeratorTask postMethod(ModeratorTask task) {
 
         // Check input fields
         if (task == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Task Object (request body) not found"); }
@@ -59,13 +59,13 @@ public class ModeratorTaskService {
 
 
     // Get all tasks
-    public List<ModeratorTask> getAll() {
+    List<ModeratorTask> getAll() {
         return taskRepository.findAll();
     }
 
 
     // Get next task in queue (by Filter ID)    (also make sure they are queued and not assigned).
-    public ModeratorTask getNextTask(int filterId) {
+    ModeratorTask getNextTask(int filterId) {
 
         // Check input fields
         if (filterId == 0) {
@@ -92,7 +92,7 @@ public class ModeratorTaskService {
 
 
     // Get Task by its ID
-    public ModeratorTask getTaskById(int id) {
+    ModeratorTask getTaskById(int id) {
         if (id == 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Task ID is missing from input or not formatted correctly");
         }
@@ -101,7 +101,7 @@ public class ModeratorTaskService {
 
 
     // Change the TaskStatus of a task to assign (Part of assigning a task to a moderator).
-    public void changeTaskStatusToAssigned(int id) {
+    void changeTaskStatusToAssigned(int id) {
         if (id == 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Task ID is missing from input or not formatted correctly");
         }
@@ -113,7 +113,7 @@ public class ModeratorTaskService {
 
 
     // Change the TaskStatus of a task
-    public void changeTaskStatusToUnassigned(int id) {
+    void changeTaskStatusToUnassigned(int id) {
         if (id == 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Task ID is missing from input or not formatted correctly");
         }
@@ -126,13 +126,8 @@ public class ModeratorTaskService {
 
     // Delete a Task
     @Transactional
-    public void deleteTask(int id) {
+    void deleteTask(int id) {
         taskRepository.deleteById(id);
     }
-
-
-
-
-
 
 }

@@ -164,9 +164,9 @@ public class NoteController {
         if (note == null) { return failure; }
         if (note.getIsFlagged()) {      // If note is flagged
             // Actually isn't necessary: note.setIsFlagged(false);   // Immediately set false --> Prevent note ID from being re-added to Mod Queue
-            if (!Moderator.modQueue.remove(id)) {  // Remove object from moderation queue
-                return failureQueue;
-            }
+//            if (!Moderator.modQueue.remove(id)) {  // Remove object from moderation queue
+//                return failureQueue;
+//            }
         }
         // Delete child notes
         while (noteRepository.findFirstByParentId(id) != null) { // After deleting a child, come back and check for other children
@@ -189,7 +189,7 @@ public class NoteController {
 
         note.setIsFlagged(true);    // Flag for Mod to view/act
         noteRepository.save(note);  // Save flagged status
-        Moderator.modQueue.add(id);
+//        Moderator.modQueue.add(id);
         // Do not need to return flag status to front end
         return success;
     }

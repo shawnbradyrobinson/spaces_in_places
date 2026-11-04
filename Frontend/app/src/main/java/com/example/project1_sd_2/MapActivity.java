@@ -237,6 +237,13 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         MapEventsReceiver mapEventsReceiver = new MapEventsReceiver() {
             @Override
             public boolean singleTapConfirmedHelper(GeoPoint p) {
+
+                /**
+                 * When you tap on some random part of the map, the info window you were looking at should close
+                 */
+                DynamicPinInfoWindow.closeAllInfoWindowsOn(main_map);
+                StaticPinInfoWindow.closeAllInfoWindowsOn(main_map);
+
                 selectedLocation = p;
 
                 if (tempMarker != null){

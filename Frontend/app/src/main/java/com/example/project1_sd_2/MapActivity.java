@@ -398,8 +398,8 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
                 AddPinDialogFragment fragment = AddPinDialogFragment.newInstance(
                         local_location_variable.getLatitude(),
-                        local_location_variable.getLongitude()
-                );
+                        local_location_variable.getLongitude(),
+                        user_id);
 
                 fragment.show(getSupportFragmentManager(), "AddPinDialogFragment");
             }
@@ -418,7 +418,7 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
                 }
 
                 CreateDynamicPinDialogFragment fragment = CreateDynamicPinDialogFragment.newInstance(local_location_variable.getLatitude(), local_location_variable.getLongitude(), user_id);
-
+                Log.d("STATIC_PIN_REQ", "MapActivity user_id=" + user_id);
                 fragment.show(getSupportFragmentManager(), "CreateDynamicPinDialogFragment");
             }
         });

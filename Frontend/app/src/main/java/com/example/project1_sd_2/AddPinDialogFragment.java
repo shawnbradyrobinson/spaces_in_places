@@ -60,10 +60,14 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
     private static final String ARG_LAT = "lat";
     private static final String ARG_LONG = "long";
 
+    private static final String ARG_USERID = "user_id";
+
 
     //these are essentially local variable copies of the ARG_LAT, ARG_LONG, piped from the MapActivity
     private double mLat;
     private double mLong;
+
+    private int mUserId;
 
 
     public AddPinDialogFragment() {
@@ -82,11 +86,12 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
      * @param lng - longitude from selected_pin spot
      * @return a "fragment" (pop up box) that is represented on MapActivity's screen
      */
-    public static AddPinDialogFragment newInstance(double lat, double lng) {
+    public static AddPinDialogFragment newInstance(double lat, double lng, int user_id) {
         AddPinDialogFragment fragment = new AddPinDialogFragment();
         Bundle args = new Bundle();
         args.putDouble(ARG_LAT, lat);
         args.putDouble(ARG_LONG, lng);
+        args.putInt(ARG_USERID, user_id);
         fragment.setArguments(args);
         return fragment;
     }
@@ -115,6 +120,7 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
         if (getArguments() != null) {
             mLat = getArguments().getDouble(ARG_LAT);
             mLong = getArguments().getDouble(ARG_LONG);
+            mUserId = getArguments().getInt(ARG_USERID);
         }
 
     }
@@ -195,33 +201,36 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
                 EditText create_pin_title_field = view.findViewById(R.id.create_pin_pin_title);
                 EditText create_pin_description_field = view.findViewById(R.id.create_pin_description_for_note);
 
-                int selected_index = create_pin_base_filter_radio_group.getCheckedRadioButtonId();
 
-                String convert_index = String.valueOf(selected_index);
+                int checkedId = create_pin_base_filter_radio_group.getCheckedRadioButtonId();
+                int selected_index = -1;
+
+                if (checkedId != -1){
+                    View radioButton = create_pin_base_filter_radio_group.findViewById(checkedId);
+                    selected_index = create_pin_base_filter_radio_group.indexOfChild(radioButton);
+                }
+
                 String pin_name = create_pin_title_field.getText().toString();
+                String descriptionText = create_pin_description_field.getText().toString();
+
 
                 //Assembling the gathered information into a body request
                 JSONObject pin_body = new JSONObject();
+                JSONObject user_body = new JSONObject();
+                JSONObject note_body = new JSONObject();
+
                 try{
+                    user_body.put("id", mUserId);
+                    note_body.put("note", descriptionText);
+                    note_body.put("user", user_body);
+
                     pin_body.put("PinName", pin_name);
-                    pin_body.put("Pin_Long", String.valueOf(mLong));
-                    pin_body.put("Pin_Lat", String.valueOf(mLat));
-                    pin_body.put("UserId", "77"); //change this maybe?
-                    //pin_body.put("NoteParentId", "100"); // this is getting removed
-                    pin_body.put("FilterId", convert_index);
-
-                    // FOR BOTH:
-                    // "Duration": "Double"
-                    // user.put("id": "int")    ??
-
-                    //fOR DYNAMIC PIN...
-                    /**
-                     * note parent id will be gone
-                     * Lobby:
-                     * "Capacity": "int",
-                     * "Title": "String",
-                     * "InviteOnly": "boolean"
-                     */
+                    pin_body.put("Pin_Long", mLong);
+                    pin_body.put("Pin_Lat", mLat);
+                    pin_body.put("FilterId", selected_index);
+                    pin_body.put("Note", note_body);
+                    pin_body.put("Duration", 100.0);
+                    Log.d("STATIC_PIN_REQ", "userId=" + mUserId + " body=" + pin_body);
                 }catch(JSONException e){
                     e.printStackTrace();
                 }

@@ -14,8 +14,12 @@ import androidx.fragment.app.DialogFragment;
 import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
+
 import androidx.fragment.app.Fragment;
 
 import android.util.Log;
@@ -68,6 +72,9 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
     private double mLong;
 
     private int mUserId;
+
+    //putting this in as a system to ignore out of date requests
+    private int subfilterRequestCounter = 0;
 
 
     public AddPinDialogFragment() {
@@ -160,9 +167,18 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
 
         //Java references to the xml layout
         EditText create_pin_title_field = view.findViewById(R.id.create_pin_pin_title);
-        EditText create_pin_description_field = view.findViewById(R.id.create_pin_description_for_note);
         RadioGroup create_pin_base_filter_radio_group = view.findViewById(R.id.create_pin_base_filter_radio_group);
+        ChipGroup subfilter_chip_group = view.findViewById(R.id.subfilter_chip_group);
+        EditText new_subfilter_title_field = view.findViewById(R.id.subfilter_custom_input);
+        View subfilterLabel = view.findViewById(R.id.subfilter_label);
 
+        create_pin_base_filter_radio_group.setOnCheckedChangeListener((group, checkedId) -> {
+            if (checkedId == -1){
+                return;
+            }
+            int baseId = group.indexOfChild(group.findViewById(checkedId));
+            loadSubfilters(baseId, subfilter_chip_group, subfilterLabel, new_subfilter_title_field);
+        });
 
         //These function calls make sure that the text box doesn't start off selected with the cursor already
         create_pin_title_field.clearFocus();
@@ -210,6 +226,9 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
                     selected_index = create_pin_base_filter_radio_group.indexOfChild(radioButton);
                 }
 
+                final int baseId = selected_index;
+
+
                 String pin_name = create_pin_title_field.getText().toString();
                 String descriptionText = create_pin_description_field.getText().toString();
 
@@ -229,14 +248,52 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
                     pin_body.put("Pin_Lat", mLat);
                     pin_body.put("FilterId", selected_index);
                     pin_body.put("Note", note_body);
+                    //Subfilter
                     pin_body.put("Duration", 100.0);
                     Log.d("STATIC_PIN_REQ", "userId=" + mUserId + " body=" + pin_body);
                 }catch(JSONException e){
                     e.printStackTrace();
                 }
 
+                String new_subfilter = new_subfilter_title_field.getText().toString().trim();
+                int chipId = subfilter_chip_group.getCheckedChipId();
 
-                createPinObjRequest(pin_body, pin_name);
+
+                //CREATING THE NEW SUBFILTER BEFORE FINISHING THE PIN POSTING
+                if(!new_subfilter.isEmpty()){
+                    JSONObject subfilter_body = new JSONObject();
+                    try{
+                        subfilter_body.put("name", new_subfilter);
+                        subfilter_body.put("baseId", baseId);
+                    }catch(JSONException e){
+                        return;
+                    }
+
+                    JsonObjectRequest subfilter_request = new JsonObjectRequest(
+                            Request.Method.POST,
+                            ApiConfig.BASE_URL + "/subFilter",
+                            subfilter_body,
+                            subfilter_response -> {
+                                if(!isAdded()){
+                                    return;
+                                }
+                                int newId = subfilter_response.optInt("id", -1);
+                                if (newId == -1){
+                                    return;
+                                }
+                                attachSubfilter(pin_body, newId); // helper method for subfilter stuff
+                                createPinObjRequest(pin_body, pin_name);
+
+                            },
+                            error -> Log.e("volley error - subfilter post", error.toString()));
+                            VolleySingleton.getInstance(requireContext().getApplicationContext()).addToRequestQueue(subfilter_request);
+                }else{
+                    if (chipId != View.NO_ID){
+                        Chip chip = subfilter_chip_group.findViewById(chipId);
+                        attachSubfilter(pin_body, (Integer) chip.getTag());
+                    }
+                    createPinObjRequest(pin_body, pin_name);
+                }
 
             }
         });
@@ -315,6 +372,58 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
 
         ){};
         VolleySingleton.getInstance(getActivity().getApplicationContext()).addToRequestQueue(createPinObjReq);
+    }
+
+    private void loadSubfilters(int baseId, ChipGroup chips, View label, View subfilter_title){
+        final int requestNumber = ++subfilterRequestCounter;
+        chips.removeAllViews();
+        label.setVisibility(View.VISIBLE);
+        chips.setVisibility(View.VISIBLE);
+        subfilter_title.setVisibility(View.VISIBLE);
+
+        String url = ApiConfig.BASE_URL + "/subFilter/" + baseId;
+
+        JsonArrayRequest array_request = new JsonArrayRequest(url, response -> {
+            if (requestNumber != subfilterRequestCounter || getView() == null){
+                return;
+            }
+
+            int count = Math.min(3, response.length());
+
+            for (int i = 0; i < count; i++){
+                JSONObject subfilter = response.optJSONObject(i);
+                if (subfilter == null){
+                    continue;
+                }
+
+                Chip chip = new Chip(requireContext());
+                chip.setId(View.generateViewId());
+                chip.setText(subfilter.optString("name", "fallback"));
+                chip.setCheckable(true);
+                chip.setTag(subfilter.optInt("id", -1));
+                chips.addView(chip);
+
+
+            }
+
+
+
+        },
+                error -> Log.e("Volley error -subfilter get", error.toString()));
+        VolleySingleton.getInstance(requireContext().getApplicationContext()).addToRequestQueue(array_request));
+    }
+
+    /**
+     * Helper method for attaching subfilter when in the midst of adding a pin with the CREATE Button
+     *
+     */
+
+    private void attachSubfilter(JSONObject pinBody, int subfilterId){
+        try{
+            pinBody.put("subFilterId", subfilterId);
+        } catch (JSONException e){
+            Log.e("STATIC_PIN_REQUEST", e.toString());
+        }
     }
 
 

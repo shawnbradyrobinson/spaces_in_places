@@ -22,6 +22,8 @@ public interface ModeratorRepository extends JpaRepository<Moderator, Integer> {
 
     Moderator findById(int id);
 
+    boolean existsById(int id);
+
 //    List<Moderator> findAll();
 
     List<Moderator> findByModFilter(int modFilter);

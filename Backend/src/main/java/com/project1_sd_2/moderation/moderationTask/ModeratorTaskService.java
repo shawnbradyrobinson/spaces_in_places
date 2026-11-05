@@ -10,6 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class ModeratorTaskService {
@@ -24,17 +25,20 @@ public class ModeratorTaskService {
     @Autowired
     ChatRepository chatRepository;
 
+    // Existing (Hard Coded) filter IDs. Use this to check input filter ID for methods that need it.
+    private static final Set<Integer> VALID_FILTERS = Set.of(1,2,3,4);
+
     ModeratorTask postMethod(ModeratorTask task) {
 
         // Check input fields
         if (task == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Task Object (request body) not found"); }
         if (task.getFilterId() == 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Filter ID is missing from input or not formatted correctly"); }
+        checkFilter(task.getFilterId());
         if (task.getObjectType() == null) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Object Type is missing from input or not formatted correctly"); }
             // If an enum entered does not exist, spring boot (allegedly, according to Mr. Chat) automatically throws a 400 BAD_REQUEST exception
         if (task.getObjectId() == 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Object ID field is is missing from input or not formatted correctly"); }
 
         // Check if inputs exist in database
-        // TODO: Check if Filter ID actually exists. If not throw a new BAD_REQUEST exception
         if (task.getObjectType() == ModeratorTask.ObjectType.NOTE) {    // Check if Note exists
             if (noteRepository.findById(task.getObjectId()) == null) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The Note ID provided does not exist. Note not found"); }
         } else {
@@ -71,7 +75,7 @@ public class ModeratorTaskService {
         if (filterId == 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Filter ID is missing from input or not formatted correctly");
         }
-        // TODO: Check if filter ID actually exists
+        checkFilter(filterId);
 
         ModeratorTask oldestTask = null;
         List<ModeratorTask> tasks;
@@ -129,5 +133,22 @@ public class ModeratorTaskService {
     void deleteTask(int id) {
         taskRepository.deleteById(id);
     }
+
+
+
+
+
+    // Helper Methods
+
+
+    private static void checkFilter(int filterId) {
+        if (VALID_FILTERS.contains(filterId)) {  // if filter ID is valid
+            return;
+        } else { // Throw exception
+            throw new IllegalArgumentException("Invalid Filter ID Entered: " + filterId);
+
+        }
+    }
+
 
 }

@@ -93,7 +93,7 @@ public class ModeratorTaskController {
      * @return A complete Moderator Task Object
      */
     @Operation(summary = "Create a new task to moderate")
-    @PostMapping(path = "/moderatorTasks")
+//    @PostMapping(path = "/moderatorTasks")
     ModeratorTask createTask(@RequestBody ModeratorTask task) {
         task = taskService.postMethod(task);
         return task;
@@ -128,7 +128,7 @@ public class ModeratorTaskController {
      * @param id ID of the task to delete
      */
     @Operation(summary = "Delete a task by its ID")
-    @DeleteMapping(path = "/moderatorTasks/taskId/{id}")
+//    @DeleteMapping(path = "/moderatorTasks/taskId/{id}")
     void deleteTask(@PathVariable int id) {
         taskService.deleteTask(id);
     }

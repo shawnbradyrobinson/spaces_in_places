@@ -78,9 +78,9 @@ public class ModeratorController {
      * @return A list of all moderators
      */
     @Operation(summary = "Get a list of all moderators")
-    @GetMapping(path = "/moderators")
-    List<Moderator> getAllModerators() {
-        return modService.listAllMods();
+    @GetMapping(path = "/moderators/modCheck")
+    List<Moderator> getAllModerators(@RequestParam int modId) {
+        return modService.listAllMods(modId);
     }
 
 
@@ -90,10 +90,8 @@ public class ModeratorController {
      * @return A moderator object with the entered ID
      */
     @Operation(summary = "Find and return a moderator by a moderator ID")
-    @GetMapping(path = "/moderators/modId/{id}")
-    Moderator getModeratorById(@PathVariable int id) {
-        return modService.getModById(id);
-    }
+    @GetMapping(path = "/moderators/modId/{id}/modCheck")
+    Moderator getModeratorById(@PathVariable int id, @RequestParam int modId) { return modService.getModById(id, modId); }
 
 
     /**
@@ -102,42 +100,37 @@ public class ModeratorController {
      * @return A Moderator object with the entered userId
      */
     @Operation(summary = "Find and return a Moderator by a userId")
-    @GetMapping(path = "/moderators/userId/{userId}")
-    Moderator getModeratorByUserId(@PathVariable int userId) {
-        return modService.getModByUserId(userId);
-    }
+    @GetMapping(path = "/moderators/userId/{userId}/modCheck")
+    Moderator getModeratorByUserId(@PathVariable int userId, @RequestParam int modId) { return modService.getModByUserId(userId, modId); }
 
 
     /**
+     * URL: /moderators/access?modId=int
+     * Body:
+     * {
+     *
+     * }
+     *
      * Create a new moderator
      * @param mod Moderator Request Body from frontend
      * @return A Moderator object
      */
     @Operation(summary = "Create a new moderator")
-    @PostMapping(path = "/moderators")
-    Moderator createMod(@RequestBody Moderator mod) {
-        mod = modService.createMod(mod);
-        return mod;
+    @PostMapping(path = "/moderators/modCheck")
+    Moderator createMod(@RequestBody Moderator mod, @RequestParam int modId) { return modService.createMod(mod, modId); }
+
+
+    @PatchMapping(path = "/moderators/patch/modFilter/modCheck")
+    void patchFilter(@RequestBody Moderator body, @RequestParam int modId) {
+        modService.changeFilter(body, modId);
     }
 
 
+    @PatchMapping(path = "/moderators/patch/task/modCheck")
+    Moderator changeTask(@RequestBody Moderator body, @RequestParam int modId) { return modService.assignTask(body, modId); }
 
-    @PatchMapping(path = "/moderators/patch/modFilter")
-    void patchFilter(@RequestBody Moderator body) {
-        modService.changeFilter(body);
-    }
-
-
-    @PatchMapping(path = "/moderators/patch/task")
-    Moderator changeTask(@RequestBody Moderator body) {
-
-        return modService.assignTask(body);
-    }
-
-    @PatchMapping(path = "/moderators/finish/task")
-    void finishTask(@RequestBody Moderator body) {
-
-    }
+    @DeleteMapping(path = "/moderators/finish/task/modCheck")
+    void finishTask(@RequestBody Moderator body, @RequestParam int modId) { modService.deleteTask(body, modId); }
 
 
 

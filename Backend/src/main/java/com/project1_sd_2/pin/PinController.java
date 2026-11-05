@@ -10,11 +10,6 @@ import com.project1_sd_2.notes.NoteRepository;
 import com.project1_sd_2.pin.dynamicPins.DynamicPin;
 import com.project1_sd_2.pin.dynamicPins.DynamicPinController;
 import com.project1_sd_2.user.User;
-import com.project1_sd_2.notes.Note;
-import com.project1_sd_2.notes.NoteController;
-import com.project1_sd_2.notes.NoteRepository;
-//import com.project1_sd_2.pin.dynamicPins.DynamicPin;
-import com.project1_sd_2.user.User;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,7 +17,6 @@ import org.springframework.web.bind.annotation.*;
 
 // TODO: Look into try,catch and returning null + declarative rollbacks
 // https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 // TODO: Look into try, catch and returning null + declarative rollbacks
@@ -46,17 +40,6 @@ public class PinController {
     @Autowired
     private DynamicPinController dynamicPinController;
 
-//  private static final String success = "{\"message\":\"success\"}";
-//  private static final String failureBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"DynamicPin Post Body is empty (null)\"}";
-//  private static final String failureExpirationTimePastCurrent = "{\"message\":\"failure\", \"Reason\":\"Expiration time is already past current time\"}";
-//  private static final String failureNoteBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"Note Body is empty (null)\"}";
-//  private static final String failureUserBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"User Body is empty (null)\"}";
-//  private static final String failureLobbyBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"Lobby Body is empty (null)\"}";
-//  private static final String failureFromNotePost = "{\"message\":\"failure\", \"Reason\":\"Note Post Request returned failure\"}";
-//  private static final String failureFromLobbyPost = "{\"message\":\"failure\", \"Reason\":\"Lobby Post Request returned failure\"}";
-//  private static final String failureFromNoteDelete = "{\"message\":\"failure\", \"Reason\":\"Note Delete returned failure\"}";
-//  private static final String failure = "{\"message\":\"failure\"}";
-//  private static final String failure = "{\"message\":\"failure\"}";
     private static final String failureFromPinDelete = "{\"message\":\"failure\", \"Reason\":\"The entered pin ID does not belong to a pin\"}";
     private static final String success = "{\"message\":\"success\"}";
     private static final String failure = "{\"message\":\"failure\"}";

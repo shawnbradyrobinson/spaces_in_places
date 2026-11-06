@@ -34,9 +34,10 @@ public class Lobby {
     @JsonProperty("InviteOnly")
     private boolean inviteOnly;     // 0 for public, 1 for invite only  // TODO: Figure out how to invite
 
-    // Trying something new here with transient. Trying to make it easier for frontend
+    // "mappedBy" tells SpringBoot that the lobby field inside DynamicPin owns this relationship.
+        // Relationship is owned by DynamicPin.java
+
     @OneToOne(mappedBy = "lobby")   // Relationship managed by lobby field in DynPin class. Don't create another column.
-    @JoinColumn(name = "PinId")   // TODO: Fix name after creating DynamicPinTable
     @JsonIgnore
     private DynamicPin dynamicPin;
 

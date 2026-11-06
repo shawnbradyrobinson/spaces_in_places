@@ -13,24 +13,30 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 public class AdminListAdapter extends RecyclerView.Adapter<AdminListAdapter.RowHolder> {
 
-    public interface OnDeleteClickListener {
-        void onDeleteClick(JSONObject item);
+    public interface OnItemClickListener {
+        void onItemClick(JSONObject item);
     }
 
     private final List<JSONObject> items = new ArrayList<>();
-    private String labelKey = "name";
-    private final OnDeleteClickListener deleteListener;
+    private Function<JSONObject, String> labeler;
+    private boolean editable = false;
 
-    public AdminListAdapter(OnDeleteClickListener deleteListener) {
+    private final OnItemClickListener deleteListener;
+    private final OnItemClickListener editListener;
+
+    public AdminListAdapter(OnItemClickListener deleteListener, OnItemClickListener editListener) {
         this.deleteListener = deleteListener;
+        this.editListener = editListener;
     }
 
-    /** Replace the rows and choose which JSON field is shown as the label. */
-    public void setItems(List<JSONObject> newItems, String labelKey) {
-        this.labelKey = labelKey;
+    /** Replace the rows, say how to label each one, and whether to show the edit pencil. */
+    public void setItems(List<JSONObject> newItems, Function<JSONObject, String> labeler, boolean editable) {
+        this.labeler = labeler;
+        this.editable = editable;
         items.clear();
         items.addAll(newItems);
         notifyDataSetChanged();
@@ -48,14 +54,27 @@ public class AdminListAdapter extends RecyclerView.Adapter<AdminListAdapter.RowH
     public void onBindViewHolder(@NonNull RowHolder holder, int position) {
         final JSONObject item = items.get(position);
 
-        String label = item.optString(labelKey, "(no name)");
-        if (item.optJSONObject("Lobby") != null) {
-            label += "  [dynamic]";      // only dynamic pins carry a Lobby object
+        holder.idView.setText("#" + item.optInt("id", -1));
+        holder.labelView.setText(labeler.apply(item));
+
+        if (editable) {
+            holder.editIcon.setVisibility(View.VISIBLE);
+        } else {
+            holder.editIcon.setVisibility(View.GONE);
         }
 
-        holder.idView.setText("#" + item.optInt("id", -1));
-        holder.labelView.setText(label);
-        holder.deleteIcon.setOnClickListener(v -> deleteListener.onDeleteClick(item));
+        holder.editIcon.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                editListener.onItemClick(item);
+            }
+        });
+        holder.deleteIcon.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                deleteListener.onItemClick(item);
+            }
+        });
     }
 
     @Override
@@ -65,12 +84,13 @@ public class AdminListAdapter extends RecyclerView.Adapter<AdminListAdapter.RowH
 
     static class RowHolder extends RecyclerView.ViewHolder {
         final TextView idView, labelView;
-        final ImageView deleteIcon;
+        final ImageView editIcon, deleteIcon;
 
         RowHolder(@NonNull View itemView) {
             super(itemView);
             idView = itemView.findViewById(R.id.admin_row_id);
             labelView = itemView.findViewById(R.id.admin_row_label);
+            editIcon = itemView.findViewById(R.id.admin_row_edit);
             deleteIcon = itemView.findViewById(R.id.admin_row_delete);
         }
     }

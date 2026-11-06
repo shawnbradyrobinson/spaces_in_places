@@ -2,10 +2,14 @@
 package com.project1_sd_2.notes;
 
 import com.project1_sd_2.moderation.Moderator;
+import com.project1_sd_2.moderation.moderationTask.ModeratorTask;
+import com.project1_sd_2.moderation.moderationTask.ModeratorTaskRepository;
+import com.project1_sd_2.moderation.moderationTask.ModeratorTaskService;
 import com.project1_sd_2.user.User;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 // import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import com.project1_sd_2.user.UserRepository;
@@ -17,6 +21,7 @@ import java.util.List;
 import com.project1_sd_2.pin.Pin;
 import com.project1_sd_2.pin.PinRepository;
 import com.project1_sd_2.savedPins.SavedPinNotificationService;
+import org.springframework.web.server.ResponseStatusException;
 
 // For some reason this file has 23 errors even though it doesn't. Sometimes it has 0. It has 0. It is supposed to have 0. TODO: get this shit figured out
 
@@ -30,22 +35,26 @@ import com.project1_sd_2.savedPins.SavedPinNotificationService;
 public class NoteController {
 
     @Autowired
-    NoteRepository noteRepository;
+    private NoteRepository noteRepository;
 
     @Autowired
-    UserRepository userRepository;
+    private UserRepository userRepository;
 
     @Autowired
-    PinRepository pinRepository;
+    private PinRepository pinRepository;
 
     @Autowired
-    SavedPinNotificationService savedPinNotificationService;
+    private ModeratorTaskRepository modTaskRepository;
+
+    @Autowired
+    private ModeratorTaskService modTaskService;
+
+    @Autowired
+    private SavedPinNotificationService savedPinNotificationService;
 
     private static final String success = "{\"message\":\"success\"}";
     private static final String failure = "{\"message\":\"failure\"}";
     private static final String failureUserId = "{\"message\":\"failure1\",\"reason\":\"userId_is_null\"}";
-    private static final String failure2 = "{\"message\":\"failure2\"}";
-    private static final String failureQueue = "{\"message\":\"failure\", \"Reason\":\"ModQueue\"}";
 
     // @RequestParam and other request information:
     // https://blog.masteringbackend.com/mastering-path-variable-in-spring-boot
@@ -162,12 +171,11 @@ public class NoteController {
     public String deleteNote(@PathVariable int id) {
         Note note = noteRepository.findById(id);
         if (note == null) { return failure; }
-        if (note.getIsFlagged()) {      // If note is flagged
-            // Actually isn't necessary: note.setIsFlagged(false);   // Immediately set false --> Prevent note ID from being re-added to Mod Queue
-//            if (!Moderator.modQueue.remove(id)) {  // Remove object from moderation queue
-//                return failureQueue;
-//            }
-        }
+
+        // Check if note is a moderator task. If yes then delete the task
+        ModeratorTask task = modTaskRepository.findByObjectTypeAndObjectId(ModeratorTask.ObjectType.NOTE, id);
+        if (task != null) { modTaskService.deleteTask(task.getId()); }
+//
         // Delete child notes
         while (noteRepository.findFirstByParentId(id) != null) { // After deleting a child, come back and check for other children
             Note childNote = noteRepository.findFirstByParentId(id); // Returns child of note being deleted
@@ -184,12 +192,53 @@ public class NoteController {
     @Operation(summary = "Flag a note to be moderated. Flagged object will be added to moderation queue.")
     @PatchMapping(path = "/notes/flag/{id}")
     String flagNote(@PathVariable int id) {
+        if (id <= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Flagging a Note Failed. Note ID does not exist. (was 0 or negative) "); }
+
         Note note = noteRepository.findById(id);
-        if (note == null) { return failure; }
+        if (note == null) {
+            /*return failure;*/
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Flagging a Note Failed. Note for the entered Note ID does not exist. (was null) ");
+        }
 
         note.setIsFlagged(true);    // Flag for Mod to view/act
         noteRepository.save(note);  // Save flagged status
-//        Moderator.modQueue.add(id);
+
+        // Check if a moderator task already exists for this object
+        ModeratorTask taskCheck;
+        taskCheck = modTaskRepository.findByObjectTypeAndObjectId(ModeratorTask.ObjectType.NOTE, id);
+        if (taskCheck != null) { return success; }  // A task for this object already exists
+
+        // Make post to Moderator Task Table
+        ModeratorTask task = new ModeratorTask();   // Create a task object to past to post method
+
+            // Set filter ID
+                // Recursively find root note
+                int rootNoteId = getRootNoteId(id);
+
+                // Get Pin By Note ID
+                Pin pin = pinRepository.findByNote_Id(rootNoteId);
+                if (pin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Flagging a Note Failed. Pin of Note does not exist. (was null) "); }
+
+                // Get Pin FilterID
+                int filterId = pin.getFilterId();
+                if (filterId <= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Flagging a Note Failed. FilterID of Pin of Note does not exist. (was 0 or negative) "); }
+
+                // Set filterId
+                task.setFilterId(filterId);
+
+            // Set Object Type  (note)
+            task.setObjectType(ModeratorTask.ObjectType.NOTE);
+
+            // Set Object ID
+            task.setObjectId(id);
+
+            // Set default fields and save to task repository
+            modTaskService.postMethod(task);
+
+        // Reset note flag back to false
+        note.setIsFlagged(false);    // Flag for Mod to view/act
+        noteRepository.save(note);  // Save flagged status
+
         // Do not need to return flag status to front end
         return success;
     }
@@ -265,4 +314,35 @@ public class NoteController {
 
         return null;
     }
-}
+
+
+    // Helper Methods //
+
+    /**
+     *      Enter a note ID. Grab the Note Object. Grab the Notes' Parent ID.
+     * <br> Do this recursively until the root note is reached
+     *
+     * @param currentNoteId ID of the current note in the method call
+     * @return The Root Note ID of a note tree
+     */
+    int getRootNoteId(Integer currentNoteId) {
+        if ( (currentNoteId == null ) || (currentNoteId <= 0) ) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Report Note. Current Note ID is not recognized. (was 0, negative, or null) " );
+        }
+
+        Note currentNote = getNote(currentNoteId);
+        if (currentNote == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Report Note. Current Note is not recognized. (was null) " );
+        }
+
+        Integer nextNoteId = currentNote.getParentId(); // Type integer because Parent ID of root note WILL be null
+        if (nextNoteId == null) {   // If Current Notes' parent Note ID is null, then Current Note is the Root Note
+            return currentNoteId;
+        } else {
+            // Recursively travel up the note tree (and move down the call stack) until the root note is reached
+            return getRootNoteId(nextNoteId);
+        }
+    }   // End Find Root Note Helper Method
+
+
+}   // end class

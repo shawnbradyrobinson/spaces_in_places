@@ -33,6 +33,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.view.WindowManager;
 import android.widget.RadioGroup;
+import android.widget.Toast;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -167,10 +168,13 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
 
         //Java references to the xml layout
         EditText create_pin_title_field = view.findViewById(R.id.create_pin_pin_title);
+        EditText create_pin_description_field = view.findViewById(R.id.create_pin_description_for_note);
         RadioGroup create_pin_base_filter_radio_group = view.findViewById(R.id.create_pin_base_filter_radio_group);
         ChipGroup subfilter_chip_group = view.findViewById(R.id.subfilter_chip_group);
         EditText new_subfilter_title_field = view.findViewById(R.id.subfilter_custom_input);
         View subfilterLabel = view.findViewById(R.id.subfilter_label);
+
+        subfilter_chip_group.setSingleSelection(true);
 
         create_pin_base_filter_radio_group.setOnCheckedChangeListener((group, checkedId) -> {
             if (checkedId == -1){
@@ -213,59 +217,52 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
         saveButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                //Finally, inside the save button, it's mostly business as usual for saving data
-                EditText create_pin_title_field = view.findViewById(R.id.create_pin_pin_title);
-                EditText create_pin_description_field = view.findViewById(R.id.create_pin_description_for_note);
-
-
                 int checkedId = create_pin_base_filter_radio_group.getCheckedRadioButtonId();
-                int selected_index = -1;
-
-                if (checkedId != -1){
-                    View radioButton = create_pin_base_filter_radio_group.findViewById(checkedId);
-                    selected_index = create_pin_base_filter_radio_group.indexOfChild(radioButton);
+                if (checkedId == -1) {
+                    Toast.makeText(requireContext(), "Pick a category first", Toast.LENGTH_SHORT).show();
+                    return;
                 }
+                final int baseId = create_pin_base_filter_radio_group
+                        .indexOfChild(create_pin_base_filter_radio_group.findViewById(checkedId));
 
-                final int baseId = selected_index;
-
-
-                String pin_name = create_pin_title_field.getText().toString();
+                final String pin_name = create_pin_title_field.getText().toString().trim();
+                if (pin_name.isEmpty()) {
+                    Toast.makeText(requireContext(), "Give your pin a title", Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 String descriptionText = create_pin_description_field.getText().toString();
 
-
-                //Assembling the gathered information into a body request
-                JSONObject pin_body = new JSONObject();
-                JSONObject user_body = new JSONObject();
-                JSONObject note_body = new JSONObject();
-
-                try{
+                final JSONObject pin_body = new JSONObject();
+                try {
+                    JSONObject user_body = new JSONObject();
                     user_body.put("id", mUserId);
+                    JSONObject note_body = new JSONObject();
                     note_body.put("note", descriptionText);
                     note_body.put("user", user_body);
 
                     pin_body.put("PinName", pin_name);
                     pin_body.put("Pin_Long", mLong);
                     pin_body.put("Pin_Lat", mLat);
-                    pin_body.put("FilterId", selected_index);
+                    pin_body.put("FilterId", baseId);
                     pin_body.put("Note", note_body);
-                    //Subfilter
                     pin_body.put("Duration", 100.0);
-                    Log.d("STATIC_PIN_REQ", "userId=" + mUserId + " body=" + pin_body);
-                }catch(JSONException e){
+                } catch (JSONException e) {
                     e.printStackTrace();
+                    return;
                 }
+
+                saveButton.setEnabled(false);   // stops double-taps creating duplicate subfilters
 
                 String new_subfilter = new_subfilter_title_field.getText().toString().trim();
                 int chipId = subfilter_chip_group.getCheckedChipId();
 
-
-                //CREATING THE NEW SUBFILTER BEFORE FINISHING THE PIN POSTING
-                if(!new_subfilter.isEmpty()){
+                if (!new_subfilter.isEmpty()) {
                     JSONObject subfilter_body = new JSONObject();
-                    try{
+                    try {
                         subfilter_body.put("name", new_subfilter);
                         subfilter_body.put("baseId", baseId);
-                    }catch(JSONException e){
+                    } catch (JSONException e) {
+                        saveButton.setEnabled(true);
                         return;
                     }
 
@@ -273,28 +270,40 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
                             Request.Method.POST,
                             ApiConfig.BASE_URL + "/subFilter",
                             subfilter_body,
-                            subfilter_response -> {
-                                if(!isAdded()){
-                                    return;
+                            new Response.Listener<JSONObject>() {
+                                @Override
+                                public void onResponse(JSONObject subfilter_response) {
+                                    if (!isAdded()) { return; }
+                                    int newId = subfilter_response.optInt("id", -1);
+                                    if (newId == -1) {
+                                        saveButton.setEnabled(true);
+                                        return;
+                                    }
+                                    attachSubfilter(pin_body, newId);
+                                    createPinObjRequest(pin_body, pin_name, saveButton);
                                 }
-                                int newId = subfilter_response.optInt("id", -1);
-                                if (newId == -1){
-                                    return;
-                                }
-                                attachSubfilter(pin_body, newId); // helper method for subfilter stuff
-                                createPinObjRequest(pin_body, pin_name);
-
                             },
-                            error -> Log.e("volley error - subfilter post", error.toString()));
-                            VolleySingleton.getInstance(requireContext().getApplicationContext()).addToRequestQueue(subfilter_request);
-                }else{
-                    if (chipId != View.NO_ID){
+                            new Response.ErrorListener() {
+                                @Override
+                                public void onErrorResponse(VolleyError error) {
+                                    Log.e("volley error - subfilter post", error.toString());
+                                    saveButton.setEnabled(true);
+                                    if (isAdded()) {
+                                        Toast.makeText(requireContext(),
+                                                "Couldn't create that subfilter", Toast.LENGTH_SHORT).show();
+                                    }
+                                }
+                            });
+                    VolleySingleton.getInstance(requireContext().getApplicationContext())
+                            .addToRequestQueue(subfilter_request);
+                } else {
+                    if (chipId != View.NO_ID) {
                         Chip chip = subfilter_chip_group.findViewById(chipId);
-                        attachSubfilter(pin_body, (Integer) chip.getTag());
+                        int subId = (Integer) chip.getTag();
+                        if (subId != -1) { attachSubfilter(pin_body, subId); }
                     }
-                    createPinObjRequest(pin_body, pin_name);
+                    createPinObjRequest(pin_body, pin_name, saveButton);
                 }
-
             }
         });
 
@@ -346,32 +355,27 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
 
 
 
-    private void createPinObjRequest(JSONObject assembled_body, String pinName){
+    private void createPinObjRequest(JSONObject assembled_body, final String pinName, final Button saveButton) {
         JsonObjectRequest createPinObjReq = new JsonObjectRequest(
-                Request.Method.POST,
-                URL_JSON_OBJECT,
-                assembled_body,
+                Request.Method.POST, URL_JSON_OBJECT, assembled_body,
                 new Response.Listener<JSONObject>() {
                     @Override
                     public void onResponse(JSONObject jsonObject) {
-                        Log.d("pin post worked", jsonObject.toString());
-                        if (listener != null){
-                            listener.onPinSave(pinName, mLat, mLong);
-                        }
+                        if (listener != null) { listener.onPinSave(pinName, mLat, mLong); }
                         dismissAllowingStateLoss();
                     }
                 },
-
                 new Response.ErrorListener() {
                     @Override
                     public void onErrorResponse(VolleyError volleyError) {
                         Log.e("Volley error - pin creation", volleyError.toString());
+                        saveButton.setEnabled(true);
+                        if (isAdded()) {
+                            Toast.makeText(requireContext(), "Couldn't create pin", Toast.LENGTH_SHORT).show();
+                        }
                     }
-                }
-
-
-        ){};
-        VolleySingleton.getInstance(getActivity().getApplicationContext()).addToRequestQueue(createPinObjReq);
+                });
+        VolleySingleton.getInstance(requireContext().getApplicationContext()).addToRequestQueue(createPinObjReq);
     }
 
     private void loadSubfilters(int baseId, ChipGroup chips, View label, View subfilter_title){
@@ -410,7 +414,7 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
 
         },
                 error -> Log.e("Volley error -subfilter get", error.toString()));
-        VolleySingleton.getInstance(requireContext().getApplicationContext()).addToRequestQueue(array_request));
+        VolleySingleton.getInstance(requireContext().getApplicationContext()).addToRequestQueue(array_request);
     }
 
     /**

@@ -10,6 +10,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import com.project1_sd_2.pin.dynamicPins.lobby.LobbyRepository;
 import com.project1_sd_2.user.UserRepository;
+import com.project1_sd_2.pin.dynamicPins.chat.Chat;
+import com.project1_sd_2.pin.dynamicPins.chat.ChatRepository;
+
 import jakarta.websocket.OnClose;
 import jakarta.websocket.OnMessage;
 import jakarta.websocket.OnOpen;
@@ -55,6 +58,7 @@ public class ChatServer {
     private static LobbyParticipantRepository LppRepo; // How to address repository in the rest of this class
     private static LobbyRepository lobbyRepo;
     private static UserRepository userRepo;
+    private static ChatRepository chatRepo;
 
     @Autowired
     public void setPinParticipantRepository(LobbyParticipantRepository repo) {
@@ -67,6 +71,9 @@ public class ChatServer {
     @Autowired
     public void setUserRepository(UserRepository repo) { userRepo = repo; }
 
+    @Autowired
+    public void setChatRepository(ChatRepository repo) { chatRepo = repo; }
+
 
     /**
      * This method is called when a new WebSocket connection is established.
@@ -74,7 +81,7 @@ public class ChatServer {
      * @param session represents the WebSocket session for the connected user.
      * @param lobbyId ID of the User specified in path parameter.
      * @param userId ID of the Lobby specified in the path parameter
-     * @throws IOException throws exception...? This JavaDoc wasn't in the original code example...?
+     * @throws IOException throws exception...? This Javadoc wasn't in the original code example...?
      */
     @OnOpen
     public void onOpen(Session session, @PathParam("lobbyId") int lobbyId, @PathParam("userId") int userId) throws IOException {
@@ -133,13 +140,21 @@ public class ChatServer {
     @OnMessage
     public void onMessage(Session session, String message) throws IOException {
 
-
         // Get the userId and lobbyId for this session
         Integer lobbyId = sessionLobbyIdMap.get(session);
         Integer userId = sessionUserIdMap.get(session);
 
         if (userId == null) { return; }
         if (lobbyId == null) { return; }
+
+        // Create a new Chat Object and save it to the database
+        Chat chat = new Chat();
+        chat.setUserId(userId);
+        chat.setLobbyId(lobbyId);
+        chat.setNote(message);
+        chat.setIsFlagged(false);   // flagged for moderation false by default
+        chatRepo.save(chat);
+
 
         // server side log
         logger.info("[onMessage] Received" + message);

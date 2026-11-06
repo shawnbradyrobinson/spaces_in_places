@@ -91,7 +91,10 @@ public class LobbyParticipantController {
         if (user == null) { return failureUserDNE; }
 
         // Check if User already exists in table
-        if (lobbyParticipantRepository.findFirstByUser_Id(userId) != null) { return failureDuplicateUserInSomeLobby; }
+        // If so, instead of returning an error, move them to that lobby instead
+        if (lobbyParticipantRepository.findFirstByUser_Id(userId) != null) {
+            patchMoveUser(userId, lobbyId);
+        }
 
         // Ignoring InviteOnly() functionality for right now
         // TODO: InviteOnly() Functionality

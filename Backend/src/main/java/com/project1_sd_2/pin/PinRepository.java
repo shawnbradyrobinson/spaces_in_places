@@ -1,3 +1,4 @@
+
 package com.project1_sd_2.pin;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,4 +20,6 @@ public interface PinRepository extends JpaRepository<Pin, Integer> {
     void deleteById(int id);
 
     List<Pin> findByUser_Id(int userId);
+
+    boolean existsBySubFilter_Id(int subFilterId);
 }

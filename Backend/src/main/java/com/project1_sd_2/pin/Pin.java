@@ -1,9 +1,12 @@
+
 package com.project1_sd_2.pin;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.project1_sd_2.notes.*;
 import com.project1_sd_2.user.*;
+import com.project1_sd_2.subfilter.SubFilter;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -50,6 +53,16 @@ public class Pin {
     @JsonProperty("Duration")
     private Double duration;
 
+    // NEW: Many pins can use the same subfilter
+    @ManyToOne
+    @JoinColumn(name = "sub_filter_id")
+    @JsonIgnore
+    private SubFilter subFilter;
+
+    // NEW: Receives subFilterId from frontend requests
+    @Transient
+    @JsonIgnore
+    private Integer requestedSubFilterId;
 
     // Replace userId by joining table to user table
     @ManyToOne      // Many pins to one user
@@ -63,7 +76,6 @@ public class Pin {
     @JoinColumn(name = "note_id")
     @JsonProperty("Note")
     private Note note;
-
 
     // Getters and Setters:
 
@@ -118,5 +130,26 @@ public class Pin {
     }
     public void setFilterId(int filterId) {
         this.filterId = filterId;
+    }
+
+//  subfilter needs
+    @JsonProperty("subFilterId")
+    public Integer getSubFilterId() {
+        if (subFilter != null) {
+            return subFilter.getId();
+        }
+        return requestedSubFilterId;
+    }
+    @JsonProperty("subFilterId")
+    public void setSubFilterId(Integer subFilterId) {
+        this.requestedSubFilterId = subFilterId;
+    }
+    @JsonIgnore
+    public SubFilter getSubFilter() {
+        return subFilter;
+    }
+    @JsonIgnore
+    public void setSubFilter(SubFilter subFilter) {
+        this.subFilter = subFilter;
     }
 }

@@ -24,14 +24,36 @@ import com.android.volley.toolbox.JsonObjectRequest;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+/**
+ * A Forgot Password page where the user can change their password
+ */
 public class ForgotPasswordActivity extends AppCompatActivity {
     private String URL = ApiConfig.BASE_URL;
+    /**
+     * The EditText for the user's email
+     */
     private EditText emailBox;
+    /**
+     * The EditText for the user to create their new password
+     */
     private EditText createNewPswd;
+    /**
+     * The EditText for the user to retype the new password that they just created
+     */
     private EditText confirmPswd;
+    /**
+     * The confirmation button to reset their password
+     */
     private Button resetPswd;
+    /**
+     * An error box similar to the one on LoginActivity
+     */
     private TextView errBox;
 
+    /**
+     *
+     * @param savedInstanceState Likely does not have anything, unless we change in the future to add authentication of some sort.
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -82,7 +104,12 @@ public class ForgotPasswordActivity extends AppCompatActivity {
 //                new
 //                )){};
 //    }
-    //update request for password
+
+    /**
+     * Sends a PUT request to reset the password
+     * @param body the assembled body with the user's email and new password
+     * @throws JSONException if the JsonObjectRequest fails
+     */
     private void makePasswordChangeRequest(JSONObject body) throws JSONException {
         JsonObjectRequest fpReq = new JsonObjectRequest(
                 Request.Method.PUT,

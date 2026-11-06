@@ -340,9 +340,17 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         if (isMod(user_id)){
             tasks_button.setVisibility(VISIBLE);
             tasks_button.setOnClickListener(new View.OnClickListener() {
+                /**
+                 * activate the mod tasks button
+                 * @param view tasks_button
+                 */
                 @Override
                 public void onClick(View view) {
-                    //TODO: send to ModTasksActivity
+                    Intent goToMod = new Intent(MapActivity.this, ModeratorMenuActivity.class);
+                    Bundle b = new Bundle();
+                    b.putAll(bundleFromLogin);
+                    goToMod.putExtras(b);
+                    MapActivity.this.startActivity(goToMod);
                 }
             });
         }

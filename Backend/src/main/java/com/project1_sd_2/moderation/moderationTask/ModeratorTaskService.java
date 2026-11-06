@@ -28,7 +28,7 @@ public class ModeratorTaskService {
     // Existing (Hard Coded) filter IDs. Use this to check input filter ID for methods that need it.
     private static final Set<Integer> VALID_FILTERS = Set.of(1,2,3,4);
 
-    ModeratorTask postMethod(ModeratorTask task) {
+    public ModeratorTask postMethod(ModeratorTask task) {
 
         // Check input fields
         if (task == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Task Object (request body) not found"); }
@@ -130,7 +130,7 @@ public class ModeratorTaskService {
 
     // Delete a Task
     @Transactional
-    void deleteTask(int id) {
+    public void deleteTask(int id) {
         taskRepository.deleteById(id);
     }
 

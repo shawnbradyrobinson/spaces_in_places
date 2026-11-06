@@ -1,5 +1,11 @@
 package com.project1_sd_2.pin.dynamicPins.chat;
 
+import com.project1_sd_2.moderation.moderationTask.ModeratorTask;
+import com.project1_sd_2.moderation.moderationTask.ModeratorTaskController;
+import com.project1_sd_2.moderation.moderationTask.ModeratorTaskRepository;
+import com.project1_sd_2.moderation.moderationTask.ModeratorTaskService;
+import com.project1_sd_2.pin.dynamicPins.DynamicPin;
+import com.project1_sd_2.pin.dynamicPins.DynamicPinRepository;
 import com.project1_sd_2.pin.dynamicPins.lobby.Lobby;
 import com.project1_sd_2.pin.dynamicPins.lobby.LobbyRepository;
 import com.project1_sd_2.pin.dynamicPins.lobbyParticipant.LobbyParticipant;
@@ -7,7 +13,9 @@ import com.project1_sd_2.pin.dynamicPins.lobbyParticipant.LobbyParticipantReposi
 import com.project1_sd_2.user.UserRepository;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -22,12 +30,25 @@ public class ChatController {
     LobbyRepository lobbyRepository;
 
     private static final String success = "{\"message\":\"success\"}";
-    private static final String failureChatIdDNE = "{\"message\":\"failure\", \"reason\":\"Entered ChatId does not exist in the database.\"}";
-    private static final String failureChatDNE = "{\"message\":\"failure\", \"reason\":\"The Chat referenced by the entered chatId does not exist in the database.\"}";
+
     @Autowired
     private UserRepository userRepository;
+
     @Autowired
     private LobbyParticipantRepository lobbyParticipantRepository;
+
+    @Autowired
+    private DynamicPinRepository dynamicPinRepository;
+
+    @Autowired
+    private ModeratorTaskRepository modTaskRepository;
+
+    @Autowired
+    private ModeratorTaskController modTaskController;
+
+    @Autowired
+    private ModeratorTaskService modTaskService;
+
 
     /**
      * Get ALL Chats
@@ -101,11 +122,13 @@ public class ChatController {
     @Operation(summary = "Flag a chat as needing to be moderated.")
     @PatchMapping(path = "/chats/flag/{chatId}")
     void flagChat(@PathVariable int chatId) {
-        if (chatId != 0) {   // Check chatId is valid
+        if (chatId > 0) {   // Check chatId is valid
             Chat chat = chatRepository.findById(chatId);
             if (chat != null) { // Check Chat is valid
                 chat.setIsFlagged(true);
                 chatRepository.save(chat);
+
+                chatFlagHandler(chatId);    // Call method directly below me to handle the flag
             }
         } // end initial if statement
     } // end method
@@ -116,14 +139,43 @@ public class ChatController {
      * @param chatId ID of the Chat needing to be flagged.
      */
     @Operation(summary = "Flag a chat as needing to be moderated.")
-    @PatchMapping(path = "/chats/unFlag/{chatId}")
+//    @PatchMapping(path = "/chats/unFlag/{chatId}")
     void chatFlagHandler(@PathVariable int chatId) {
         if (chatId != 0) {   // Check chatId is valid
             Chat chat = chatRepository.findById(chatId);
             if (chat != null) { // Check Chat is valid
-                chat.setIsFlagged(false);
-                chatRepository.save(chat);
-                // TODO: Add Chat ID to Moderation Queue with along with what type of object it is
+
+                // Check if a moderator task already exists for this object
+                ModeratorTask taskCheck;
+                taskCheck = modTaskRepository.findByObjectTypeAndObjectId(ModeratorTask.ObjectType.CHAT, chatId);
+                if (taskCheck != null) { return; }   // A report task has already been created
+
+
+                // Make post to Moderator Task Table
+                ModeratorTask task = new ModeratorTask();
+
+                // Set Filter ID:
+                    // Get Dynamic Pin
+                    int lobbyId = chat.getLobbyId();    // Get Lobby ID
+                    if (lobbyId <= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Flagging a Chat Failed. Lobby ID of Chat does not exist. (was 0 or negative) ") ;}
+                    DynamicPin dynPin = dynamicPinRepository.findByLobby_Id(lobbyId);
+                    if (dynPin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Flagging a Chat Failed. DynamicPin of Chat does not exist. (was null) "); }
+                    int filterId = dynPin.getFilterId();
+                    if (filterId <= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Flagging a Chat Failed. FilterID of DynamicPin of Chat does not exist. (was 0 or negative) "); }
+
+                task.setFilterId(filterId);
+
+                // Set Object Type (chat)
+                task.setObjectType(ModeratorTask.ObjectType.CHAT);
+
+                // Set Object ID
+                task.setObjectId(chatId);
+
+                // Set default fields and save to task repository
+                modTaskService.postMethod(task);
+
+            chat.setIsFlagged(false);
+            chatRepository.save(chat);
             }
         } // end initial if statement
     } // end method
@@ -184,14 +236,25 @@ public class ChatController {
     @Operation(summary = "Delete a Chat.")
     @DeleteMapping(path = "/chats/{chatId}")
     String deleteChat(@PathVariable int chatId) {
-        if (chatId == 0) { return failureChatIdDNE; }
+        if (chatId <= 0) {
+//          return failureChatIdDNE;
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Delete Chat. Chat ID is not recognized. (was 0 or negative) " );
+        }
 
         Chat chat = chatRepository.findById(chatId);
-        if (chat == null) { return failureChatDNE; }
+        if (chat == null) {
+//          return failureChatDNE;
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Delete Chat. No Existing Chat has the entered Chat ID. (was null) " );
+        }
 
-        // TODO: If chat is in Moderation Queue, remove it
+        // Check if chat to be deleted is in the moderation queue
+        ModeratorTask task = modTaskRepository.findByObjectTypeAndObjectId(ModeratorTask.ObjectType.CHAT, chatId);
+        if (task != null) { // If there is a task for it inside the queue
+            // Delete task
+        modTaskService.deleteTask(task.getId());
+        }
+
         chatRepository.deleteById(chatId);
-
 
         return success;
     }
@@ -201,6 +264,9 @@ public class ChatController {
         // An undisclosed resource tipped me off that Android Volley doesn't reliably
         // support Request Bodies for GET and DELETE like it does for POST methods
 
+
+    // TODO: For deletes - Check dependencies first! Specifically in the context of moderation
+        // TEMPORARY (or permanent?) FIX: CONTINUOUSLY CHECK TASKS WHEN MODERATING
 
     /**
      * Dynamic Get Chat(s)

@@ -81,7 +81,7 @@ public class ChatServer {
      * @param session represents the WebSocket session for the connected user.
      * @param lobbyId ID of the User specified in path parameter.
      * @param userId ID of the Lobby specified in the path parameter
-     * @throws IOException throws exception...? This JavaDoc wasn't in the original code example...?
+     * @throws IOException throws exception...? This Javadoc wasn't in the original code example...?
      */
     @OnOpen
     public void onOpen(Session session, @PathParam("lobbyId") int lobbyId, @PathParam("userId") int userId) throws IOException {

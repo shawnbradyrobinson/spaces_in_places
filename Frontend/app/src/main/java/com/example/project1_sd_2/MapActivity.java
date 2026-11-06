@@ -1,6 +1,8 @@
 package com.example.project1_sd_2;
 
 
+import static android.view.View.VISIBLE;
+
 import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
@@ -317,6 +319,7 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         LinearLayout profileOptions = findViewById(R.id.map_act_user_profile_options);
         Button logout_button = findViewById(R.id.map_act_logout_button);
         TextView userProfileUsername = findViewById(R.id.map_act_user_profile_username);
+        Button tasks_button = findViewById(R.id.map_act_mod_tasks_button);
 
 
         userProfileUsername.setText(username);
@@ -334,13 +337,23 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
             }
         });
 
+        if (isMod(user_id)){
+            tasks_button.setVisibility(VISIBLE);
+            tasks_button.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    //TODO: send to ModTasksActivity
+                }
+            });
+        }
+
 
         userProfileToggleButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if(profileOptions.getVisibility() == View.GONE){
                     //Expanding
-                    profileOptions.setVisibility(View.VISIBLE);
+                    profileOptions.setVisibility(VISIBLE);
                     profileOptions.setAlpha(0f);
                     profileOptions.animate().alpha(1f).setDuration(200).start();
                 }else{
@@ -358,7 +371,7 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
             public void onClick(View v) {
                 if (filterOptions.getVisibility() == View.GONE){
                     //EXPANDING
-                    filterOptions.setVisibility(View.VISIBLE);
+                    filterOptions.setVisibility(VISIBLE);
                     filterOptions.setAlpha(0f);
                     filterOptions.animate().alpha(1f).setDuration(200).start();
                     filterToggleButton.setText("Filters ^");
@@ -643,7 +656,7 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         float dx = (float) (radius * Math.cos(Math.toRadians(angle)));
         float dy = (float) (-radius * Math.sin(Math.toRadians(angle)));
 
-        button.setVisibility(View.VISIBLE);
+        button.setVisibility(VISIBLE);
         button.setAlpha(0f);
         button.setScaleX(0.6f);
         button.setScaleY(0.6f);
@@ -703,6 +716,38 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
             marker.setEnabled(visible);
         }
         main_map.invalidate();
+    }
+
+    /**
+     * Checks if the user passed in to this activity is a mod
+     * @param userId the id of the current user
+     * @return true if the backend determines it is a mod, false if not
+     */
+    private boolean isMod(int userId){
+        String url = ApiConfig.BASE_URL + "/moderator/isMod/" + userId;
+        final boolean[] modFound = {false};
+        JsonObjectRequest checkIfModRequest = new JsonObjectRequest(
+                Request.Method.GET,
+                url,
+                null,
+                new Response.Listener<JSONObject>() {
+                    @Override
+                    public void onResponse(JSONObject jsonObject) {
+                        modFound[0] = true;
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+                        Log.d("Mod Check Failed", volleyError.toString());
+                    }
+                }
+        ){};
+        //calls ModeratorController.checkIfMod(userId)
+        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(checkIfModRequest);
+        //if this method always returns false, it may be because it
+        // returned before the response was received (i.e. the request queue hadn't gotten to it)
+        return modFound[0];
     }
 
 

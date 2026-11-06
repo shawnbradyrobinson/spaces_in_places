@@ -35,7 +35,6 @@ public class ModeratorTaskService {
         if (task.getFilterId() == 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Filter ID is missing from input or not formatted correctly"); }
         checkFilter(task.getFilterId());
         if (task.getObjectType() == null) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Object Type is missing from input or not formatted correctly"); }
-            // If an enum entered does not exist, spring boot (allegedly, according to Mr. Chat) automatically throws a 400 BAD_REQUEST exception
         if (task.getObjectId() == 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Object ID field is is missing from input or not formatted correctly"); }
 
         // Check if inputs exist in database
@@ -69,7 +68,7 @@ public class ModeratorTaskService {
 
 
     // Get next task in queue (by Filter ID)    (also make sure they are queued and not assigned).
-    ModeratorTask getNextTask(int filterId) {
+    public ModeratorTask getNextTask(int filterId) {
 
         // Check input fields
         if (filterId == 0) {

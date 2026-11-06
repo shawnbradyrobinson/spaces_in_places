@@ -120,20 +120,26 @@ public class ModeratorController {
     Moderator createMod(@RequestBody Moderator mod, @RequestParam int modId) { return modService.createMod(mod, modId); }
 
 
+    // Change a Moderator's Assigned Filter
     @PatchMapping(path = "/moderators/patch/modFilter/modCheck")
     void patchFilter(@RequestBody Moderator body, @RequestParam int modId) {
         modService.changeFilter(body, modId);
     }
 
 
+    // Change a Moderators Task
     @PatchMapping(path = "/moderators/patch/task/modCheck")
     Moderator changeTask(@RequestBody Moderator body, @RequestParam int modId) { return modService.assignTask(body, modId); }
 
-    @DeleteMapping(path = "/moderators/finish/task/modCheck")
-    void finishTask(@RequestBody Moderator body, @RequestParam int modId) { modService.deleteTask(body, modId); }
+
+    // Mark a Moderators task as completed (delete/resolve task)
+    @DeleteMapping(path = "/moderators/task/mod/{id}/modCheck")
+    void finishTask(@PathVariable int id, @RequestParam int modId) { modService.deleteTask(id, modId); }
 
 
-
+    // Remove a moderator
+    @DeleteMapping(path = "/moderators/mod/{id}/modCheck")
+    void deleteModerator(@PathVariable int id, @RequestParam int modId) { modService.removeModerator(id, modId); }
 
 
 

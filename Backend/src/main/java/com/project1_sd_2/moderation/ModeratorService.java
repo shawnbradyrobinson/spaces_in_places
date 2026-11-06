@@ -12,6 +12,7 @@ import com.project1_sd_2.user.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -35,7 +36,8 @@ public class ModeratorService {
     private ModeratorTaskService modTaskService;
 
     @Autowired
-            private ModeratorTaskController modTaskController;
+    private ModeratorTaskController modTaskController;
+
     @Autowired
     private ModeratorTaskRepository modTaskRepository;
 
@@ -133,31 +135,96 @@ public class ModeratorService {
     }
 
 
+    // TODO:
     Moderator assignTask(Moderator body, int modId) {
-        checkModId(modId);
-        if (body == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect request body (was null) "); }
-        if (body.getModFilter() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect ModFilter ID field entered (was 0) "); }
-        if (body.getId() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect Mod ID field entered (was 0) "); }
-        Moderator mod = moderatorRepository.findById(body.getId());
-        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "A Moderator does not exist for entered Mod ID (Mod was null) "); }
 
-    // TODO: Change to correct checks. Interact with ModeratorTask to add next available task.
+        // Check inputs
+        checkModId(modId);
+        if (body == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Assign Moderator a Task Failed. Empty or incorrect request body. (was null) "); }
+        if (body.getId() <= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Assign Moderator a Task Failed. Moderator ID Invalid. (was 0 or negative) "); }
+
+        // Grab mod from Database
+        Moderator mod = moderatorRepository.findById(body.getId());
+        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Assign Moderator a Task Failed. Moderator Does Not Exist for Entered Mod ID (Mod object from database was null) "); }
+
+        // Check if mod already has a task
+        if (mod.getTask() != null) { throw new ResponseStatusException(HttpStatus.CONFLICT, "Assign Moderator a Task Failed. Moderator is Already Assigned a Task. "); }
+
+        // Grab oldest queued task with mod's filterId
+        ModeratorTask task = modTaskService.getNextTask(mod.getModFilter());
+        if (task == null) { return mod; }   // If no task exist, return mod without assignment
+
+        // Change Task Status to ASSIGNED
+        task.setTaskStatus(ModeratorTask.TaskStatus.ASSIGNED);
+        modTaskRepository.save(task);
+
+        // Assign the task to the moderator
+        mod.setTask(task);
+        moderatorRepository.save(mod);
 
         return mod;
     }
 
 
-    void deleteTask(Moderator body, int modId) {
+    // Delete task from ModeratorTask Table
+    @Transactional
+    void deleteTask(int id, int modId) {
+
+        // Check Inputs
         checkModId(modId);
+        if (id <= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Complete Task. Empty or incorrect request body. (was null) "); }
+        Moderator mod = moderatorRepository.findById(id);
+        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Complete Task. Moderator does not exist for the Mod ID entered. (was null) "); }
 
-        if (body == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect request body (was null) "); }
+        ModeratorTask task = mod.getTask();
+        if (task == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Complete Task. Moderator does not have an assigned task. (was null) "); }
+        int taskId = task.getId();
+        if (taskId <= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Complete Task. Task of Moderator has an invalid Task ID. (was 0 or negative) " ); }
 
-        ModeratorTask task = body.getTask();
-        if (task == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect Task object in Moderator object (was null) "); }
-        if (task.getId() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect Task ID field entered (was 0) "); }
+        // Remove Relationship      Not doing so causes SpringBoot/Hibernate to bitch and moan in the form of exceptions
+        mod.setTask(null);
+        moderatorRepository.save(mod);
 
-        modTaskRepository.deleteById(task.getId());
+        // Delete Task
+        modTaskService.deleteTask(taskId);
+
+        mod.setTask(null);  // Unassign task from moderator
+        moderatorRepository.save(mod);
     }
+
+
+    // Remove a Moderator from the Moderator Table
+    @Transactional
+    void removeModerator(int id, int modId) {
+
+        // Check inputs
+        checkModId(modId);
+        if (id <= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Remove Moderator. ID of Moderator to be removed is invalid. (was 0 or negative) "); }
+
+        Moderator mod = moderatorRepository.findById(id);
+        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Remove Moderator. Moderator does not exist for the Mod ID entered. (was null) "); }
+
+        User user = mod.getUser();
+        if (user == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Remove Moderator. User does not exist for the Moderator entered. (was null) "); }
+
+        // Remove relationship with User Table
+        mod.setUser(null);
+
+        // Check if moderator is assigned to a task
+        ModeratorTask task = mod.getTask();
+        if (task != null) {
+            // Unassign and requeue task
+            task.setTaskStatus(ModeratorTask.TaskStatus.QUEUED);
+            modTaskRepository.save(task);
+        }
+
+        moderatorRepository.deleteById(id); // Delete moderator
+
+        // Change user back to a normal user
+        user.setUserType('U');
+        userRepository.save(user);
+    }
+
 
 
 

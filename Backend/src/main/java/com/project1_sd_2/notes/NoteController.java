@@ -3,6 +3,7 @@ package com.project1_sd_2.notes;
 
 import com.project1_sd_2.moderation.Moderator;
 import com.project1_sd_2.user.User;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 // import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -66,6 +67,7 @@ public class NoteController {
         "note": "Enter note here"
         }
      */
+    @Operation(summary = "Create a new note")
     @PostMapping(path = {"/notes"})
     public String createNote(@RequestBody Note note/*, HttpSession userSession*/) {     // Public so dynamicPin Class can see it
 
@@ -109,6 +111,7 @@ public class NoteController {
 
     // Get number of replies (child notes)
     // Returns the number of child notes a note has
+    @Operation(summary = "Get number of replies (child notes)")
     @GetMapping(path = "/notes/numReplies/{id}")
     int getNumReplies(@PathVariable int id) {
         return noteRepository.countByParentId(id);
@@ -117,6 +120,7 @@ public class NoteController {
 
     // Get a note by its id
     // Returns a single note
+    @Operation(summary = "Get a note by its id")
     @GetMapping(path = "/notes/{id}")
     Note getNote(@PathVariable int id) {
         return noteRepository.findById(id);
@@ -125,6 +129,7 @@ public class NoteController {
 
     // Get all notes
     // Returns ALL notes
+    @Operation(summary = "Get all notes")
     @GetMapping(path = "/notes/all")
     List<Note> getAllNotes() {
         return noteRepository.findAll();
@@ -133,6 +138,7 @@ public class NoteController {
 
     // Get a specific number of child notes
     // FRONTEND: The correct url is "/notes/<id>/many?numWanted=<Num>"
+    @Operation(summary = "Get a specific number of child notes")
     @GetMapping(path = "/notes/{parentId}/many")
     List<Note> getNumberOfNotes(@PathVariable Integer parentId, @RequestParam("numWanted") int numWanted) {
         if(parentId == null) { return null; }
@@ -149,17 +155,18 @@ public class NoteController {
     }
 
 
-    // Delete a note
+    // Delete a note by ID
     // (for now) When a note is deleted, all responding notes are also deleted
+    @Operation(summary = "Delete a note by ID")
     @DeleteMapping(path = "/notes/{id}")
     public String deleteNote(@PathVariable int id) {
         Note note = noteRepository.findById(id);
         if (note == null) { return failure; }
         if (note.getIsFlagged()) {      // If note is flagged
             // Actually isn't necessary: note.setIsFlagged(false);   // Immediately set false --> Prevent note ID from being re-added to Mod Queue
-            if (!Moderator.modQueue.remove(id)) {  // Remove object from moderation queue
-                return failureQueue;
-            }
+//            if (!Moderator.modQueue.remove(id)) {  // Remove object from moderation queue
+//                return failureQueue;
+//            }
         }
         // Delete child notes
         while (noteRepository.findFirstByParentId(id) != null) { // After deleting a child, come back and check for other children
@@ -174,6 +181,7 @@ public class NoteController {
 
 
     // Flag a note
+    @Operation(summary = "Flag a note to be moderated. Flagged object will be added to moderation queue.")
     @PatchMapping(path = "/notes/flag/{id}")
     String flagNote(@PathVariable int id) {
         Note note = noteRepository.findById(id);
@@ -181,13 +189,14 @@ public class NoteController {
 
         note.setIsFlagged(true);    // Flag for Mod to view/act
         noteRepository.save(note);  // Save flagged status
-        Moderator.modQueue.add(id);
+//        Moderator.modQueue.add(id);
         // Do not need to return flag status to front end
         return success;
     }
 
 
     // Like a note
+    @Operation(summary = "Like a note")
     @PatchMapping(path = "/notes/like/{id}")
     Note likeNote(@PathVariable int id) {
         Note note = noteRepository.findById(id);
@@ -200,6 +209,7 @@ public class NoteController {
 
 
     // Dislike a note
+    @Operation(summary = "Dislike a note")
     @PatchMapping(path = "/notes/dislike/{id}")
     Note dislikeNote(@PathVariable int id) {
         Note note = noteRepository.findById(id);
@@ -212,6 +222,7 @@ public class NoteController {
 
 
     // Update (edit) a note
+    @Operation(summary = "Update (edit) a note")
     @PatchMapping(path = "/notes/edit_note/{id}")
     Note updateNote(@PathVariable int id, @RequestBody String message) {
         Note note = noteRepository.findById(id);

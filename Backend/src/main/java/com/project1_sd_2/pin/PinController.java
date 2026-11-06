@@ -21,6 +21,7 @@ import com.project1_sd_2.user.User;
 import com.project1_sd_2.subfilter.SubFilter;
 import com.project1_sd_2.subfilter.SubFilterRepository;
 
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -56,20 +57,22 @@ public class PinController {
     @Autowired
     private SubFilterRepository subFilterRepository;
 
-//  private static final String success = "{\"message\":\"success\"}";
-//  private static final String failureBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"DynamicPin Post Body is empty (null)\"}";
-//  private static final String failureExpirationTimePastCurrent = "{\"message\":\"failure\", \"Reason\":\"Expiration time is already past current time\"}";
-//  private static final String failureNoteBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"Note Body is empty (null)\"}";
-//  private static final String failureUserBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"User Body is empty (null)\"}";
-//  private static final String failureLobbyBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"Lobby Body is empty (null)\"}";
-//  private static final String failureFromNotePost = "{\"message\":\"failure\", \"Reason\":\"Note Post Request returned failure\"}";
-//  private static final String failureFromLobbyPost = "{\"message\":\"failure\", \"Reason\":\"Lobby Post Request returned failure\"}";
-//  private static final String failureFromNoteDelete = "{\"message\":\"failure\", \"Reason\":\"Note Delete returned failure\"}";
-//  private static final String failure = "{\"message\":\"failure\"}";
-//  private static final String failure = "{\"message\":\"failure\"}";
+    //  private static final String success = "{\"message\":\"success\"}";
+    //  private static final String failureBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"DynamicPin Post Body is empty (null)\"}";
+    //  private static final String failureExpirationTimePastCurrent = "{\"message\":\"failure\", \"Reason\":\"Expiration time is already past current time\"}";
+    //  private static final String failureNoteBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"Note Body is empty (null)\"}";
+    //  private static final String failureUserBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"User Body is empty (null)\"}";
+    //  private static final String failureLobbyBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"Lobby Body is empty (null)\"}";
+    //  private static final String failureFromNotePost = "{\"message\":\"failure\", \"Reason\":\"Note Post Request returned failure\"}";
+    //  private static final String failureFromLobbyPost = "{\"message\":\"failure\", \"Reason\":\"Lobby Post Request returned failure\"}";
+    //  private static final String failureFromNoteDelete = "{\"message\":\"failure\", \"Reason\":\"Note Delete returned failure\"}";
+    //  private static final String failure = "{\"message\":\"failure\"}";
+    //  private static final String failure = "{\"message\":\"failure\"}";
+
     private static final String failureFromPinDelete = "{\"message\":\"failure\", \"Reason\":\"The entered pin ID does not belong to a pin\"}";
     private static final String success = "{\"message\":\"success\"}";
     private static final String failure = "{\"message\":\"failure\"}";
+
 
     private static final LocalDateTime MAX_TIME = LocalDateTime.of(9999, 12, 31, 23, 59, 59);
 
@@ -78,6 +81,7 @@ public class PinController {
      * <br> Works for all pin types.
      * @return A list of Pin objects
      */
+    @Operation(summary = "Get ALL pins")
     @GetMapping(path = "/pins")
     List<Pin> getAllPins() {
         return pinRepository.findAll();
@@ -89,6 +93,7 @@ public class PinController {
      * @param id Pin ID of the pin to retrieve
      * @return Pin
      */
+    @Operation(summary = "Get a specific pin")
     @GetMapping(path = "/pins/{id}")
     Pin getPinById(@PathVariable int id) {
         return pinRepository.findById(id);
@@ -100,6 +105,7 @@ public class PinController {
      * @param userId The ID
      * @return List of Pin Objects. Returns null if no pin exists
      */
+    @Operation(summary = "Get a Pin(s) by userID")
     @GetMapping(path = "/pins/userId/{userId}")
     List<Pin> getPinsByUserId(@PathVariable int userId) {
         return pinRepository.findByUser_Id(userId);
@@ -122,6 +128,7 @@ public class PinController {
      * @param pin JSON Request body for a Pin
      * @return A new Pin
      */
+    @Operation(summary = "Create New Pin")
     @Transactional
     @PostMapping(path = "/pins")
     Pin createPin(@RequestBody Pin pin) {
@@ -161,6 +168,7 @@ public class PinController {
      * @param request The new pin body
      * @return pin containing the new/changed values
      */
+    @Operation(summary = "Update Pin")
     @Transactional
     @PutMapping(path = "/pins/{id}")
     Pin updatePin(@PathVariable int id, @RequestBody Pin request) {
@@ -199,7 +207,9 @@ public class PinController {
      * @return Success or Failure string
      */
     @Transactional
+    // @Operation(summary = "Delete Pin")
     @DeleteMapping(path = "/pins/{id}")
+    // @Transactional
     String deletePin(@PathVariable int id) {
 
         Pin pin = pinRepository.findById(id);
@@ -207,7 +217,10 @@ public class PinController {
 
         // https://www.w3schools.com/java/ref_keyword_instanceof.asp
         // If pin is actually a Dynamic Pin, make sure it goes to correct delete method
-        if (pin instanceof DynamicPin) { return dynamicPinController.deleteDynamicPin(id); }
+        if (pin instanceof DynamicPin) {
+            String dynamicPin = dynamicPinController.deleteDynamicPin(id);
+            return dynamicPin;
+        }
 
         // Get Note
         Note note = noteRepository.findById(pin.getNote().getId());
@@ -231,6 +244,7 @@ public class PinController {
      * @param pinName The new name of the pin
      * @return pin containing the new pin name
      */
+    @Operation(summary = "Change Pin Title")
     @PatchMapping(path = "/pins/{id}/pinName/{pinName}")
     Pin patchPinName(@PathVariable int id, @PathVariable String pinName) {
         Pin pin = pinRepository.findById(id);
@@ -247,6 +261,7 @@ public class PinController {
      * @param pinLong The new Pin Longitude
      * @return pin containing new Longitude
      */
+    @Operation(summary = "Change Pin Longitude")
     @PatchMapping(path = "/pins/{id}/pinLong/{pinLong}")
     Pin patchPinLong(@PathVariable int id, @PathVariable double pinLong) {
         Pin pin = pinRepository.findById(id);
@@ -263,6 +278,7 @@ public class PinController {
      * @param pinLat The new Pin Latitude
      * @return pin containing new latitude
      */
+    @Operation(summary = "Change Pin Latitude")
     @PatchMapping(path = "/pins/{id}/pinLat/{pinLat}")
     Pin patchPinLat(@PathVariable int id, @PathVariable double pinLat) {
         Pin pin = pinRepository.findById(id);
@@ -281,6 +297,7 @@ public class PinController {
      * @param offset Offset is the time to be added to the original expiration time
      * @return pin holding new expiration time
      */
+    @Operation(summary = "Change Expiration Time")
     @PatchMapping(path = "/pins/{id}/currentTime/offset/{offset}")
     Pin patchPinExp_CurrentPlusOffset(@PathVariable int id, @PathVariable Double offset) {
         Pin pin = pinRepository.findById(id);
@@ -302,6 +319,7 @@ public class PinController {
      * @param offset Offset is the time to be added to the current local time
      * @return pin holding new expiration time
      */
+    @Operation(summary = "Change Expiration Time")
     @PatchMapping(path = "/pins/{id}/localTime/offset/{offset}")
     Pin patchPinExp_LocalPlusOffset(@PathVariable int id, @PathVariable Double offset) {
         Pin pin = pinRepository.findById(id);
@@ -336,6 +354,8 @@ public class PinController {
 
     // Helper Methods
 
+    // 9999, 12, 31, 23, 59, 59);
+
     /**
      * <br>Enter some decimal. Positive to add. Negative to subtract.
      * <br>Whole number is hours. Decimal number is minutes (decimal time)
@@ -345,6 +365,7 @@ public class PinController {
      * @param duration How much to modify baseTime by.
      * @return changedTime
      */
+    @Operation(summary = "Changes time format from decimal to LocalDateTime (hours --> year:month:day:hour:minute:second) (i.e. 3.5 = 0000:00:00:03:30:00)")
     // This method is purposefully longer than needed to make it easier to understand
     LocalDateTime changeTime(LocalDateTime baseTime, Double duration) {
 

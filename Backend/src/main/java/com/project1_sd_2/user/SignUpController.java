@@ -1,5 +1,6 @@
 package com.project1_sd_2.user;
 
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 // import org.springframework.transaction.annotation.Transactional;
 // import org.springframework.web.bind.annotation.DeleteMapping;
@@ -41,6 +42,7 @@ public class SignUpController {
      * @param user JSON body for a User object.
      * @return A string sending feedback for if the post succeeded or failed.
      */
+    @Operation(summary = "Create a user")
     @PostMapping(path = "/users/signup")
     String createUser(@RequestBody User user) {
         if (user == null) { return failure; }   // If post failed

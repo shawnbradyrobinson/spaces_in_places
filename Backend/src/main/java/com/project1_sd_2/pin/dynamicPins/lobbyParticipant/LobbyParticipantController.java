@@ -4,6 +4,7 @@ import com.project1_sd_2.pin.dynamicPins.lobby.Lobby;
 import com.project1_sd_2.pin.dynamicPins.lobby.LobbyRepository;
 import com.project1_sd_2.user.User;
 import com.project1_sd_2.user.UserRepository;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -61,6 +62,7 @@ public class LobbyParticipantController {
      * @param lobbyUser The User of a Lobby being stored
      * @return A String saying if there was a success or failure when adding a User to a Lobby
      */
+    @Operation(summary = "Create a Lobby participant.")
     @Transactional
     @PostMapping(path = "/lobbyParticipants")
     String addUserToLobby(@RequestBody LobbyParticipant lobbyUser) {
@@ -89,7 +91,10 @@ public class LobbyParticipantController {
         if (user == null) { return failureUserDNE; }
 
         // Check if User already exists in table
-        if (lobbyParticipantRepository.findFirstByUser_Id(userId) != null) { return failureDuplicateUserInSomeLobby; }
+        // If so, instead of returning an error, move them to that lobby instead
+        if (lobbyParticipantRepository.findFirstByUser_Id(userId) != null) {
+            patchMoveUser(userId, lobbyId);
+        }
 
         // Ignoring InviteOnly() functionality for right now
         // TODO: InviteOnly() Functionality
@@ -110,6 +115,7 @@ public class LobbyParticipantController {
      * @param userId ID of the user to delete from lobbyParticipant Table
      * @return A String of success or failure
      */
+    @Operation(summary = "Remove/Delete User from Lobby Participant Table")
     @Transactional
     @DeleteMapping(path = "/lobbyParticipants/users/{userId}")
     String deleteUserFromLobby(@PathVariable Integer userId) {
@@ -132,6 +138,7 @@ public class LobbyParticipantController {
      * @param lobbyId The ID of the lobby to get the number of participants from
      * @return A number of current participants, or a magic number if an error is present.
      */
+    @Operation(summary = "Get the number of Users in a lobby")
     @GetMapping(path = "/lobbyParticipants/count/lobby/{lobbyId}")
     int getCountByLobbyId(@PathVariable Integer lobbyId) {
 
@@ -148,6 +155,7 @@ public class LobbyParticipantController {
      * @param lobbyId ID of the Lobby to search for Users in
      * @return List of Users in the specified Lobby
      */
+    @Operation(summary = "Get ALL users in a lobby")
     @GetMapping(path = "/lobbyParticipants/users/lobby/{lobbyId}")
     List<LobbyParticipant> getAllUsersInLobby(@PathVariable Integer lobbyId) {
 
@@ -163,6 +171,7 @@ public class LobbyParticipantController {
      * Get ALL Users from ALL Lobbies
      * @return A list of all users in all lobbies
      */
+    @Operation(summary = "Get ALL Users from ALL Lobbies")
     @GetMapping(path = "/lobbyParticipants/users")
     List<LobbyParticipant> getAllUsersInLobbies() {
         return lobbyParticipantRepository.findAll();
@@ -177,6 +186,7 @@ public class LobbyParticipantController {
      * @param lobbyId ID of the NEW Lobby i.e. Where the User is being moved to
      * @return LobbyParticipant object
      */
+    @Operation(summary = "Move a User from one Lobby to another Lobby")
     @Transactional
     @PatchMapping(path = "/lobbyParticipants/{userId}/lobby/{lobbyId}")
     LobbyParticipant patchMoveUser(@PathVariable Integer userId, @PathVariable Integer lobbyId) {

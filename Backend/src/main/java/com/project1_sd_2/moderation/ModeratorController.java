@@ -2,6 +2,7 @@ package com.project1_sd_2.moderation;
 
 import com.project1_sd_2.moderation.Moderator;
 import com.project1_sd_2.user.User;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,131 +22,252 @@ import java.util.Objects;
 public class ModeratorController {
 
     @Autowired
-    ModeratorRepository moderatorRepository;
-
-    @Autowired
-    UserRepository userRepository;
+    ModeratorService modService;
 
     private static final String success = "{\"message\":\"success\"}";
     private static final String failure = "{\"message\":\"failure\"}";
 
+    /*
+    What is the point of this class?
+        - To contain and store a list of moderators
+            - i.e. who is a moderator and who is not
+            - Is that moderator online/open to work (websocket --> for now ignore in this class)
+            - What filter is that moderator assigned to?
+            - What task is that moderator handling?
 
-    // Create a new mod
-    @PostMapping(path = "/moderation/post/mod/{userId}")
-    String createMod(@PathVariable Integer userId) {
-        if (userId == null) { return failure; }
 
-        User user = userRepository.findById(userId).orElse(null);
-        Moderator mod = new Moderator();
-        mod.setMod(user);   // Create Mod in ModTable based off UserId
+    - C (create)
+        - Add a user from the user table to the moderator table
+        - Update status inside of User table
+        - Set default fields to what they need to be for the very start of a moderator
+        - Maybe functionality for each mod to have a second password
+            - Extend a method off of login, override method, sign in?
+                - Too much work. nvm. lol.
 
-        mod.setTask(null);          // Currently no task
-        mod.setIsBusy(false);       // Currently not busy with a task
-        mod.setOpenToWork(false);   // Currently not open to work
+    - R (read)
+        - Get information of what task they have (Lots of gets)
+            - Choose what they want to see.
+            - Implement from ModeratorTask classes
 
-        moderatorRepository.save(mod);
+    - U (update)
+        - Moderator can choose their own filter (PATCH)
+        - Assign a task (PATCH)
 
-        return success;
+
+    - D (delete)
+        - Remove a moderator from the moderator table. Update User table
+            - Admin can remove moderator. Moderator can remove themselves.
+
+    - L (list)
+        - View how many tasks there are in each filter of moderation queue?
+            - Might choose to switch over to help
+            - Still cannot choose which item to moderate specifically
+                - Don't want mods to pick and choose easy tasks
+
+    - Separate controller and service class for actual moderation
+        - Editing notes
+        - Removing notes
+        - Editing chats
+        - Removing chats
+        - Removing users
+     */
+
+
+    /**
+     * Get a list of all moderators
+     * @return A list of all moderators
+     */
+    @Operation(summary = "Get a list of all moderators")
+    @GetMapping(path = "/moderators/modCheck")
+    List<Moderator> getAllModerators(@RequestParam int modId) {
+        return modService.listAllMods(modId);
     }
 
 
-    // Returns true if moderator is busy with another task, else false.
-    @GetMapping(path = "/moderator/busyStatus/{modId}")
-    boolean checkIfBusy(@PathVariable Integer modId) {
-        Moderator mod = moderatorRepository.findById(modId).orElse(null);
+    /**
+     * Find and return a moderator by a moderator ID
+     * @param id ID of the moderator object wanting to be gotten
+     * @return A moderator object with the entered ID
+     */
+    @Operation(summary = "Find and return a moderator by a moderator ID")
+    @GetMapping(path = "/moderators/modId/{id}/modCheck")
+    Moderator getModeratorById(@PathVariable int id, @RequestParam int modId) { return modService.getModById(id, modId); }
 
-        Objects.requireNonNull(mod);    // Allegedly good for checking nulls
-        return mod.getIsBusy();
+
+    /**
+     * Find and return a Moderator by a userId
+     * @param userId ID of the user object inside the moderator object
+     * @return A Moderator object with the entered userId
+     */
+    @Operation(summary = "Find and return a Moderator by a userId")
+    @GetMapping(path = "/moderators/userId/{userId}/modCheck")
+    Moderator getModeratorByUserId(@PathVariable int userId, @RequestParam int modId) { return modService.getModByUserId(userId, modId); }
+
+
+    /**
+     * URL: /moderators/access?modId=int
+     * Body:
+     * {
+     *
+     * }
+     *
+     * Create a new moderator
+     * @param mod Moderator Request Body from frontend
+     * @return A Moderator object
+     */
+    @Operation(summary = "Create a new moderator")
+    @PostMapping(path = "/moderators/modCheck")
+    Moderator createMod(@RequestBody Moderator mod, @RequestParam int modId) { return modService.createMod(mod, modId); }
+
+
+    @PatchMapping(path = "/moderators/patch/modFilter/modCheck")
+    void patchFilter(@RequestBody Moderator body, @RequestParam int modId) {
+        modService.changeFilter(body, modId);
     }
 
 
-    // Returns false is moderator is not open to working, else true.
-    @GetMapping(path = "/moderator/openToWork/{modId}")
-    boolean checkIfOpenToWork(@PathVariable Integer modId) {
-        Moderator mod = moderatorRepository.findById(modId).orElse(null);
+    @PatchMapping(path = "/moderators/patch/task/modCheck")
+    Moderator changeTask(@RequestBody Moderator body, @RequestParam int modId) { return modService.assignTask(body, modId); }
 
-        Objects.requireNonNull(mod);    // Allegedly good for checking nulls
-        return mod.getOpenToWork();
-    }
+    @DeleteMapping(path = "/moderators/finish/task/modCheck")
+    void finishTask(@RequestBody Moderator body, @RequestParam int modId) { modService.deleteTask(body, modId); }
 
 
-    @GetMapping(path = "/moderator/isMod/{userId}")
-    Boolean checkIfMod(@PathVariable Integer userId) {
-        if(userId == null) { return null; }
-
-        Moderator mod = moderatorRepository.findById(userId).orElse(null);
-
-        // If User is not in Moderator Table, return false (not a mod)
-        if (mod == null) { return false; }
-        // else return true (is a mod)
-        return true;
-    }
 
 
-    // Return the current task assigned to a moderator
-    @GetMapping(path = "/moderator/getTask/{modId}")
-    Integer getTask(@PathVariable Integer modId) {
-        if (modId == null) { return null; }
-        Moderator mod = moderatorRepository.findById(modId).orElse(null);
-        Objects.requireNonNull(mod);
-
-        return mod.getTask();
-    }
 
 
-    // Change if moderator is busy with a task or not
-    @PatchMapping(path = "/moderator/changeBusy/{modId}")
-    void toggleIsBusy(@PathVariable Integer modId) {
-        Moderator mod = moderatorRepository.findById(modId).orElse(null);
-        Objects.requireNonNull(mod);
-
-        mod.setIsBusy(!mod.getIsBusy());    // toggle boolean
-        moderatorRepository.save(mod);      // save to database
-
-        assignTask();   // Try to assign a task to available moderators
-    }
 
 
-    @PatchMapping(path = "/moderator/changeCanWork/{modId}")
-    void toggleCanWork(@PathVariable Integer modId) {
-        Moderator mod = moderatorRepository.findById(modId).orElse(null);
-        Objects.requireNonNull(mod);
-
-        mod.setOpenToWork(!mod.getOpenToWork());    // toggle boolean
-        moderatorRepository.save(mod);
-
-        assignTask();   // Try to assign a task to available moderators
-    }
 
 
-    @PatchMapping(path = "/moderator/taskResolved/{modId}")
-    void taskResolved(@PathVariable Integer modId) {
-        Moderator mod = moderatorRepository.findById(modId).orElse(null);
-        Objects.requireNonNull(mod);
 
-        mod.setTask(null);      // Clear task assigned to moderator
-        mod.setIsBusy(false);   // Moderator no longer busy
-        moderatorRepository.save(mod);  // Save status of assigned task
-        assignTask();
-    }
-
-
-    // TODO: Discuss with team and verify if this is how we want to operate the modQueue
-    // When a moderator updates their status or the taskQueue is updated, call this method
-    void assignTask() {
-        // Find all moderators that are not busy AND are available to work
-        List<Moderator> modsAvailable = moderatorRepository.findByIsBusyAndOpenToWork(false, true);
-
-        for (Moderator moderator : modsAvailable) { // Iterate through list of available mods
-
-            if (Moderator.modQueue.peek() == null) {break;} // If no more tasks in the queue, stop
-
-            moderator.setTask(Moderator.modQueue.poll());   // Take out top queued task and assign to moderator
-            moderator.setIsBusy(true);    // Set to busy
-            moderatorRepository.save(moderator);            // Save status of moderator to database
-        }   // end for
-    }   // end assignTask()
-
+//
+//    // Create a new mod
+//    @Operation(summary = "Create a New Mod - Add a current User to the Mod List to make a mod.")
+//    @PostMapping(path = "/moderation/post/mod/{userId}")
+//    String createMod(@PathVariable Integer userId) {
+//        if (userId == null) { return failure; }
+//
+//        User user = userRepository.findById(userId).orElse(null);
+//        Moderator mod = new Moderator();
+//        mod.setMod(user);   // Create Mod in ModTable based off UserId
+//
+//        mod.setTask(null);          // Currently no task
+//        mod.setIsBusy(false);       // Currently not busy with a task
+//        mod.setOpenToWork(false);   // Currently not open to work
+//
+//        moderatorRepository.save(mod);
+//
+//        return success;
+//    }
+//
+//
+//    // Returns true if moderator is busy with another task, else false.
+//    @Operation(summary = "Check if a moderator is busy with a task. Return true if busy, else false if free.")
+//    @GetMapping(path = "/moderator/busyStatus/{modId}")
+//    boolean checkIfBusy(@PathVariable Integer modId) {
+//        Moderator mod = moderatorRepository.findById(modId).orElse(null);
+//
+//        Objects.requireNonNull(mod);    // Allegedly good for checking nulls
+//        return mod.getIsBusy();
+//    }
+//
+//
+//    // Returns false is moderator is not open to working, else true.
+//    @Operation(summary = "Check if a Mod is working. True if working, else false.")
+//    @GetMapping(path = "/moderator/openToWork/{modId}")
+//    boolean checkIfOpenToWork(@PathVariable Integer modId) {
+//        Moderator mod = moderatorRepository.findById(modId).orElse(null);
+//
+//        Objects.requireNonNull(mod);    // Allegedly good for checking nulls
+//        return mod.getOpenToWork();
+//    }
+//
+//
+//    @Operation(summary = "Check if a user is a mod. Returns true if mod, else false.")
+//    @GetMapping(path = "/moderator/isMod/{userId}")
+//    Boolean checkIfMod(@PathVariable Integer userId) {
+//        if(userId == null) { return null; }
+//
+//        Moderator mod = moderatorRepository.findById(userId).orElse(null);
+//
+//        // If User is not in Moderator Table, return false (not a mod)
+//        if (mod == null) { return false; }
+//        // else return true (is a mod)
+//        return true;
+//    }
+//
+//
+//    // Return the current task assigned to a moderator
+//    @Operation(summary = "Return the current task assigned to moderator. Returns ID of a note.")
+//    @GetMapping(path = "/moderator/getTask/{modId}")
+//    Integer getTask(@PathVariable Integer modId) {
+//        if (modId == null) { return null; }
+//        Moderator mod = moderatorRepository.findById(modId).orElse(null);
+//        Objects.requireNonNull(mod);
+//
+//        return mod.getTask();
+//    }
+//
+//
+//    // Change if moderator is busy with a task or not
+//    @Operation(summary = "Change flag indicating if a moderator is busy with task or not.")
+//    @PatchMapping(path = "/moderator/changeBusy/{modId}")
+//    void toggleIsBusy(@PathVariable Integer modId) {
+//        Moderator mod = moderatorRepository.findById(modId).orElse(null);
+//        Objects.requireNonNull(mod);
+//
+//        mod.setIsBusy(!mod.getIsBusy());    // toggle boolean
+//        moderatorRepository.save(mod);      // save to database
+//
+//        assignTask();   // Try to assign a task to available moderators
+//    }
+//
+//
+//    @Operation(summary = "Change flag indicating if a Mod is open to work or not.")
+//    @PatchMapping(path = "/moderator/changeCanWork/{modId}")
+//    void toggleCanWork(@PathVariable Integer modId) {
+//        Moderator mod = moderatorRepository.findById(modId).orElse(null);
+//        Objects.requireNonNull(mod);
+//
+//        mod.setOpenToWork(!mod.getOpenToWork());    // toggle boolean
+//        moderatorRepository.save(mod);
+//
+//        assignTask();   // Try to assign a task to available moderators
+//    }
+//
+//
+//    @Operation(summary = "Change flag indicating a Mod has completed the task being worked on.")
+//    @PatchMapping(path = "/moderator/taskResolved/{modId}")
+//    void taskResolved(@PathVariable Integer modId) {
+//        Moderator mod = moderatorRepository.findById(modId).orElse(null);
+//        Objects.requireNonNull(mod);
+//
+//        mod.setTask(null);      // Clear task assigned to moderator
+//        mod.setIsBusy(false);   // Moderator no longer busy
+//        moderatorRepository.save(mod);  // Save status of assigned task
+//        assignTask();
+//    }
+//
+//
+//    @Operation(summary = "Helper method that checks several status flags of moderators and assigns tasks to moderators accordingly.")
+//    // TODO: Discuss with team and verify if this is how we want to operate the modQueue
+//    // When a moderator updates their status or the taskQueue is updated, call this method
+//    void assignTask() {
+//        // Find all moderators that are not busy AND are available to work
+//        List<Moderator> modsAvailable = moderatorRepository.findByIsBusyAndOpenToWork(false, true);
+//
+//        for (Moderator moderator : modsAvailable) { // Iterate through list of available mods
+//
+//            if (Moderator.modQueue.peek() == null) {break;} // If no more tasks in the queue, stop
+//
+//            moderator.setTask(Moderator.modQueue.poll());   // Take out top queued task and assign to moderator
+//            moderator.setIsBusy(true);    // Set to busy
+//            moderatorRepository.save(moderator);            // Save status of moderator to database
+//        }   // end for
+//    }   // end assignTask()
+//
 
 }   // end class
 

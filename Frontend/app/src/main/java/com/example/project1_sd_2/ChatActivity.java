@@ -10,6 +10,12 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import org.java_websocket.handshake.ServerHandshake;
 
+/**
+ * This holds the screen that comes up when a user joins a chat
+ *
+ * 
+ *
+ */
 public class ChatActivity extends AppCompatActivity implements WebSocketListener {
 
     public static final String EXTRA_LOBBY_ID = "lobby_id";

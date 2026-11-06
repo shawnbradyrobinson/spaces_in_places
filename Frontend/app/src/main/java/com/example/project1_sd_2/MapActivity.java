@@ -13,6 +13,7 @@ import android.util.Log;
 import android.view.View;
 import android.view.animation.OvershootInterpolator;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
@@ -93,6 +94,9 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
      *
      */
     private boolean button_submenu_open = false;
+
+    private final boolean[] filterVisible = {true, true, true, true};
+
     private static final float SUBMENU_RADIUS_DP = 130f;
     private static final float STATIC_ANGLE_DEG = 165f;
     private static final float DYNAMIC_ANGLE_DEG = 195f;
@@ -208,7 +212,7 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         setContentView(R.layout.activity_map);
 
         //building the dynamic pic icon
-        dynamicPinIcon = buildScaledIcon(R.drawable.exclamation_mark, 40);
+        dynamicPinIcon = buildScaledIcon(R.drawable.exclamation_2, 16);
 
 
 
@@ -287,6 +291,23 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         dynamic_pin_subbutton = findViewById(R.id.map_act_dynamic_pin_sub_button);
 
 
+        //Filtering both static and dynamic by base filters
+        CheckBox[] filterBoxes = {
+                findViewById(R.id.filter_checkbox_sports),
+                findViewById(R.id.filter_checkbox_school),
+                findViewById(R.id.filter_checkbox_hobbies),
+                findViewById(R.id.filter_checkbox_social)
+        };
+
+        for (int i = 0; i < filterBoxes.length; i++){
+            final int filterId = i;
+            filterBoxes[i].setChecked(filterVisible[i]);
+            filterBoxes[i].setOnCheckedChangeListener((box, isChecked) -> {
+                filterVisible[filterId] = isChecked;
+                applyFilters();
+            });
+
+        }
 
 
         Button filterToggleButton = findViewById(R.id.filter_toggle_button);
@@ -377,8 +398,8 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
                 AddPinDialogFragment fragment = AddPinDialogFragment.newInstance(
                         local_location_variable.getLatitude(),
-                        local_location_variable.getLongitude()
-                );
+                        local_location_variable.getLongitude(),
+                        user_id);
 
                 fragment.show(getSupportFragmentManager(), "AddPinDialogFragment");
             }
@@ -397,7 +418,7 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
                 }
 
                 CreateDynamicPinDialogFragment fragment = CreateDynamicPinDialogFragment.newInstance(local_location_variable.getLatitude(), local_location_variable.getLongitude(), user_id);
-
+                Log.d("STATIC_PIN_REQ", "MapActivity user_id=" + user_id);
                 fragment.show(getSupportFragmentManager(), "CreateDynamicPinDialogFragment");
             }
         });
@@ -538,7 +559,7 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
         //Note to self...if we want the whole JSON object
         m.setRelatedObject(pinJsonObject);
-
+        m.setEnabled(isPinVisible(pinJsonObject));
         return m;
 
     }
@@ -658,6 +679,31 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         return pin.optJSONObject("Lobby") != null;
     }
 
+
+    private boolean isPinVisible(JSONObject pin){
+        int filterId = pin.optInt("FilterId", -1);
+        if (filterId < 0 || filterId >= filterVisible.length){
+            return true;
+        }
+        return filterVisible[filterId];
+    }
+
+    private void applyFilters(){
+        for (Marker marker : pinMarkers){
+            Object related = marker.getRelatedObject();
+            if ((related instanceof JSONObject) == false){
+                continue;
+            }
+            boolean visible = isPinVisible((JSONObject) related);
+
+            if(visible == false){
+                marker.closeInfoWindow();
+            }
+
+            marker.setEnabled(visible);
+        }
+        main_map.invalidate();
+    }
 
 
 }

@@ -11,6 +11,8 @@ public interface DynamicPinRepository extends JpaRepository<DynamicPin, Integer>
 
     List<DynamicPin> findByUserId(int userId);
 
+    boolean existsByUserIdAndLobbyId(int userId, int lobbyId);
+
     @Transactional
     void deleteById(int id);
 

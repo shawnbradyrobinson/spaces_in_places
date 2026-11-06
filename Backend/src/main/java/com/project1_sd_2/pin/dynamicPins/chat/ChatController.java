@@ -5,6 +5,7 @@ import com.project1_sd_2.pin.dynamicPins.lobby.LobbyRepository;
 import com.project1_sd_2.pin.dynamicPins.lobbyParticipant.LobbyParticipant;
 import com.project1_sd_2.pin.dynamicPins.lobbyParticipant.LobbyParticipantRepository;
 import com.project1_sd_2.user.UserRepository;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,6 +33,7 @@ public class ChatController {
      * Get ALL Chats
      * @return A list of Chats from all Lobbies
      */
+    @Operation(summary = "Get ALL Chats")
     @GetMapping(path = "/chats")
     List<Chat> getAllChats() {
         return chatRepository.findAll();
@@ -43,6 +45,7 @@ public class ChatController {
      * @param keyword Keyword is a substring to look for in the notes. Think of as argument for CTRL + F
      * @return A list of Chat(s) that contains this keyword
      */
+    @Operation(summary = "Get All Chats with a specified Sub-String in it")
     @GetMapping(path = "/chats/keyword/{keyword}")
     List<Chat> getChatsByNote(@PathVariable String keyword) {
         return chatRepository.findAllByNoteContainingIgnoreCase(keyword);
@@ -61,6 +64,7 @@ public class ChatController {
      * @param chat Request Body sent from Frontend to create a new chat
      * @return A new Chat
      */
+    @Operation(summary = "Create a new Chat.")
     @PostMapping(path = "/chats")
     Chat newChat(@RequestBody Chat chat) {
 
@@ -94,6 +98,7 @@ public class ChatController {
      * <br>This method sets the "isFlagged" variable to true.
      * @param chatId ID of the Chat needing to be flagged
      */
+    @Operation(summary = "Flag a chat as needing to be moderated.")
     @PatchMapping(path = "/chats/flag/{chatId}")
     void flagChat(@PathVariable int chatId) {
         if (chatId != 0) {   // Check chatId is valid
@@ -107,9 +112,10 @@ public class ChatController {
 
 
     /**
-     * Flag a chat as needing to be moderated
-     * @param chatId ID of the Chat needing to be flagged
+     * Flag a chat as needing to be moderated.
+     * @param chatId ID of the Chat needing to be flagged.
      */
+    @Operation(summary = "Flag a chat as needing to be moderated.")
     @PatchMapping(path = "/chats/unFlag/{chatId}")
     void chatFlagHandler(@PathVariable int chatId) {
         if (chatId != 0) {   // Check chatId is valid
@@ -124,10 +130,11 @@ public class ChatController {
 
 
     /**
-     * Patch a Chat note
+     * Patch a Chat note.
      * @param chatId ID of the chat needing to be changed
      * @return The updated Chat
      */
+    @Operation(summary = "Patch a Chat note.")
     @PatchMapping(path = "/chats/note/{chatId}")
     String patchNoteChat(@PathVariable int chatId, @RequestBody String newNote){
         if (chatId == 0) { return null; }
@@ -149,6 +156,7 @@ public class ChatController {
      * @param newLobbyId ID of the lobby the chat is being moved to.
      * @return An updated Chat object.
      */
+    @Operation(summary = "Change the Lobby a chat is in.")
     @PatchMapping(path = "/chats/{chatId}/newLobby/{newLobbyId}")
     Chat changeChatLobby(@PathVariable int chatId, @PathVariable int newLobbyId) {
 
@@ -168,6 +176,12 @@ public class ChatController {
     }
 
 
+    /**
+     * Delete a Chat.
+     * @param chatId ID of the chat to be deleted
+     * @return A string saying "success" OR a string saying "failure" and why it failed.
+     */
+    @Operation(summary = "Delete a Chat.")
     @DeleteMapping(path = "/chats/{chatId}")
     String deleteChat(@PathVariable int chatId) {
         if (chatId == 0) { return failureChatIdDNE; }
@@ -229,6 +243,7 @@ public class ChatController {
      * @param chat A Request Body for a Chat Object. All inputs (except one) are optional.
      * @return A Chat(s) meeting the input variable filters
      */
+    @Operation(summary = "Get method returning a list of chat(s). Variable inputs used to filter which chats to get.")
     @GetMapping(path = "/chats/choose")
     List<Chat> getChosenChats(@RequestBody Chat chat) {
         int sum = 0;
@@ -251,6 +266,7 @@ public class ChatController {
      * Same exact logic as the method above except for mass DELETES instead of mass GETS
      * @param chat Object
      */
+    @Operation(summary = "Delete method delete potentially several chat(s). Variable inputs used to filter which chats to delete. i.e. delete by ID, Lobby, User, etc.")
     @DeleteMapping(path = "/chats/choose")
     void deleteChosenChats(@RequestBody Chat chat) {
         int sum = 0;
@@ -277,6 +293,7 @@ public class ChatController {
      * @param chat Chat Object passed from frontend into method
      * @return A List of Chats that meet the input criteria/filters
      */
+    @Operation(summary = "Helper method for Get Method with filtered input/output. Fetches correct list of Chats.")
     private List<Chat> swGet(int sum, Chat chat) {
 
         int id = chat.getId();
@@ -304,6 +321,7 @@ public class ChatController {
      * @param sum Value used as the argument for the switch statement
      * @param chat Chat Object passed from frontend into method
      */
+    @Operation(summary = "Helper method for Delete Method with filtered input. Deletes correct list of Chats.")
     private void swDel(int sum, Chat chat) {
 
         int id = chat.getId();

@@ -6,6 +6,7 @@ import com.project1_sd_2.notes.*;
 import com.project1_sd_2.user.*;
 import com.project1_sd_2.pin.dynamicPins.lobby.*;
 
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -33,7 +34,7 @@ public class DynamicPinController {
     private LobbyController lobbyController;
 
 
-    /*private static final String failureBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"DynamicPin Post Body is empty (null)\"}";
+    private static final String failureBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"DynamicPin Post Body is empty (null)\"}";
     private static final String failureExpirationTimePastCurrent = "{\"message\":\"failure\", \"Reason\":\"Expiration time is already past current time\"}";
     private static final String failureNoteBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"Note Body is empty (null)\"}";
     private static final String failureUserBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"User Body is empty (null)\"}";
@@ -41,7 +42,7 @@ public class DynamicPinController {
     private static final String failureFromNotePost = "{\"message\":\"failure\", \"Reason\":\"Note Post Request returned failure\"}";
     private static final String failureFromLobbyPost = "{\"message\":\"failure\", \"Reason\":\"Lobby Post Request returned failure\"}";
     private static final String failure = "{\"message\":\"failure\"}";
-    private static final String failureFromNoteDelete = "{\"message\":\"failure\", \"Reason\":\"Note Delete returned failure\"}";   */
+    private static final String failureFromNoteDelete = "{\"message\":\"failure\", \"Reason\":\"Note Delete returned failure\"}";
     private static final String failureFromPinDelete = "{\"message\":\"failure\", \"Reason\":\"The entered pin ID does not belong to a pin\"}";
     private static final String success = "{\"message\":\"success\"}";
     private static final String failureFromPinDelete_NoteDNE = "{\"message\":\"failure\", \"Reason\":\"The Note to delete does not exist\"}";
@@ -73,10 +74,10 @@ public class DynamicPinController {
      * <br>         "Duration":  Double,
      * <br>         "Note": {                       <ul>
      *                  "note":     "String",
-     * <br>             "user": { "id": int }
+     * <br>             "user": { "id": "int" }
      * </ul>        }
      * <br>         "Lobby": {                      <ul>
-     *                  "Capacity":    int,
+     *                  "Capacity":    "int",
      * <br>             "Title":       "String",
      * <br>             "InviteOnly":  "Boolean"
      * </ul>        }
@@ -84,6 +85,7 @@ public class DynamicPinController {
      * @param dPin JSON Request body for a DynamicPin
      * @return returns a dynamicPin
      */
+    @Operation(summary = "Create a dynamic Pin")
     @Transactional
     @PostMapping(path = "/dynamicPins")
     DynamicPin createDynamicPin(@RequestBody DynamicPin dPin) {
@@ -136,6 +138,7 @@ public class DynamicPinController {
      * @param newDynPin The new pin body
      * @return pin containing the new/changed values
      */
+    @Operation(summary = "Update a Dynamic Pin")
     @Transactional
     @PutMapping(path = "/dynamicPins/{id}")
     DynamicPin updateDynamicPin(@PathVariable int id, @RequestBody DynamicPin newDynPin) {
@@ -167,6 +170,7 @@ public class DynamicPinController {
      * @param id Pin ID of the pin to delete
      * @return Success or Failure string
      */
+    @Operation(summary = "Delete a Dynamic Pin - also removes users from and deletes the pin's activity")
     @Transactional
     public String deleteDynamicPin(@PathVariable int id) {
 
@@ -182,8 +186,13 @@ public class DynamicPinController {
         Lobby lobby = lobbyRepository.findById(dPin.getLobby().getId());
         if (lobby == null) { return failureFromPinDelete_LobbyDNE; }
 
-        // Delete Dynamic Pin
-        dynamicPinRepository.deleteById(id);
+        // Detach the relationship so SpringBoot/Hiberate doesn't bitch and moan (throw exceptions)
+        lobby.setDynamicPin(null);
+        dPin.setLobby(null);
+
+        // Delete the DynamicPin
+        dynamicPinRepository.delete(dPin);
+        dynamicPinRepository.flush();
 
         // Delete Note
         String noteString;

@@ -1,7 +1,12 @@
 U:\CprE309\1_sd_2\Backend\src\main\java\com\project1_sd_2\Main.java
+U:\CprE309\1_sd_2\Backend\src\main\java\com\project1_sd_2\moderation\moderationTask\ModeratorTask.java
+U:\CprE309\1_sd_2\Backend\src\main\java\com\project1_sd_2\moderation\moderationTask\ModeratorTaskController.java
+U:\CprE309\1_sd_2\Backend\src\main\java\com\project1_sd_2\moderation\moderationTask\ModeratorTaskRepository.java
+U:\CprE309\1_sd_2\Backend\src\main\java\com\project1_sd_2\moderation\moderationTask\ModeratorTaskService.java
 U:\CprE309\1_sd_2\Backend\src\main\java\com\project1_sd_2\moderation\Moderator.java
 U:\CprE309\1_sd_2\Backend\src\main\java\com\project1_sd_2\moderation\ModeratorController.java
 U:\CprE309\1_sd_2\Backend\src\main\java\com\project1_sd_2\moderation\ModeratorRepository.java
+U:\CprE309\1_sd_2\Backend\src\main\java\com\project1_sd_2\moderation\ModeratorService.java
 U:\CprE309\1_sd_2\Backend\src\main\java\com\project1_sd_2\notes\Note.java
 U:\CprE309\1_sd_2\Backend\src\main\java\com\project1_sd_2\notes\NoteController.java
 U:\CprE309\1_sd_2\Backend\src\main\java\com\project1_sd_2\notes\NoteRepository.java

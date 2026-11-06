@@ -36,7 +36,6 @@ public class Lobby {
 
     // Trying something new here with transient. Trying to make it easier for frontend
     @OneToOne(mappedBy = "lobby")   // Relationship managed by lobby field in DynPin class. Don't create another column.
-    @JoinColumn(name = "PinId")   // TODO: Fix name after creating DynamicPinTable
     @JsonIgnore
     private DynamicPin dynamicPin;
 

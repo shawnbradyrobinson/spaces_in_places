@@ -2,7 +2,7 @@ package com.project1_sd_2.moderation;
 
 import java.util.List;
 
-import com.project1_sd_2.user.User;
+import com.project1_sd_2.user.*;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,12 +14,23 @@ import org.springframework.transaction.annotation.Transactional;
 public interface ModeratorRepository extends JpaRepository<Moderator, Integer> {
 
     @Transactional
-    void deleteByUserId(Integer userId);
+    void deleteById(int id);
 
+    Moderator findByTask_id(int taskId);
 
-    List<Moderator> findByIsBusy(boolean isBusy);
+    Moderator findByUser_id(int userId);
 
-    List<Moderator> findByOpenToWork(boolean openToWork);
+    Moderator findById(int id);
 
-    List<Moderator> findByIsBusyAndOpenToWork(boolean isBusy, boolean openToWork);
+    boolean existsById(int id);
+
+//    List<Moderator> findAll();
+
+    List<Moderator> findByModFilter(int modFilter);
+
+//    List<Moderator> findByIsBusy(boolean isBusy);
+
+//    List<Moderator> findByOpenToWork(boolean openToWork);
+
+//    List<Moderator> findByIsBusyAndOpenToWork(boolean isBusy, boolean openToWork);
 }

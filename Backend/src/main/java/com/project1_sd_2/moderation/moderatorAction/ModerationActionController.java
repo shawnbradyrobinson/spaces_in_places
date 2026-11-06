@@ -1,5 +1,7 @@
 package com.project1_sd_2.moderation.moderatorAction;
 
+import com.project1_sd_2.notes.Note;
+import com.project1_sd_2.pin.dynamicPins.chat.Chat;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -53,6 +55,70 @@ public class ModerationActionController {
     private ModeratorActionService modActionService;
 
 
+    /**
+     * Get a single note for a moderator to review
+     * @param noteId ID of the Note being retrieved
+     * @param modId ID of the Moderator requesting the Note
+     * @return Note object
+     */
+    @GetMapping(path ="/moderators/notes/{noteId}/modCheck")
+    Note getNote(@PathVariable int noteId, @RequestParam int modId) {
+        return modActionService.getNote(noteId, modId);
+    }
+
+
+    /**
+     * Get a Chat for a moderator to review
+     * @param chatId ID of the Chat being retrieved
+     * @param modId ID of the Moderator requesting the Chat
+     * @return Chat object
+     */
+    @GetMapping(path ="/moderators/chats/{chatId}/modCheck")
+    Chat getChat(@PathVariable int chatId, @RequestParam int modId) {
+        return modActionService.getChat(chatId, modId);
+    }
+
+
+    /**
+     * ID of the Note being edited
+     * @param noteId ID of the Note being edited
+     * @param message Replacement text
+     * @param modId Updated Note
+     * @return Updated Note
+     */
+    @PatchMapping(path = "/moderators/notes/{noteId}/modCheck")
+    Note editNote(@PathVariable int noteId, @RequestBody String message, @RequestParam int modId) {
+        return modActionService.editNote(noteId, message, modId);
+    }
+
+
+    /**
+     * Edit the message of a Chat
+     * @param chatId ID of the Chat being edited
+     * @param message Replacement message
+     * @param modId ID of the Moderator
+     * @return Updated Chat
+     */
+    @PatchMapping(path = "/moderationActions/chats/{chatId}/modCheck")
+    Chat editChat(@PathVariable int chatId, @RequestBody String message, @RequestParam int modId) {
+        return modActionService.editChat(chatId, message, modId);
+    }
+
+
+
+    // TODO: Implement other methods
+
+
+
+
+
+
 
 
 }
+
+
+
+
+
+

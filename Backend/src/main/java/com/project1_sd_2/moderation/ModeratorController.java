@@ -4,9 +4,11 @@ import com.project1_sd_2.moderation.Moderator;
 import com.project1_sd_2.user.User;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import com.project1_sd_2.user.UserRepository;
+import org.springframework.web.server.ResponseStatusException;
 //import jakarta.servlet.http.HttpSession;
 
 import java.util.ArrayList;
@@ -23,6 +25,12 @@ public class ModeratorController {
 
     @Autowired
     ModeratorService modService;
+
+    @Autowired
+    private ModeratorRepository moderatorRepository;
+
+    @Autowired
+    private UserRepository userRepository;
 
     private static final String success = "{\"message\":\"success\"}";
     private static final String failure = "{\"message\":\"failure\"}";
@@ -145,7 +153,31 @@ public class ModeratorController {
 
 
 
+    @PostMapping(path = "/moderators/post")
+    Moderator createOriginalMod(@RequestBody Moderator mod) {
 
+        // Check request body
+        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect request body for Mod Post (was null) "); }
+        if (mod.getUserId() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect User ID field entered (was 0) "); }
+
+        // Check user
+        User user = userRepository.findById(mod.getUserId());
+        if (user == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "A User does not exist for entered User ID (User was null) "); }
+
+        // Check filter
+        if (mod.getModFilter() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect ModFilter ID field entered (was 0) "); }
+        // TODO: check if filter actually exists
+
+        mod.setTask(null);  // No task assigned
+        mod.setUser(user);  // Lock in user
+
+        // Update and save user type status
+        user.setUserType('M');
+        userRepository.save(user);
+
+        moderatorRepository.save(mod);
+        return mod;
+    }
 
 
 //
@@ -191,18 +223,20 @@ public class ModeratorController {
 //    }
 //
 //
-//    @Operation(summary = "Check if a user is a mod. Returns true if mod, else false.")
-//    @GetMapping(path = "/moderator/isMod/{userId}")
-//    Boolean checkIfMod(@PathVariable Integer userId) {
-//        if(userId == null) { return null; }
-//
-//        Moderator mod = moderatorRepository.findById(userId).orElse(null);
-//
-//        // If User is not in Moderator Table, return false (not a mod)
-//        if (mod == null) { return false; }
-//        // else return true (is a mod)
-//        return true;
-//    }
+
+    @Operation(summary = "Check if a user is a mod. Returns true if mod, else false.")
+    @GetMapping(path = "/moderator/isMod/{userId}")
+    Boolean checkIfMod(@PathVariable Integer userId) {
+        if(userId == null) { return null; }
+
+        Moderator mod = moderatorRepository.findById(userId).orElse(null);
+
+        // If User is not in Moderator Table, return false (not a mod)
+        if (mod == null) { return false; }
+        // else return true (is a mod)
+        return true;
+    }
+
 //
 //
 //    // Return the current task assigned to a moderator

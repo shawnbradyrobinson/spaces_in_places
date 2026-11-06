@@ -13,6 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -48,7 +50,7 @@ public class ModeratorService {
      * @param mod Moderator request body as an input for creating a new mod
      * @return The new Moderator object
      */
-    Moderator createMod(Moderator mod, int modId) {
+    public Moderator createMod(Moderator mod, int modId) {
 
         checkModId(modId);
         // Check request body
@@ -79,7 +81,7 @@ public class ModeratorService {
      * Get a list of all current moderators
      * @return A list of all moderators
      */
-    List<Moderator> listAllMods(int modId) {
+    public List<Moderator> listAllMods(int modId) {
         checkModId(modId);
         return moderatorRepository.findAll();
     }
@@ -90,7 +92,7 @@ public class ModeratorService {
      * @param id ID of the moderator object wanting to get
      * @return A Moderator object with the entered ID
      */
-    Moderator getModById(int id, int modId) {
+    public Moderator getModById(int id, int modId) {
         checkModId(modId);
 
         if (id == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect Mod ID entered (was 0) "); }
@@ -106,7 +108,7 @@ public class ModeratorService {
      * @param userId ID of the User object inside the Moderator object
      * @return A Moderator object with the entered userId
      */
-    Moderator getModByUserId(int userId, int modId) {
+    public Moderator getModByUserId(int userId, int modId) {
         checkModId(modId);
         if (userId == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect User ID field entered (was 0) "); }
         Moderator mod = moderatorRepository.findByUser_id(userId);
@@ -120,7 +122,7 @@ public class ModeratorService {
      * Change the assigned filter of a Moderator
      * @param body Request Body holding necessary fields to change filter of a moderator
      */
-    void changeFilter(Moderator body, int modId) {
+    public void changeFilter(Moderator body, int modId) {
         checkModId(modId);
         if (body == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect request body (was null) "); }
         if (body.getModFilter() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect ModFilter ID field entered (was 0) "); }
@@ -136,7 +138,7 @@ public class ModeratorService {
 
 
     // TODO:
-    Moderator assignTask(Moderator body, int modId) {
+    public Moderator assignTask(Moderator body, int modId) {
 
         // Check inputs
         checkModId(modId);
@@ -168,7 +170,7 @@ public class ModeratorService {
 
     // Delete task from ModeratorTask Table
     @Transactional
-    void deleteTask(int id, int modId) {
+    public void deleteTask(int id, int modId) {
 
         // Check Inputs
         checkModId(modId);
@@ -195,7 +197,7 @@ public class ModeratorService {
 
     // Remove a Moderator from the Moderator Table
     @Transactional
-    void removeModerator(int id, int modId) {
+    public void removeModerator(int id, int modId) {
 
         // Check inputs
         checkModId(modId);
@@ -233,9 +235,9 @@ public class ModeratorService {
 
 
 
-
     // Helper Methods
 
+    // Check if entered moderator ID exists inside the Moderator Table
     private void checkModId(int modId) {
         boolean modExists = moderatorRepository.existsById(modId);  // True if mod exists, else false
         if (modExists) {

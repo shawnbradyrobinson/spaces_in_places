@@ -14,6 +14,8 @@ public interface PinRepository extends JpaRepository<Pin, Integer> {
 
     Pin findById(int id);
 
+    Pin findByNote_Id(int noteId);
+
     List<Pin> findByUserId(int userId);
 
     @Transactional

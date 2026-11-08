@@ -45,24 +45,27 @@ public class ModeratorService {
 
 
     /**
-     * Create a new moderator
-     * Pull in a user from the
+     * Create a new Moderator
+     * Pull in a User from the User Table
      * @param mod Moderator request body as an input for creating a new mod
+     * @param modId Moderator ID input to confirm a Moderator called the method
      * @return The new Moderator object
      */
-    public Moderator createMod(Moderator mod, int modId) {
+    public Moderator createMod(Moderator mod, Integer modId) {
 
+        // Check inputs
         checkModId(modId);
+
         // Check request body
-        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect request body for Mod Post (was null) "); }
-        if (mod.getUserId() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect User ID field entered (was 0) "); }
+        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Create Mod Failed. Empty or incorrect request body for Mod Post. (was null) "); }
+        if (mod.getUserId() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Create Mod Failed. Empty or incorrect User ID field entered. (was 0) "); }
 
         // Check user
         User user = userRepository.findById(mod.getUserId());
-        if (user == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "A User does not exist for entered User ID (User was null) "); }
+        if (user == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Create Mod Failed. A User does not exist for entered User ID. (User was null) "); }
 
         // Check filter
-        if (mod.getModFilter() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect ModFilter ID field entered (was 0) "); }
+        if (mod.getModFilter() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Create Mod Failed. Empty or incorrect ModFilter ID field entered. (was 0) "); }
         // TODO: check if filter actually exists
 
         mod.setTask(null);  // No task assigned
@@ -78,25 +81,29 @@ public class ModeratorService {
 
 
     /**
-     * Get a list of all current moderators
-     * @return A list of all moderators
+     * Get a list of all current Moderators
+     * @return A list of all Moderators
      */
-    public List<Moderator> listAllMods(int modId) {
-        checkModId(modId);
+    public List<Moderator> listAllMods(Integer modId) {
+        checkModId(modId);  // Check input
         return moderatorRepository.findAll();
     }
 
 
     /**
-     * Find and return a moderator by a modId
-     * @param id ID of the moderator object wanting to get
+     * Find and return a Moderator by a modId
+     * @param id ID of the Moderator object wanting to get
+     * @param modId ID of the Moderator calling this method
      * @return A Moderator object with the entered ID
      */
-    public Moderator getModById(int id, int modId) {
-        checkModId(modId);
+    public Moderator getModById(Integer id, Integer modId) {
 
-        if (id == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect Mod ID entered (was 0) "); }
-        Moderator mod = moderatorRepository.findById(id);
+        // Check inputs
+        checkModId(modId);
+        checkModId(id);
+
+        // Get Moderator
+        Moderator mod = moderatorRepository.findById((int)id);
         if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "A Moderator does not exist for entered Mod ID (Mod was null) "); }
 
         return mod;
@@ -106,11 +113,16 @@ public class ModeratorService {
     /**
      * Find and return a Moderator by a userId
      * @param userId ID of the User object inside the Moderator object
+     * @param modId ID of the Moderator calling this method
      * @return A Moderator object with the entered userId
      */
-    public Moderator getModByUserId(int userId, int modId) {
+    public Moderator getModByUserId(int userId, Integer modId) {
+
+        // Check inputs
         checkModId(modId);
         if (userId == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect User ID field entered (was 0) "); }
+
+        // Get mod
         Moderator mod = moderatorRepository.findByUser_id(userId);
         if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "A Moderator does not exist for entered User ID (User was null) "); }
 
@@ -120,13 +132,18 @@ public class ModeratorService {
 
     /**
      * Change the assigned filter of a Moderator
-     * @param body Request Body holding necessary fields to change filter of a moderator
+     * @param body Request Body holding necessary fields to change filter of a Moderator
+     * @param modId ID of the Moderator calling this method
      */
-    public void changeFilter(Moderator body, int modId) {
+    public void changeFilter(Moderator body, Integer modId) {
+
+        // Check inputs
         checkModId(modId);
         if (body == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect request body (was null) "); }
         if (body.getModFilter() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect ModFilter ID field entered (was 0) "); }
         if (body.getId() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect Mod ID field entered (was 0) "); }
+
+        // Find and Check if Mod exists
         Moderator mod = moderatorRepository.findById(body.getId());
         if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "A Moderator does not exist for entered Mod ID (Mod was null) "); }
 
@@ -137,16 +154,18 @@ public class ModeratorService {
     }
 
 
-    // TODO:
-    public Moderator assignTask(Moderator body, int modId) {
+    /**
+     *
+     * @param modId ID of the moderator calling this method and being assigned a task
+     * @return New Moderator object after assigning a task
+     */
+    public Moderator assignTask(Integer modId) {
 
         // Check inputs
         checkModId(modId);
-        if (body == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Assign Moderator a Task Failed. Empty or incorrect request body. (was null) "); }
-        if (body.getId() <= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Assign Moderator a Task Failed. Moderator ID Invalid. (was 0 or negative) "); }
 
         // Grab mod from Database
-        Moderator mod = moderatorRepository.findById(body.getId());
+        Moderator mod = moderatorRepository.findById((int)modId);
         if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Assign Moderator a Task Failed. Moderator Does Not Exist for Entered Mod ID (Mod object from database was null) "); }
 
         // Check if mod already has a task
@@ -170,14 +189,16 @@ public class ModeratorService {
 
     // Delete task from ModeratorTask Table
     @Transactional
-    public void deleteTask(int id, int modId) {
+    public void deleteTask(Integer modId) {
 
         // Check Inputs
         checkModId(modId);
-        if (id <= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Complete Task. Empty or incorrect request body. (was null) "); }
-        Moderator mod = moderatorRepository.findById(id);
+
+        // Get Mod
+        Moderator mod = moderatorRepository.findById((int)modId);
         if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Complete Task. Moderator does not exist for the Mod ID entered. (was null) "); }
 
+        // Get Task
         ModeratorTask task = mod.getTask();
         if (task == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Complete Task. Moderator does not have an assigned task. (was null) "); }
         int taskId = task.getId();
@@ -197,13 +218,13 @@ public class ModeratorService {
 
     // Remove a Moderator from the Moderator Table
     @Transactional
-    public void removeModerator(int id, int modId) {
+    public void removeModerator(Integer id, Integer modId) {
 
         // Check inputs
         checkModId(modId);
         if (id <= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Remove Moderator. ID of Moderator to be removed is invalid. (was 0 or negative) "); }
 
-        Moderator mod = moderatorRepository.findById(id);
+        Moderator mod = moderatorRepository.findById((int)id);
         if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Remove Moderator. Moderator does not exist for the Mod ID entered. (was null) "); }
 
         User user = mod.getUser();
@@ -238,8 +259,9 @@ public class ModeratorService {
     // Helper Methods
 
     // Check if entered moderator ID exists inside the Moderator Table
-    private void checkModId(int modId) {
-        boolean modExists = moderatorRepository.existsById(modId);  // True if mod exists, else false
+    private void checkModId(Integer modId) {
+        if ((modId == null) || (modId < 0)) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "CheckModId Failed. Empty Moderator ID field. (was null or negative) "); }
+        boolean modExists = moderatorRepository.existsById((int)modId);  // True if mod exists, else false
         if (modExists) {
             return;
         } else {

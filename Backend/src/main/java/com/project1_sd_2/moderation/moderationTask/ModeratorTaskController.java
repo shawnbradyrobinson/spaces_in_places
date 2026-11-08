@@ -52,8 +52,8 @@ public class ModeratorTaskController {
      */
     @Operation(summary = "Get all tasks in Moderation Queue")
     @GetMapping(path = "/moderatorTasks")
-    List<ModeratorTask> getAllTasks() {
-        return taskService.getAll();
+    List<ModeratorTask> getAllTasks(@PathVariable Integer modId) {
+        return taskService.getAll(modId);
     }
 
     /**

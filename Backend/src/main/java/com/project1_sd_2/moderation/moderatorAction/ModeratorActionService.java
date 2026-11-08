@@ -14,6 +14,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Stack;
+
 @Service
 public class ModeratorActionService {
 
@@ -51,6 +55,72 @@ public class ModeratorActionService {
         return note;
     }
 
+    /**
+     * Get list containing the chat and all it's parents
+     * @param noteId ID of the reported note
+     * @param modId ID of the Mod calling this method
+     * @return A list of Notes connecting the Root of the note tree and the reported note
+     */
+    public List<Note> getTopNoteTree(Integer noteId, int modId) {
+
+        // Check inputs
+        checkModId(modId);
+        if ( (noteId == null) || (noteId <= 0) ) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get Note Tree. Invalid Note ID. (was null, 0, or negative)"); }
+
+        // Get Note
+        Note note = noteRepository.findById((int)noteId);
+        if (note == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Get Note Tree. Failed to get Note from Note ID. (Note note was null)"); }
+
+        // Create List to fill and return
+        List<Note> noteTree = new ArrayList<>();
+
+
+        // First go up tree
+        Stack<Note> noteStack = new Stack<>();  // Use a stack to add objects to list from root down
+
+        Note currentNote = note;    // Create another note for stack. Don't want to lose entered note
+
+        while (currentNote.getParentId() != null) {
+            int nextNoteId = currentNote.getParentId();     // Get Parent Note ID
+            currentNote = noteRepository.findById(nextNoteId);  // Get Parent Note
+            noteStack.push(currentNote);    // Add Parent Note to stack
+        }
+        while (noteStack.empty() == false) {
+            noteTree.add(noteStack.pop());  // First element of list is top element in stack (the root)
+        }
+
+        return noteTree;
+    }
+
+
+//    /**
+//     *
+//     * @param noteId ID of the reported note
+//     * @param modId ID of the Mod calling this method
+//     * @return Return a list of Notes connecting the Root Note and Reported Note, AND ALL Notes in subtree starting at the Reported Note
+//     */
+//    public List<Note> getNoteTree(Integer noteId, int modId) {
+//
+//        // Get Top of Note Tree
+//        List<Note> noteTree = getTopNoteTree(noteId, modId);
+//
+//        // Get Bottom of Note Tree
+//
+//        List<Note> childNoteTree = getChildNoteTree(noteId);
+////        int childNoteId = noteId;
+////        while ( (noteRepository.findFirstByParentId(childNoteId) != null)
+//
+//        return noteTree;
+//    }
+//
+//
+//    // helper method
+//    List<Note> getChildNoteTree(int noteId) {
+//        List<Note> childNoteTree
+//
+//
+//
+//    }
 
     // Get a single Chat
     public Chat getChat(int chatId, int modId) {
@@ -123,13 +193,14 @@ public class ModeratorActionService {
 
     // Totally not duplicate code
     // Check if entered moderator ID exists inside the Moderator Table
-    private void checkModId(int modId) {
+    private void checkModId(Integer modId) {
+
+        if ((modId == null) || (modId < 0)) { throw new ResponseStatusException(HttpStatus.FORBIDDEN, "ACCESS DENIED\nREASON: Entered ID Does Not Have Moderator Privileges");}
+
         boolean modExists = moderatorRepository.existsById(modId);  // True if mod exists, else false
-        if (modExists) {
-            return;
-        } else {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "ACCESS DENIED\nREASON: Entered ID Does Not Have Moderator Privileges");
-        }
+
+        if (modExists) { return; }
+        else { throw new ResponseStatusException(HttpStatus.FORBIDDEN, "ACCESS DENIED\nREASON: Entered ID Does Not Have Moderator Privileges"); }
     }
 
 

@@ -5,6 +5,8 @@ import com.project1_sd_2.pin.dynamicPins.chat.Chat;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 //import jakarta.servlet.http.HttpSession;
 
 
@@ -65,6 +67,17 @@ public class ModerationActionController {
     Note getNote(@PathVariable int noteId, @RequestParam int modId) {
         return modActionService.getNote(noteId, modId);
     }
+
+
+    // Return A list of Notes connecting the Root Noot and Reported Notee
+    @GetMapping(path ="/moderators/noteTree/top/{noteId}/modCheck")
+    List<Note> GetTopNoteTree (@PathVariable Integer noteId, @RequestParam Integer modId) { return modActionService.getTopNoteTree(noteId, modId); }
+
+
+//    // Return a list of Notes connecting the Root Note and Reported Note, AND ALL Notes in subtree starting at the Reported Note
+//    @GetMapping(path ="/moderators/noteTree/{noteId}/modCheck")
+//    List<Note> GetNoteTree (@PathVariable Integer noteId, @RequestParam Integer modId) { return modActionService.getNoteTree(noteId, modId); }
+
 
 
     /**

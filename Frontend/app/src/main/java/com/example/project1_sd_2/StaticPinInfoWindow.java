@@ -43,13 +43,13 @@ public class StaticPinInfoWindow extends InfoWindow {
         View m_view = getView();
         TextView static_pin_title_field = m_view.findViewById(R.id.static_pin_title_text);
         TextView static_pin_description_field = m_view.findViewById(R.id.static_pin_description_text);
-
+        TextView static_pin_subfilter_field = m_view.findViewById(R.id.static_pin_subfilter);
         ImageView edit_icon = m_view.findViewById(R.id.static_pin_editIcon);
         ImageView delete_icon = m_view.findViewById(R.id.static_pin_deleteIcon);
 
         static_pin_title_field.setText(pin.optString("PinName", "pin_fallback"));
-        static_pin_description_field.setText((pin.optString("PinDescription", "description_fallback")));
-
+        static_pin_description_field.setText((pin.optString("PinDescription", "does this change?")));
+        static_pin_subfilter_field.setText((pin.optString("subFilterId", "#fallback")));
 
         edit_icon.setOnClickListener(new View.OnClickListener() {
             @Override

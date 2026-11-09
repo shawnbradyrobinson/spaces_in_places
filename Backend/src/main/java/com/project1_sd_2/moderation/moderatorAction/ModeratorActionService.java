@@ -5,8 +5,10 @@ import com.project1_sd_2.moderation.ModeratorRepository;
 import com.project1_sd_2.moderation.moderationTask.ModeratorTaskRepository;
 import com.project1_sd_2.moderation.moderationTask.ModeratorTaskService;
 import com.project1_sd_2.notes.Note;
+import com.project1_sd_2.notes.NoteController;
 import com.project1_sd_2.notes.NoteRepository;
 import com.project1_sd_2.pin.dynamicPins.chat.Chat;
+import com.project1_sd_2.pin.dynamicPins.chat.ChatController;
 import com.project1_sd_2.pin.dynamicPins.chat.ChatRepository;
 import com.project1_sd_2.user.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,21 +41,27 @@ public class ModeratorActionService {
     @Autowired
     private ModeratorRepository moderatorRepository;
 
+    @Autowired
+    private ChatController chatController;
+
+    @Autowired
+    private NoteController noteController;
 
 
 
     // Get a single note
-    public Note getNote(int noteId, int modId) {
+    public Note getNote(Integer noteId, Integer modId) {
 
         // Check Inputs
         checkModId(modId);
-        if (noteId <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get Note. Invalid Note ID. (was 0 or negative)"); }
+        if ( (noteId == null) || (noteId <= 0) ) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get Note. Invalid Note ID. (was 0 or negative)"); }
 
-        Note note = noteRepository.findById(noteId);
+        Note note = noteRepository.findById((int)noteId);
         if (note == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Get Note. Note does not exist."); }
 
         return note;
     }
+
 
     /**
      * Get list containing the chat and all it's parents
@@ -61,7 +69,7 @@ public class ModeratorActionService {
      * @param modId ID of the Mod calling this method
      * @return A list of Notes connecting the Root of the note tree and the reported note
      */
-    public List<Note> getTopNoteTree(Integer noteId, int modId) {
+    public List<Note> getTopNoteTree(Integer noteId, Integer modId) {
 
         // Check inputs
         checkModId(modId);
@@ -74,18 +82,16 @@ public class ModeratorActionService {
         // Create List to fill and return
         List<Note> noteTree = new ArrayList<>();
 
-
         // First go up tree
         Stack<Note> noteStack = new Stack<>();  // Use a stack to add objects to list from root down
-
         Note currentNote = note;    // Create another note for stack. Don't want to lose entered note
 
         while (currentNote.getParentId() != null) {
+            noteStack.push(currentNote);    // Add Parent Note to stack
             int nextNoteId = currentNote.getParentId();     // Get Parent Note ID
             currentNote = noteRepository.findById(nextNoteId);  // Get Parent Note
-            noteStack.push(currentNote);    // Add Parent Note to stack
         }
-        while (noteStack.empty() == false) {
+        while (!noteStack.empty()) {
             noteTree.add(noteStack.pop());  // First element of list is top element in stack (the root)
         }
 
@@ -93,6 +99,114 @@ public class ModeratorActionService {
     }
 
 
+    // Get a single Chat
+    public Chat getChat(Integer chatId, Integer modId) {
+
+        // Check Inputs
+        checkModId(modId);
+        if ( (chatId == null) || (chatId <= 0) ) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get Chat. Invalid Chat ID. (was 0 or negative)"); }
+
+        // Get Chat from Database
+        Chat chat = chatRepository.findById((int)chatId);
+        if (chat == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Get Chat. Chat does not exist. (was null) "); }
+
+        return chat;
+    }
+
+
+    // Get a list (all) Chats from the lobby of the reported Chat
+    public List<Chat> getChats(Integer chatId, Integer modId) {
+        checkModId(modId);
+        if ( (chatId == null) || (chatId <= 0) ) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get a List of Chats. Invalid Chat ID. (was 0 or negative)"); }
+        Chat chat = chatRepository.findById((int)chatId);
+        if (chat == null) {throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Get a List of Chats. Chat does not exist. (was null) "); }
+
+        return chatRepository.findAllByLobbyId(chat.getLobbyId());
+    }
+
+
+    // Edit a note
+    Note editNote(Integer noteId, String message, Integer modId) {
+
+        // Check Inputs
+        if ( (noteId == null) || (noteId <= 0) ) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Edit Note. Invalid Note ID. (was 0 or negative)"); }
+        if (message == null || message.isBlank()) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Edit Note. Message is empty or null."); }
+
+        checkModId(modId);
+
+        // Get Note from Database
+        Note note = noteRepository.findById((int)noteId);
+        if (note == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Edit Note. Note does not exist. (was null) "); }
+
+        // Update Note
+        note.setNote(message);
+
+        // Save updated Note to Database
+        noteRepository.save(note);
+        return note;
+    }
+
+
+    // Edit Chat
+    Chat editChat(Integer chatId, String message, Integer modId) {
+
+        // Check Inputs
+        checkModId(modId);
+        if ( (chatId == null) || (chatId <= 0) ) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Edit Chat. Invalid Chat ID. (was 0 or negative)"); }
+        if (message == null || message.isBlank()) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Edit Chat. Message is empty or null."); }
+
+        // Get Chat from Database
+        Chat chat = chatRepository.findById((int)chatId);
+        if (chat == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Edit Chat. Chat does not exist."); }
+
+        // Update Chat
+        chat.setNote(message);
+
+        // Save updated Chat to Database
+        chatRepository.save(chat);
+        return chat;
+    }
+
+
+    // Delete a Chat
+    void deleteChat(Integer chatId, Integer modId) {
+
+        // Check Inputs
+        checkModId(modId);
+        if ( (chatId == null) || (chatId <= 0) ) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Delete Chat. Invalid Chat ID. (was 0 or negative)"); }
+
+        // Get Chat from Database
+        Chat chat = chatRepository.findById((int)chatId);
+        if (chat == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Edit Chat. Chat does not exist."); }
+
+        // Update Chat. Ensure it got deleted
+        chat = chatRepository.findById((int)chatId);
+        chatRepository.flush(); // Immediately complete any pending updates for noteRepository in database
+        if (chat != null) {throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Delete Chat. ChatController.deleteNote returned failure." ); }
+    }
+
+
+    // Delete a Note
+    void deleteNote(Integer noteId, Integer modId) {
+
+        // Check Inputs
+        checkModId(modId);
+        if ( (noteId == null) || (noteId <= 0) ) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Delete Note. Invalid Note ID. (was 0 or negative)"); }
+
+        // Get Chat from Database
+        Note note = noteRepository.findById((int)noteId);
+        if (note == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Delete Note. Note does not exist."); }
+
+        // Update Note. Ensure it got deleted
+        note = noteRepository.findById((int)noteId);
+        noteRepository.flush(); // Immediately complete any pending updates for noteRepository in database
+        if (note != null) {throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Delete Note. NoteController.deleteNote returned failure." ); }
+    }
+
+
+
+
+    // Extra method. Likely to not be used anyway :(
 //    /**
 //     *
 //     * @param noteId ID of the reported note
@@ -107,87 +221,11 @@ public class ModeratorActionService {
 //        // Get Bottom of Note Tree
 //
 //        List<Note> childNoteTree = getChildNoteTree(noteId);
-////        int childNoteId = noteId;
-////        while ( (noteRepository.findFirstByParentId(childNoteId) != null)
+    ////        int childNoteId = noteId;
+    ////        while ( (noteRepository.findFirstByParentId(childNoteId) != null)
 //
 //        return noteTree;
 //    }
-//
-//
-//    // helper method
-//    List<Note> getChildNoteTree(int noteId) {
-//        List<Note> childNoteTree
-//
-//
-//
-//    }
-
-    // Get a single Chat
-    public Chat getChat(int chatId, int modId) {
-
-        // Check Inputs
-        checkModId(modId);
-        if (chatId <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get Chat. Invalid Chat ID. (was 0 or negative)"); }
-
-        // Get Chat from Database
-        Chat chat = chatRepository.findById(chatId);
-        if (chat == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Get Chat. Chat does not exist. (was null) "); }
-
-        return chat;
-    }
-
-
-    // Edit a note
-    Note editNote(int noteId, String message, int modId) {
-
-    // Check Inputs
-    if (noteId <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Edit Note. Invalid Note ID. (was 0 or negative)"); }
-    if (message == null || message.isBlank()) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Edit Note. Message is empty or null."); }
-
-    checkModId(modId);
-
-    // Get Note from Database
-    Note note = noteRepository.findById(noteId);
-    if (note == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Edit Note. Note does not exist. (was null) "); }
-
-    // Update Note
-    note.setNote(message);
-
-    // Save updated Note to Database
-    noteRepository.save(note);
-    return note;
-    }
-
-
-    // Edit Chat
-    Chat editChat(int chatId, String message, int modId) {
-
-        // Check Inputs
-        checkModId(modId);
-        if (chatId <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Edit Chat. Invalid Chat ID. (was 0 or negative)"); }
-        if (message == null || message.isBlank()) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Edit Chat. Message is empty or null."); }
-
-        // Get Chat from Database
-        Chat chat = chatRepository.findById(chatId);
-        if (chat == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Edit Chat. Chat does not exist."); }
-
-        // Update Chat
-        chat.setNote(message);
-
-        // Save updated Chat to Database
-        chatRepository.save(chat);
-        return chat;
-    }
-
-
-
-
-    // TODO: implement other methods
-
-
-
-
-
 
     // Helper Methods
 
@@ -199,9 +237,8 @@ public class ModeratorActionService {
 
         boolean modExists = moderatorRepository.existsById(modId);  // True if mod exists, else false
 
-        if (modExists) { return; }
+        if (modExists) { }  // nop
         else { throw new ResponseStatusException(HttpStatus.FORBIDDEN, "ACCESS DENIED\nREASON: Entered ID Does Not Have Moderator Privileges"); }
     }
-
 
 }

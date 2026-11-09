@@ -9,6 +9,8 @@ import java.util.List;
 
 /**
  * Gives the Pin table access to the database.
+ * @author Marian Eluszkiewicz
+ * @author Isaiah Pridie
  */
 public interface PinRepository extends JpaRepository<Pin, Integer> {
 

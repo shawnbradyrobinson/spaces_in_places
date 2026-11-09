@@ -47,7 +47,6 @@ public class ModerationActionController {
         // Delete Chat
 
         // Delete User
-        // TODO: update code for checking dependencies for deleting users
 
 
     // L        (list)
@@ -69,15 +68,25 @@ public class ModerationActionController {
     }
 
 
-    // Return A list of Notes connecting the Root Noot and Reported Notee
+    /**
+     * Return a list of Notes connecting the Root Note and Reported Note
+     * @param noteId ID of the Reported Note
+     * @param modId ID of the Moderator Requesting the list of Notes
+     * @return A list of Notes connecting the Root Note and Reported Note
+     */
     @GetMapping(path ="/moderators/noteTree/top/{noteId}/modCheck")
     List<Note> GetTopNoteTree (@PathVariable Integer noteId, @RequestParam Integer modId) { return modActionService.getTopNoteTree(noteId, modId); }
 
 
-//    // Return a list of Notes connecting the Root Note and Reported Note, AND ALL Notes in subtree starting at the Reported Note
+
+//    /**
+//     * Return a list of Notes connecting the Root Note and Reported Note, AND ALL Notes in subtree starting at the Reported Note
+//     * @param noteId ID of the Reported Note
+//     * @param modId ID of the Moderator Requesting the list of Notes
+//     * @return A list of Notes connecting the Root Note and Reported Note AND entire subtree of Notes starting the Reported Note
+//     */
 //    @GetMapping(path ="/moderators/noteTree/{noteId}/modCheck")
 //    List<Note> GetNoteTree (@PathVariable Integer noteId, @RequestParam Integer modId) { return modActionService.getNoteTree(noteId, modId); }
-
 
 
     /**
@@ -87,9 +96,17 @@ public class ModerationActionController {
      * @return Chat object
      */
     @GetMapping(path ="/moderators/chats/{chatId}/modCheck")
-    Chat getChat(@PathVariable int chatId, @RequestParam int modId) {
-        return modActionService.getChat(chatId, modId);
-    }
+    Chat getChat(@PathVariable Integer chatId, @RequestParam Integer modId) { return modActionService.getChat(chatId, modId); }
+
+
+    /**
+     * Get a list of Chats
+     * @param chatId ID of reported Chat
+     * @param modId ID of the moderator requesting the Chats
+     * @return A list of Chat objects. Pull list from all Chats sent in the same lobby as the reported Chat
+     */
+    @GetMapping(path = "/moderators/chats/all/{chatId}/modCheck")
+    List<Chat> getChats(@PathVariable Integer chatId, @RequestParam Integer modId) { return modActionService.getChats(chatId, modId); }
 
 
     /**
@@ -100,7 +117,7 @@ public class ModerationActionController {
      * @return Updated Note
      */
     @PatchMapping(path = "/moderators/notes/{noteId}/modCheck")
-    Note editNote(@PathVariable int noteId, @RequestBody String message, @RequestParam int modId) {
+    Note editNote(@PathVariable Integer noteId, @RequestBody String message, @RequestParam Integer modId) {
         return modActionService.editNote(noteId, message, modId);
     }
 
@@ -112,26 +129,27 @@ public class ModerationActionController {
      * @param modId ID of the Moderator
      * @return Updated Chat
      */
-    @PatchMapping(path = "/moderationActions/chats/{chatId}/modCheck")
-    Chat editChat(@PathVariable int chatId, @RequestBody String message, @RequestParam int modId) {
+    @PatchMapping(path = "/moderators/chats/{chatId}/modCheck")
+    Chat editChat(@PathVariable Integer chatId, @RequestBody String message, @RequestParam Integer modId) {
         return modActionService.editChat(chatId, message, modId);
     }
 
 
+    /**
+     * Delete a Chat
+     * @param chatId ID of the Chat to be deleted
+     * @param modId ID of the Mod calling this method
+     */
+    @DeleteMapping(path = "/moderators/chats/{chatId}/modCheck")
+    void deleteChat(@PathVariable Integer chatId, @RequestParam Integer modId) { modActionService.deleteChat(chatId, modId); }
 
-    // TODO: Implement other methods
 
-
-
-
-
-
-
+    /**
+     * Delete a Note
+     * @param noteId ID of the Note to be deleted
+     * @param modId ID of the Mod calling this method
+     */
+    @DeleteMapping(path = "/moderators/notes/{noteId}/modCheck")
+    void deleteNote(@PathVariable Integer noteId, @RequestParam Integer modId) { modActionService.deleteNote(noteId, modId); }
 
 }
-
-
-
-
-
-

@@ -38,6 +38,8 @@ import org.springframework.web.bind.annotation.*;
 
 /**
  * Handles requests involving pins.
+ * @author Marian Eluszkiewicz
+ * @author Isaiah Pridie
  */
 @RestController
 public class PinController {

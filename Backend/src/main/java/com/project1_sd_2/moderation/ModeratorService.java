@@ -222,7 +222,7 @@ public class ModeratorService {
 
         // Check inputs
         checkModId(modId);
-        if (id <= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Remove Moderator. ID of Moderator to be removed is invalid. (was 0 or negative) "); }
+        if ( (id == null) || (id <= 0) ) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Remove Moderator. ID of Moderator to be removed is invalid. (was 0 or negative) "); }
 
         Moderator mod = moderatorRepository.findById((int)id);
         if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Remove Moderator. Moderator does not exist for the Mod ID entered. (was null) "); }
@@ -248,7 +248,32 @@ public class ModeratorService {
         userRepository.save(user);
     }
 
-
+//    // Extremely unsafe method. Comment out after done.
+//    // Use for putting first mod into moderator table (for testing)
+//    Moderator createOriginalMod(Moderator mod) {
+//
+//        // Check request body
+//        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect request body for Mod Post (was null) "); }
+//        if (mod.getUserId() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect User ID field entered (was 0) "); }
+//
+//        // Check user
+//        User user = userRepository.findById(mod.getUserId());
+//        if (user == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "A User does not exist for entered User ID (User was null) "); }
+//
+//        // Check filter
+//        if (mod.getModFilter() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect ModFilter ID field entered (was 0) "); }
+//        // TODO: check if filter actually exists
+//
+//        mod.setTask(null);  // No task assigned
+//        mod.setUser(user);  // Lock in user
+//
+//        // Update and save user type status
+//        user.setUserType('M');
+//        userRepository.save(user);
+//
+//        moderatorRepository.save(mod);
+//        return mod;
+//    }
 
 
 

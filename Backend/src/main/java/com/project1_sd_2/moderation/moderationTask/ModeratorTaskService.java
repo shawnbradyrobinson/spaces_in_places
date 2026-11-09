@@ -148,7 +148,7 @@ public class ModeratorTaskService {
         if (VALID_FILTERS.contains(filterId)) {  // if filter ID is valid
             return;
         } else { // Throw exception
-            throw new IllegalArgumentException("Invalid Filter ID Entered: " + filterId);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid Filter ID Entered: " + filterId);
 
         }
     }

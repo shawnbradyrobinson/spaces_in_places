@@ -14,6 +14,7 @@ import com.project1_sd_2.pin.dynamicPins.*;
  *   - title
  *   - public or invite only setting
  *
+ * @author Isaiah Pridie
  */
 
 @Entity

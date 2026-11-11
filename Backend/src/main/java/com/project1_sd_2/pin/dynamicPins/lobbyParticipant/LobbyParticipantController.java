@@ -215,7 +215,10 @@ public class LobbyParticipantController {
         newLobby.setParticipantCount(newLobby.getParticipantCount() + 1);
         oldLobby.setParticipantCount(oldLobby.getParticipantCount() - 1);
 
+        // Remove User from old Lobby
+        deleteUserFromLobby((int)userId);
         lobbyUser.setLobby(newLobby);
+
         lobbyParticipantRepository.save(lobbyUser);
         lobbyRepository.save(oldLobby);
         lobbyRepository.save(newLobby);

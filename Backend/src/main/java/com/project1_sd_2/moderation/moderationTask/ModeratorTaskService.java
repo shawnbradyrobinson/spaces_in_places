@@ -1,5 +1,6 @@
 package com.project1_sd_2.moderation.moderationTask;
 
+import com.project1_sd_2.moderation.ModeratorRepository;
 import com.project1_sd_2.notes.NoteRepository;
 import com.project1_sd_2.pin.dynamicPins.chat.ChatRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +26,9 @@ public class ModeratorTaskService {
     @Autowired
     ChatRepository chatRepository;
 
+    @Autowired
+    ModeratorRepository modRepository;
+
     // Existing (Hard Coded) filter IDs. Use this to check input filter ID for methods that need it.
     private static final Set<Integer> VALID_FILTERS = Set.of(1,2,3,4);
 
@@ -35,7 +39,6 @@ public class ModeratorTaskService {
         if (task.getFilterId() == 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Filter ID is missing from input or not formatted correctly"); }
         checkFilter(task.getFilterId());
         if (task.getObjectType() == null) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Object Type is missing from input or not formatted correctly"); }
-            // If an enum entered does not exist, spring boot (allegedly, according to Mr. Chat) automatically throws a 400 BAD_REQUEST exception
         if (task.getObjectId() == 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Object ID field is is missing from input or not formatted correctly"); }
 
         // Check if inputs exist in database
@@ -63,13 +66,15 @@ public class ModeratorTaskService {
 
 
     // Get all tasks
-    List<ModeratorTask> getAll() {
+    List<ModeratorTask> getAll(Integer modId) {
+
+        checkModId(modId); // Check that a Mod is calling this method
         return taskRepository.findAll();
     }
 
 
     // Get next task in queue (by Filter ID)    (also make sure they are queued and not assigned).
-    ModeratorTask getNextTask(int filterId) {
+    public ModeratorTask getNextTask(int filterId) {
 
         // Check input fields
         if (filterId == 0) {
@@ -137,18 +142,26 @@ public class ModeratorTaskService {
 
 
 
-
     // Helper Methods
-
 
     private static void checkFilter(int filterId) {
         if (VALID_FILTERS.contains(filterId)) {  // if filter ID is valid
             return;
         } else { // Throw exception
-            throw new IllegalArgumentException("Invalid Filter ID Entered: " + filterId);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid Filter ID Entered: " + filterId);
 
         }
     }
 
+    // Check if entered moderator ID exists inside the Moderator Table
+    private void checkModId(Integer modId) {
+        if ( (modId == null) || (modId < 0)) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "CheckModId Failed. Empty Moderator ID field. (was null or negative) "); }
+        boolean modExists = modRepository.existsById((int)modId);  // True if mod exists, else false
+        if (modExists) {
+            return;
+        } else {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "ACCESS DENIED\nREASON: Entered ID Does Not Have Moderator Privileges");
+        }
+    }
 
 }

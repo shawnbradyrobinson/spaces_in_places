@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/*
+/**
 I need to:
     Make a way for LobbyController to easily get #Users in a Lobby
 
@@ -25,6 +25,8 @@ What this controller needs to do:
   - What does post need?
     - Need userId to get user
     - Need LobbyId that user is a part of
+
+    @author Isaiah Pridie
  */
 
 @RestController

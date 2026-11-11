@@ -12,6 +12,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * Lobby used for Dynamic Pins to hold chat features
+ *  - Tracks:
+ *    - Current number of participants
+ *    - Maximum Participant Count
+ *    - Holds if Lobby is Invite Only
+ * @author Isaiah Pridie
+ */
 
 @RestController
 public class LobbyController {

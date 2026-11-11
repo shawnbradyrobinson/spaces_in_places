@@ -11,6 +11,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * Class Used for controlling functionality of a Dynamic Pin
+ * @author Isaiah Pridie
+ */
 
 @RestController
 public class DynamicPinController {

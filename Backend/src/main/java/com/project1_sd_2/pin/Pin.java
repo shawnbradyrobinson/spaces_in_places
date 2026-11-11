@@ -16,6 +16,8 @@ import java.time.LocalDateTime;
 
 /**
  * Represents a pin placed on the map.
+ * @author Marian Eluszkiewicz
+ * @author Isaiah Pridie
  */
 // DO NOT TOUCH THE INHERITANCE
 @Entity

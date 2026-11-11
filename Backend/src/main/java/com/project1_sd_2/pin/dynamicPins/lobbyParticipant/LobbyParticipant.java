@@ -14,7 +14,9 @@ import com.project1_sd_2.notes.*;
 /**
  * This Table tracks who is in what Lobby.
  * This is needed to see who is in your lobby AND to get # users in a lobby.
+ * @author Isaiah Pridie
  */
+
 @Entity
 public class LobbyParticipant {
 

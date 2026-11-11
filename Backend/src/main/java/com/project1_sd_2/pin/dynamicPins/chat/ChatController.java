@@ -16,9 +16,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.util.List;
 
+/**
+ * Class used to control functionality of chats
+ * 
+ * @author Isaiah Pridie
+ */
 
 @RestController
 public class ChatController {
@@ -235,7 +239,7 @@ public class ChatController {
      */
     @Operation(summary = "Delete a Chat.")
     @DeleteMapping(path = "/chats/{chatId}")
-    String deleteChat(@PathVariable int chatId) {
+    public String deleteChat(@PathVariable int chatId) {    // Needs to be public so service classes can call it
         if (chatId <= 0) {
 //          return failureChatIdDNE;
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Delete Chat. Chat ID is not recognized. (was 0 or negative) " );
@@ -243,15 +247,13 @@ public class ChatController {
 
         Chat chat = chatRepository.findById(chatId);
         if (chat == null) {
-//          return failureChatDNE;
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Delete Chat. No Existing Chat has the entered Chat ID. (was null) " );
         }
 
         // Check if chat to be deleted is in the moderation queue
         ModeratorTask task = modTaskRepository.findByObjectTypeAndObjectId(ModeratorTask.ObjectType.CHAT, chatId);
         if (task != null) { // If there is a task for it inside the queue
-            // Delete task
-        modTaskService.deleteTask(task.getId());
+            modTaskService.deleteTask(task.getId());
         }
 
         chatRepository.deleteById(chatId);

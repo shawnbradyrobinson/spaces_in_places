@@ -56,6 +56,10 @@ public class NoteController {
     private static final String failure = "{\"message\":\"failure\"}";
     private static final String failureUserId = "{\"message\":\"failure1\",\"reason\":\"userId_is_null\"}";
 
+    private static final String failureUserIdNote1 = "{\"message\":\"failure2\",\"reason\":\"Note ID not found\"}";
+    private static final String failureUserIdNote2 = "{\"message\":\"failure2\",\"reason\":\"Note not found\"}";
+
+
     // @RequestParam and other request information:
     // https://blog.masteringbackend.com/mastering-path-variable-in-spring-boot
 
@@ -192,7 +196,9 @@ public class NoteController {
     @Operation(summary = "Flag a note to be moderated. Flagged object will be added to moderation queue.")
     @PatchMapping(path = "/notes/flag/{id}")
     String flagNote(@PathVariable int id) {
-        if (id <= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Flagging a Note Failed. Note ID does not exist. (was 0 or negative) "); }
+        if (id <= 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Flagging a Note Failed. Note ID does not exist. (was 0 or negative) ");
+        }
 
         Note note = noteRepository.findById(id);
         if (note == null) {
@@ -217,11 +223,11 @@ public class NoteController {
 
                 // Get Pin By Note ID
                 Pin pin = pinRepository.findByNote_Id(rootNoteId);
-                if (pin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Flagging a Note Failed. Pin of Note does not exist. (was null) "); }
+                if (pin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Flagging a Note Failed. Pin of Note does not exist. (was null). Root Note ID: " + rootNoteId); }
 
                 // Get Pin FilterID
                 int filterId = pin.getFilterId();
-                if (filterId <= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Flagging a Note Failed. FilterID of Pin of Note does not exist. (was 0 or negative) "); }
+                if (filterId <= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Flagging a Note Failed. FilterID of Pin of Note does not exist. (was 0 or negative). Filter ID: " + filterId); }
 
                 // Set filterId
                 task.setFilterId(filterId);

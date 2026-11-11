@@ -15,9 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * THIS IS A GENERAL CONTROLLER
- *  DO NOT USE!!!
- *  MAKE INDIVIDUAL CONTROLLERS FOR [SIGN UP] AND [LOG IN]
- *  THIS WILL SUPPORT METHODS THAT ARE NOT EXPLICITLY [SIGN UP] and [LOG IN]
+ * THIS WILL SUPPORT METHODS THAT ARE NOT EXPLICITLY [SIGN UP] and [LOG IN]
  *
  * @author Isaiah Pridie
  */
@@ -131,15 +129,12 @@ public class UserController {
         if (user == null) { return failure; }
         if (user.getUserType() == 'D')   {return failureDeleted;}
 
-        // Check if there are objects that depend on this user (i.e. a pin, note, etc.)
-            // If so do the following:
-        if (false) {    // TODO    // For now skip and delete user
+        // Reguardless of if something depends on the user, mark as deleted by changing fields
             user.setName("[deleted]");
             user.setPassword(null);
-            user.setEmail(null);
+            // user.setEmail(null);     // Keep email in case user tries to sign up again with same email
             user.setUserType('D');
             userRepository.save(user);  // Save changes to user
-        } else { userRepository.deleteById(id); }   // If no dependency, delete user
 
         return success;
     }

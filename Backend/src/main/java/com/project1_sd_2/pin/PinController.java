@@ -28,13 +28,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
-// TODO: Look into try,catch and returning null + declarative rollbacks
-// https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative-rolling-back.html
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
-// TODO: Look into try, catch and returning null + declarative rollbacks
-// https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
 
 /**
  * Handles requests involving pins.
@@ -88,6 +84,18 @@ public class PinController {
     List<Pin> getAllPins() {
         return pinRepository.findAll();
     }
+
+
+    /**
+     * Get ALL non-expired pins
+     * @return A list of pins that are not expired
+     */
+    @Operation(summary = "Get ALL non-expired pins")
+    @GetMapping(path = "/pins/live")
+    List<Pin> getAllNonExpiredPins() {
+        return pinRepository.findByExpirationTimeAfter(LocalDateTime.now());
+    }
+
 
     /**
      * Get a specific pin.

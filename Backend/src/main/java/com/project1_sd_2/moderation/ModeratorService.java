@@ -58,7 +58,7 @@ public class ModeratorService {
 
         // Check request body
         if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Create Mod Failed. Empty or incorrect request body for Mod Post. (was null) "); }
-        if (mod.getUserId() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Create Mod Failed. Empty or incorrect User ID field entered. (was 0) "); }
+        if (mod.getUserId() < 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Create Mod Failed. Empty or incorrect User ID field entered. (was 0) "); }
 
         // Check user
         User user = userRepository.findById(mod.getUserId());
@@ -116,11 +116,11 @@ public class ModeratorService {
      * @param modId ID of the Moderator calling this method
      * @return A Moderator object with the entered userId
      */
-    public Moderator getModByUserId(int userId, Integer modId) {
+    public Moderator getModByUserId(Integer userId, Integer modId) {
 
         // Check inputs
         checkModId(modId);
-        if (userId == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect User ID field entered (was 0) "); }
+        if ( (userId == null) || (userId < 0) ) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Empty or incorrect User ID field entered (was 0) "); }
 
         // Get mod
         Moderator mod = moderatorRepository.findByUser_id(userId);

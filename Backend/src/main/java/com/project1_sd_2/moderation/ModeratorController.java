@@ -142,7 +142,7 @@ public class ModeratorController {
     Moderator changeTask(@PathVariable Integer modId) { return modService.assignTask(modId); }
 
 
-    // Mark a Moderators task as completed (delete/resolve task)
+    // Mark a Moderators task as completed/finished/resolved (delete/resolve task)
     @DeleteMapping(path = "/moderators/resolveTask/mod/{modId}")
     void finishTask(@PathVariable Integer modId) { modService.deleteTask(modId); }
 

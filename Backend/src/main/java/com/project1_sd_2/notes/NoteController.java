@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 // import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import com.project1_sd_2.user.UserRepository;
@@ -54,10 +55,6 @@ public class NoteController {
 
     private static final String success = "{\"message\":\"success\"}";
     private static final String failure = "{\"message\":\"failure\"}";
-    private static final String failureUserId = "{\"message\":\"failure1\",\"reason\":\"userId_is_null\"}";
-
-    private static final String failureUserIdNote1 = "{\"message\":\"failure2\",\"reason\":\"Note ID not found\"}";
-    private static final String failureUserIdNote2 = "{\"message\":\"failure2\",\"reason\":\"Note not found\"}";
 
 
     // @RequestParam and other request information:
@@ -80,25 +77,23 @@ public class NoteController {
         "note": "Enter note here"
         }
      */
+    @Transactional
     @Operation(summary = "Create a new note")
     @PostMapping(path = {"/notes"})
-    public String createNote(@RequestBody Note note/*, HttpSession userSession*/) {     // Public so dynamicPin Class can see it
+    public String createNote(@RequestBody Note note) {     // Public so dynamicPin Class can see it
 
-        // Get user from login. Also ensure a user is using their account
-//        Integer userId = (Integer) userSession.getAttribute("keepUserId");      // Yells at me until I make and cast it to Integer
-//        if (userId == null) { return failureUserSession; }     // Make sure userSession is still valid
-//        User user = userRepository.findById(userId).orElse(null);    // Had to ".orElse(null)" to get error to go again. User cannot be null
-//        if (user == null) { return failure2; }
+        if (note == null) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Create New Note. Note Input Field is Empty (was null). " ); }
 
         User user;
-        Integer userId = (Integer)note.getUser().getId();    // Pull user out of the sent note objects
-        if (userId > 0) { user = userRepository.findById((int)userId); } else { return failureUserId; }
+        int userId = (Integer)note.getUser().getId();    // Pull User out of Note
+        if (userId < 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Create New Note. User Id is not valid (was null or 0). " ); }
+        user = userRepository.findById(userId);
 
-
-        // Check if parent note exists
-        if (note.getParentId() != null) { // If a non-null noteId was passed in
-            if (noteRepository.findById(note.getParentId()).isEmpty()) {   // If noteId does not exist in database
-                return failure;
+        // Check if parent note exists  --> Ensure Note Tree Structure does not become broken
+        if (note.getParentId() != null) { // If not a Root Note, check if Parent Note exists  (Check if parent ID is null)
+            Note parentNote = noteRepository.findById((int)note.getParentId());
+            if (parentNote == null) {   // If noteId does not exist in database
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Create New Note. Parent Note does not exist for the found Parent Note ID. (AKA the note that is being responded to is not in the Database). (Parent Note was null). " );
             }
         }
 

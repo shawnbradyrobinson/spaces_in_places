@@ -156,11 +156,11 @@ public class LobbyController {
 
 
     /**
-     * Get Lobby User Capacity
-     * @param lobbyId ID of the Lobby to get the User Capacity from
+     * Get Lobby Capacity
+     * @param lobbyId ID of the Lobby to get the Capacity from
      * @return Integer giving the capacity of User for the Lobby
      */
-    @Operation(summary = "Get Lobby User Capacity")
+    @Operation(summary = "Get Lobby Capacity")
     @GetMapping(path = "/lobby/{lobbyId}/participantCap")
     int getLobbyCapacity(@PathVariable Integer lobbyId) {
         if ( (lobbyId == null) || (lobbyId <= 0) ) {

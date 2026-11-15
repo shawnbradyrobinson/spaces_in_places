@@ -17,6 +17,7 @@ import com.project1_sd_2.pin.Pin;
  */
 
 @Entity
+@Inheritance(strategy = InheritanceType.JOINED)
 public class DynamicPin extends Pin {
 
     // Inherited @Id

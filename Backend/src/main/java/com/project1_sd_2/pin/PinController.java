@@ -231,7 +231,6 @@ public class PinController {
             String dynamicPin = dynamicPinController.deleteDynamicPin(id);
             return dynamicPin;
         }
-
         // Get Note
         Note note = noteRepository.findById(pin.getNote().getId());
 

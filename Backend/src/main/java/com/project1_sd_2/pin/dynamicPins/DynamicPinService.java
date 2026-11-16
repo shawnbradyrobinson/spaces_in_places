@@ -4,7 +4,6 @@ package com.project1_sd_2.pin.dynamicPins;
 import com.project1_sd_2.notes.Note;
 import com.project1_sd_2.notes.NoteController;
 import com.project1_sd_2.notes.NoteRepository;
-import com.project1_sd_2.pin.Pin;
 import com.project1_sd_2.pin.dynamicPins.gamePin.GamePin;
 import com.project1_sd_2.pin.dynamicPins.gamePin.GamePinRepository;
 import com.project1_sd_2.pin.dynamicPins.lobby.Lobby;
@@ -14,12 +13,16 @@ import com.project1_sd_2.user.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.net.http.HttpResponse;
 import java.time.LocalDateTime;
 import java.util.List;
+
+/**
+ * Service Class for Dynamic Pin and descendents of Dynamic Pin (only Game Pin currently)
+ *
+ * @author Isaiah Pridie
+ */
 
 @Service
 public class DynamicPinService {
@@ -77,13 +80,15 @@ public class DynamicPinService {
 
     // Update a Dynamic Pin
     public DynamicPin putDynamicPin(int id, DynamicPin newDynPin) {
+        if (id <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Update Dynamic Pin. Dynamic Pin ID is Invalid. (was negative or 0). " ); }
+
         DynamicPin dynPin = dynamicPinRepository.findById(id);
         if (dynPin == null) { return null; }
 
         // dynPin.setExpirationTime(newDynPin.getExpirationTime());
         // IMPORTANT: USE OLD EXPIRATION TIME AS A BASE. NEW EXPIRATION TIME IS CHANGING THE OLD EXPIRATION TIME
         LocalDateTime newExpTime = changeTime(dynPin.getExpirationTime(), newDynPin.getDuration());
-        if (LocalDateTime.now().isAfter(newExpTime)) { return /*failureExpirationTimePastCurrent*/ null; }
+        if (LocalDateTime.now().isAfter(newExpTime)) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Update Dynamic Pin. Duration is bad. Current Time is past Expiration Time." ); }
 
         dynPin.setExpirationTime(newExpTime);   // Save the expiration time
         dynPin.setPinName(newDynPin.getPinName());
@@ -102,7 +107,7 @@ public class DynamicPinService {
 
         // Get Dynamic Pin
         DynamicPin dPin = dynamicPinRepository.findById(id);
-        if (dPin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Delete Dynamic Pin. Dynamic Pin does not exist for the provided Dynamic Pin ID. (was null). " ); }
+        if (dPin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Update Dynamic Pin.  (was null). " ); }
 
         checkInputs(dPin, "Delete", "Chat");
 
@@ -129,8 +134,6 @@ public class DynamicPinService {
     } // end Delete method
 
     // endregion DynamicPin
-
-
 
 
     // region GamePin
@@ -181,8 +184,6 @@ public class DynamicPinService {
     }
 
 
-
-
     // Delete A Game Pin
     public String deleteGamePin(int id) {
 
@@ -210,6 +211,8 @@ public class DynamicPinService {
         // Delete Lobby
         String lobbyString = lobbyController.deleteLobby(lobby.getId());
         if (!lobbyString.equals(success)) { throw new ResponseStatusException(HttpStatus.CONFLICT, "Failed to Delete Game Pin. Deleting Lobby did not return success. "); }
+
+        // TODO: Delete
 
         return success;
     } // end Delete method
@@ -264,7 +267,7 @@ public class DynamicPinService {
         Note note = pin.getNote();                             // Get Note
         if (note == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to " + method + " " + pinType + " Pin. Note does not exist for given Pin Body. (Note was null). "); }
 
-        User user = pin.getUser();                             // Get User
+        User user = note.getUser();                             // Get User
         if (user == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to " + method + " " + pinType + " Pin. User does not exist for given Pin Body. (User was null). "); }
 
         Lobby lobby = pin.getLobby();                          // Get Lobby
@@ -279,14 +282,12 @@ public class DynamicPinService {
         // Get Necessary Fields
         LocalDateTime expirationTime = changeTime(LocalDateTime.now(), pin.getDuration());
         Note note = pin.getNote();                             // Get Note
-        User user = pin.getUser();                             // Get User
+        User user = note.getUser();                            // Get User
         Lobby lobby = pin.getLobby();                          // Get Lobby
 
         // Create Note. Post method should return String success. If not, throw an exception
         String noteString = noteController.createNote(note);
         if (!noteString.equals(success)) { throw new ResponseStatusException(HttpStatus.CONFLICT, "Failed to " + method + " " + pinType + " Pin. Creating Note did not return success. "); }
-
-        user = note.getUser();  // Update user object
 
         // Default Dynamic Pin title = Name + Dynamic Pin   i.e. Isaiah's Dynamic Pin
         if (pin.getPinName() == null) { pin.setPinName(user.getName() + "'s Dynamic Pin"); }

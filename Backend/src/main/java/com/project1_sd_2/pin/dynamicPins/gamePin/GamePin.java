@@ -11,6 +11,7 @@ import jakarta.persistence.Enumerated;
  * Game Pin extends from Dynamic Pin
  * Gets Dynamic Pin's Lobby and Chat features
  * Additionally has a Game Selection Field
+ *
  * @author Isaiah Pridie
  */
 

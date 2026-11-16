@@ -13,6 +13,7 @@ import java.util.List;
 /**
  * Create separate controller for Game Pin
  * Need this to create endpoints with separate URLs than Dynamic Pin
+ *
  * @author Isaiah Pridie
  */
 
@@ -48,7 +49,7 @@ public class GamePinController {
      */
     @Operation(summary = "Create a Game Pin")
     @Transactional
-    @PostMapping(path = "/GamePins")
+    @PostMapping(path = "/gamePins")
     GamePin createGamePin(@RequestBody GamePin gPin) {
         return dynamicPinService.postGamePin(gPin);
     } // end post
@@ -58,7 +59,7 @@ public class GamePinController {
      * Get ALL Game Pins.
      * @return A list of Game Pin objects
      */
-    @GetMapping(path = "/GamePins")
+    @GetMapping(path = "/gamePins")
     List<GamePin> getAllPins() {
         return dynamicPinService.getGamePins();
     }

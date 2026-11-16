@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="500dp"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/create_pin_background">
+
+    <!-- TODO: Update blank fragment layout -->
+    <TextView
+        android:id="@+id/create_game_pin_header"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:text="Create Dynamic Pin"
+        android:textSize="20sp" />
+
+    <EditText
+        android:id="@+id/create_game_pin_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Dynamic Pin Title"
+        tools:targetApi="o"
+        >
+    </EditText>
+
+    <EditText
+        android:id="@+id/create_game_pin_description"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="description"
+        tools:targetApi="o">
+
+    </EditText>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal" >
+        <EditText
+            android:id="@+id/create_game_pin_duration"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:hint="duration">
+
+        </EditText>
+
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Invite Only"
+        android:textSize="20dp">
+
+    </TextView>
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/create_game_pin_invite_toggle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:checked="false">
+
+    </com.google.android.material.materialswitch.MaterialSwitch>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Filter"
+        android:textSize="20dp">
+    </TextView>
+
+
+
+
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="end">
+        <Button
+            android:id="@+id/create_game_pin_cancel_button"
+            android:layout_height="wrap_content"
+            android:layout_width="wrap_content"
+            android:text="CANCEL">
+
+        </Button>
+        <Button
+            android:id="@+id/create_game_pin_create_button"
+            android:layout_height="wrap_content"
+            android:layout_width="wrap_content"
+            android:text="CREATE">
+
+        </Button>
+    </LinearLayout>
+
+
+
+
+
+
+
+</LinearLayout>

@@ -6,6 +6,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 
+import java.util.List;
+
 
 /**
  * Game Pin extends from Dynamic Pin
@@ -26,6 +28,23 @@ public class GamePin extends DynamicPin {
     @Enumerated(EnumType.STRING)
     private GameSelect gameSelect;
 
+    @JsonProperty("NumWins")
+    private int numWins;
+
+    @JsonProperty("NumLoses")
+    private int numLoses;
+
+    @JsonProperty("GameData")
+    private String gameData;
+
+    private List<Integer> alreadyPlayed;
+
+
+//    @JsonProperty("NumRageQuits")   // Number of times users disconnect before winning or losing
+//    private int rageQuits;
+
+
+
 
     public enum GameSelect {
         TicTacToe,          // Future Implementation
@@ -35,11 +54,24 @@ public class GamePin extends DynamicPin {
     }
 
 
+//    public int getRageQuits() { return rageQuits; }
+//    public void setRageQuits(int rageQuits) { this.rageQuits = rageQuits; }
+
+    public List<Integer> getAlreadyPlayed() { return alreadyPlayed; }
+    public void setAlreadyPlayed(List<Integer> alreadyPlayed) { this.alreadyPlayed = alreadyPlayed; }
+
+    public String getGameData() { return gameData; }
+    public void setGameData(String gameData) { this.gameData = gameData; }
+
+    public int getNumLoses() { return numLoses; }
+    public void setNumLoses(int numLoses) { this.numLoses = numLoses; }
+
+    public int getNumWins() { return numWins; }
+    public void setNumWins(int numWins) { this.numWins = numWins; }
 
     public GameSelect getGameSelect() {
         return gameSelect;
     }
-
     public void setGameSelect(GameSelect gameSelect) {
         this.gameSelect = gameSelect;
     }

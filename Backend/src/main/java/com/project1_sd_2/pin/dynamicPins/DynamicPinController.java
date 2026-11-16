@@ -54,7 +54,7 @@ public class DynamicPinController {
     @PostMapping(path = "/dynamicPins")
     DynamicPin createDynamicPin(@RequestBody DynamicPin dPin) {
         return dynamicPinService.postDynamicPin(dPin);
-    }// end post
+    } // end post
 
 
     /**

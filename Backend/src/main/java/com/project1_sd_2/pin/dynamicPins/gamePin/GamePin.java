@@ -6,6 +6,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -37,13 +38,13 @@ public class GamePin extends DynamicPin {
     @JsonProperty("GameData")
     private String gameData;
 
-    private List<Integer> alreadyPlayed;
+    @JsonProperty("Replayable")
+    private boolean replayable; // Defaults to false
 
+    @JsonProperty("NumRageQuits")   // Number of times users disconnect before winning or losing
+    private int rageQuits;
 
-//    @JsonProperty("NumRageQuits")   // Number of times users disconnect before winning or losing
-//    private int rageQuits;
-
-
+    private List<Integer> alreadyPlayed = new ArrayList<>();
 
 
     public enum GameSelect {
@@ -54,8 +55,11 @@ public class GamePin extends DynamicPin {
     }
 
 
-//    public int getRageQuits() { return rageQuits; }
-//    public void setRageQuits(int rageQuits) { this.rageQuits = rageQuits; }
+    public int getRageQuits() { return rageQuits; }
+    public void setRageQuits(int rageQuits) { this.rageQuits = rageQuits; }
+
+    public boolean isReplayable() { return replayable; }
+    public void setReplayable(boolean replayable) { this.replayable = replayable; }
 
     public List<Integer> getAlreadyPlayed() { return alreadyPlayed; }
     public void setAlreadyPlayed(List<Integer> alreadyPlayed) { this.alreadyPlayed = alreadyPlayed; }

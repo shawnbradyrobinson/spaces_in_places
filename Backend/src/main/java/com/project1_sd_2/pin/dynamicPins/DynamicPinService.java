@@ -53,8 +53,7 @@ public class DynamicPinService {
     private UserRepository userRepository;
 
 
-    // region DynamicPin
-
+// region DynamicPin
 
     // Create New DynamicPin
     public DynamicPin postDynamicPin(DynamicPin dPin) {
@@ -136,10 +135,10 @@ public class DynamicPinService {
         return success;
     } // end Delete method
 
-    // endregion DynamicPin
+// endregion DynamicPin
 
 
-    // region GamePin
+// region GamePin
 
     // Create New Game Pin
     public GamePin postGamePin(GamePin gPin) {
@@ -147,20 +146,21 @@ public class DynamicPinService {
         checkInputs(gPin, "Create", "Game");
         if (gPin.getGameSelect() == null) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Create Game Pin. Game Type is missing. (game select was null). "); }
 
-        postLogic(gPin, "Create", "Game");
-
-        LocalDateTime expirationTime = changeTime(LocalDateTime.now(), gPin.getDuration()); // Get Duration
-        Note note = gPin.getNote();                             // Get Note
-
         // Assign correct game data. Switch Case for future games
         switch(gPin.getGameSelect()) {
-            case GamePin.GameSelect.Hangman:
+            case Hangman:
                 checkGameData(gPin);
                 break;
 
             default:
-                gPin.setGameSelect(null);   // If not in use, set to null
+                break;
+//                gPin.setGameSelect(null);   // If not in use, set to null
         }
+
+        postLogic(gPin, "Create", "Game");
+
+        LocalDateTime expirationTime = changeTime(LocalDateTime.now(), gPin.getDuration()); // Get Duration
+        Note note = gPin.getNote();                             // Get Note
 
         gPin.setExpirationTime(expirationTime);
         gPin.setNote(note);
@@ -168,6 +168,7 @@ public class DynamicPinService {
         gPin.setLobby(gPin.getLobby());
         gPin.setNumWins(0);     // Default Value
         gPin.setNumLoses(0);    // Default Value
+        gPin.setRageQuits(0);   // Default Value
 
         gamePinRepository.save(gPin);
         return gPin;
@@ -180,9 +181,11 @@ public class DynamicPinService {
         GamePin gPin = gamePinRepository.findById(id);
         if (gPin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Report Game. Game Pin is Invalid. (Game Pin was null). " ); }
 
+        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED, "Flagging a Game is not yet supported.   ┻━┻ ︵╰(°□°╰)   (╯°□°)╯︵ ┻━┻   ୧(ಠ益ಠ)୨");
         // TODO
         // TODO: Change Moderation Logic to support GamePins
     }
+
 
     // Add 1 to Win Count
     public void recordWin(int id) {
@@ -206,18 +209,51 @@ public class DynamicPinService {
     }
 
 
-    // Restrict Users from replaying a Game Pin
-    public void restrictPlayerAccess(int pinId, int userId) {
+    // Add 1 to Rage Quit Count
+    public void recordRageQuit(int id) {
+        if (id <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to increment Rage Quit Count for Game Pin. Game Pin ID is Invalid. (was negative or 0). " ); }
+        GamePin gPin = gamePinRepository.findById(id);
+        if (gPin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to increment Rage Quit Count for Game Pin. Game Pin is Invalid. (Game Pin was null). " ); }
+
+        gPin.setRageQuits(gPin.getRageQuits() + 1);
+        gamePinRepository.save(gPin);
+    }
+
+
+    // Check if userId is in the Has Played list
+    public boolean hasPlayed(int pinId, int userId) {
+        if (pinId <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get Game Pin Player Has Played Status. Game Pin ID is Invalid. (was negative or 0). " ); }
+        GamePin gPin = gamePinRepository.findById(pinId);
+        if (gPin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Get  Game Pin Player Has Played Status. Game Pin is Invalid. (Game Pin was null). " ); }
+
+        if (userId < 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get Game Pin Player Has Played Status. User ID is Invalid. (was negative). " ); }
+        User user = userRepository.findById(userId);
+        if (user == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Get Game Pin Player Has Played Status. User is Invalid/Does not exist. (User was null). " ); }
+
+        // Check List for User
+        List<Integer> list = gPin.getAlreadyPlayed();
+        if (list.contains(userId)) { return true; }
+        else { return false ;}
+    }
+
+
+    // Add a player (User) to a hasPlayed list
+    public void addToHasPlayedList(int pinId, int userId) {
+        if (userId == 0) { return; }    // Do nothing. Parameter not entered
+
         if (pinId <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to add User to Restricted Player List for Game Pin. Game Pin ID is Invalid. (was negative or 0). " ); }
         GamePin gPin = gamePinRepository.findById(pinId);
         if (gPin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to add User to Restricted Player List for Game Pin. Game Pin is Invalid. (Game Pin was null). " ); }
 
-        if (userId <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to add User to Restricted Player List for Game Pin. User ID is Invalid. (was negative or 0). " ); }
+        if (userId < 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to add User to Restricted Player List for Game Pin. User ID is Invalid. (was negative). " ); }
         User user = userRepository.findById(userId);
         if (user == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to add User to Restricted Player List for Game Pin. User is Invalid/Does not exist. (User was null). " ); }
 
+//        if (gPin.isReplayable()) { return; }    // Do nothing. Game Pin is replayable
+
         // Add a player to the list
         List<Integer> list = gPin.getAlreadyPlayed();
+        if (list.contains(userId)) { return; }  // Check if player already in list
         list.add(userId);
 
         gPin.setAlreadyPlayed(list);
@@ -229,34 +265,54 @@ public class DynamicPinService {
     public List<GamePin> getGamePins() { return gamePinRepository.findAll(); }
 
 
-    // Get Hangman Word
+    // Get Game Pin String Data
     public String getGameStringData(int id) {
-        if (id <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get Hangman Word. Game Pin ID is Invalid. (was negative or 0). " ); }
+        if (id <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get Game Pin String Data. Game Pin ID is Invalid. (was negative or 0). " ); }
         GamePin gPin = gamePinRepository.findById(id);
-        if (gPin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Get Hangman Word. Game Pin is Invalid. (Game Pin was null). " ); }
+        if (gPin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Get Game Pin String Data. Game Pin is Invalid. (Game Pin was null). " ); }
         if (gPin.getGameSelect() != GamePin.GameSelect.Hangman) { throw new ResponseStatusException(HttpStatus.CONFLICT, "Failed to Get Hangman Word. Game Select of Game Pin is not Hangman. "); }
 
         return gPin.getGameData();
     }
 
 
-    // Get Hangman Win Count
+    // Get Game Pin Win Count
     public int getWinCount(int id) {
-        if (id <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get Hangman Win Count. Game Pin ID is Invalid. (was negative or 0). " ); }
+        if (id <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get Game Pin Win Count. Game Pin ID is Invalid. (was negative or 0). " ); }
         GamePin gPin = gamePinRepository.findById(id);
-        if (gPin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Get Hangman Win Count. Game Pin is Invalid. (Game Pin was null). " ); }
+        if (gPin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Get Game Pin Win Count. Game Pin is Invalid. (Game Pin was null). " ); }
 
         return gPin.getNumWins();
     }
 
 
-    // Get Hangman Lose Count
+    // Get Game Pin Lose Count
     public int getLoseCount(int id) {
-        if (id <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get Hangman Lose Count. Game Pin ID is Invalid. (was negative or 0). " ); }
+        if (id <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get Game Pin Lose Count. Game Pin ID is Invalid. (was negative or 0). " ); }
         GamePin gPin = gamePinRepository.findById(id);
-        if (gPin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Get Hangman Lose Count. Game Pin is Invalid. (Game Pin was null). " ); }
+        if (gPin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Get Game Pin Lose Count. Game Pin is Invalid. (Game Pin was null). " ); }
 
         return gPin.getNumLoses();
+    }
+
+
+    // Get Game Pin Rage Quit Count
+    public int getRageQuitCount(int id) {
+        if (id <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get Game Pin Rage Quit Count. Game Pin ID is Invalid. (was negative or 0). " ); }
+        GamePin gPin = gamePinRepository.findById(id);
+        if (gPin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Get Game Pin Rage Quit Count. Game Pin is Invalid. (Game Pin was null). " ); }
+
+        return gPin.getRageQuits();
+    }
+
+
+    // Get Game Pin Replayability Status
+    public boolean canBeReplayed(int id) {
+        if (id <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get Game Pin Replayability boolean. Game Pin ID is Invalid. (was negative or 0). " ); }
+        GamePin gPin = gamePinRepository.findById(id);
+        if (gPin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Get  Game Pin Replayability boolean. Game Pin is Invalid. (Game Pin was null). " ); }
+
+        return gPin.isReplayable();
     }
 
 
@@ -276,8 +332,11 @@ public class DynamicPinService {
         oldPin.setPinLong(pin.getPinLong());
         oldPin.setPinLat(pin.getPinLat());
         oldPin.setDuration(pin.getDuration());
+        // Don't change statistics
+        oldPin.setGameData(pin.getGameData());
+        oldPin.setReplayable(pin.isReplayable());
 
-        dynamicPinRepository.save(oldPin);
+        gamePinRepository.save(oldPin);
         return oldPin;
     }
 
@@ -289,7 +348,7 @@ public class DynamicPinService {
         GamePin pin = gamePinRepository.findById(id);
         if (pin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Delete Game Pin. Game Pin does not exist for the provided Game Pin ID. (was null). " ); }
 
-        checkInputs(pin, "Delete", "Chat");
+        checkInputs(pin, "Delete", "Game");
 
         Note note = noteRepository.findById(pin.getNote().getId());        // Get Note
         Lobby lobby = lobbyRepository.findById(pin.getLobby().getId());    // Get Lobby
@@ -316,7 +375,7 @@ public class DynamicPinService {
     } // end Delete method
 
 
-    // endregion GamePin
+// endregion GamePin
 
 
 
@@ -387,17 +446,9 @@ public class DynamicPinService {
         String noteString = noteController.createNote(note);
         if (!noteString.equals(success)) { throw new ResponseStatusException(HttpStatus.CONFLICT, "Failed to " + method + " " + pinType + " Pin. Creating Note did not return success. "); }
 
-        // Default Dynamic Pin title = Name + Dynamic Pin   i.e. Isaiah's Dynamic Pin
-        if (pin.getPinName() == null) { pin.setPinName(user.getName() + "'s Dynamic Pin"); }
-
-        // Default Lobby title = Name + Lobby   i.e.   Isaiah's Lobby       (or Isaiah's Game Lobby)
-        if (lobby.getTitle() == null) {
-            if (pin instanceof GamePin) {
-                lobby.setTitle(user.getName() + "'s Game Lobby");
-            } else if (pin instanceof DynamicPin) { // Keep else if structure for future pins that extend DynamicPin
-                lobby.setTitle(user.getName() + "'s Lobby");
-            }
-        }
+        // Set default Pin and Lobby names if missing
+        if (lobby.getTitle() == null) { lobby.setTitle(user.getName() + "'s " + pinType + " Lobby"); }
+        if (pin.getPinName() == null) { pin.setPinName(user.getName() + "'s " + pinType + " Pin"); }
 
         String lobbyString = lobbyController.createLobby(lobby);    // createLobby returns a success or failure string
         if (!lobbyString.equals(success)) { throw new ResponseStatusException(HttpStatus.CONFLICT, "Failed to " + method + " " + pinType + " Pin. Creating Lobby did not return success. "); }
@@ -405,14 +456,10 @@ public class DynamicPinService {
 
 
     // Check if Game Data is missing
-    void checkGameData(GamePin gPin) {
+    private void checkGameData(GamePin gPin) {
         if ((gPin.getGameData() == null) || (gPin.getGameData().isEmpty())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Create Game Pin. Game Data is missing. (was null or empty). " );
         }
     }
-
-    // Check if userId is in the anti-replayability list
-//    void ()
-
 
 }

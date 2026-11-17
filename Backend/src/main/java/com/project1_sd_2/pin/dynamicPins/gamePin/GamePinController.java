@@ -18,6 +18,7 @@ import java.util.List;
  */
 
 @RestController
+@RequestMapping("/gamePins")    // Base URL
 public class GamePinController {
 
     @Autowired
@@ -28,20 +29,21 @@ public class GamePinController {
     /**
      * <br>Create New Game Pin
      * <br>Syntax of Body Response:
-     * <br>     {                                   <ul>
-     *              "PinName:      "String",
+     * <br>     {                                                                   <ul>
+     *              "PinName:      "String",        // User's + "Game Pin" by default
      * <br>         "Pin_Long":    Double,
      * <br>         "Pin_Lat":     Double,
      * <br>         "Duration":    Double,
      * <br>         "GameSelect":  "Enum_String",
-     * <br>         "GameData":    "String"         // Optional Depending on GameSelect
-     * <br>         "Note": {                       <ul>
+     * <br>         "GameData":    "String",        // Optional Depending on GameSelect
+     * <br>         "Replayable":  "Boolean",       // False by default
+     * <br>         "Note": {                                                       <ul>
      *                  "note":     "String",
      * <br>             "user": { "id": "int" }
-     * </ul>        }
-     * <br>         "Lobby": {                      <ul>
-     *                  "Capacity":    "int",
-     * <br>             "Title":       "String",
+     * </ul>        },
+     * <br>         "Lobby": {                                                      <ul>
+     *                  "Capacity":    "int",       // No Cap by default
+     * <br>             "Title":       "String",    // User's + "Lobby" by default
      * <br>             "InviteOnly":  "Boolean",
      * </ul>        }
      * </ul>    }
@@ -50,17 +52,20 @@ public class GamePinController {
      */
     @Operation(summary = "Create a Game Pin")
     @Transactional
-    @PostMapping(path = "/gamePins")
+    @PostMapping
     GamePin createGamePin(@RequestBody GamePin gPin) {
         return dynamicPinService.postGamePin(gPin);
     } // end post
 
 
     /**
-     * Flag a game (i.e. Hangman Word)
+     * Flag a game (i.e. Hangman Word, Wordle)
+     * TODO. Try this method. I dare you.
      * @param id ID of the Game Pin to be sent to Moderation
      */
-    @PatchMapping(path = "/gamePins/flag/{id}")
+    @Operation(summary = "Flag a game (i.e. Hangman Word)")
+    @Transactional
+    @PatchMapping(path = "/flag/{id}")
     void reportGame(@PathVariable int id) {
         dynamicPinService.reportGame(id);
     }
@@ -68,21 +73,52 @@ public class GamePinController {
 
     /**
      * Update Win Count for a Game Pin.
-     * @param id ID of the Game Pin to increment Win Count for.
+     * @param pinId ID of the Game Pin to increment Win Count for.
+     * @param userId ID of the User to add to HasPlayed List; prevent multi-counting statistics.
      */
-    @PatchMapping(path = "/gamePins/win/{id}")
-    void recordWin(@PathVariable int id) {
-        dynamicPinService.recordWin(id);
+    @Operation(summary = "Update Win Count for a Game Pin")
+    @Transactional
+    @PatchMapping(path = "/wins/{pinId}/users/{userId}")
+    void recordWin(@PathVariable int pinId, @PathVariable Integer userId) {
+        if (userId == null) { userId = 0; }
+        if ( (dynamicPinService.hasPlayed(pinId, userId)) && !(dynamicPinService.canBeReplayed(pinId)) )
+            { return; }  // If User has played, and the Game cannot be replayed, do not update win/lose stats
+        dynamicPinService.recordWin(pinId);
+        dynamicPinService.addToHasPlayedList(pinId, userId);
     }
 
 
     /**
      * Update Lose Count for a Game Pin.
-     * @param id ID of the Game Pin to increment Lose Count for.
+     * @param pinId ID of the Game Pin to increment Lose Count for.
+     * @param userId ID of the User to add to HasPlayed List; prevent multi-counting statistics.
      */
-    @PatchMapping(path = "/gamePins/lose/{id}")
-    void recordLose(@PathVariable int id) {
-        dynamicPinService.recordLose(id);
+    @Operation(summary = "Update Lose Count for a Game Pin")
+    @Transactional
+    @PatchMapping(path = "/loses/{pinId}/users/{userId}")
+    void recordLose(@PathVariable int pinId, @PathVariable Integer userId) {
+        if (userId == null) { userId = 0; }
+        if ( (dynamicPinService.hasPlayed(pinId, userId)) && !(dynamicPinService.canBeReplayed(pinId)) )
+            { return; }  // Do not update Game Pin statistics
+        dynamicPinService.recordLose(pinId);
+        dynamicPinService.addToHasPlayedList(pinId, userId);
+    }
+
+
+    /**
+     * Update Rage Quit Count for a Game Pin.
+     * @param pinId ID of the Game Pin to increment Lose Count for.
+     * @param userId ID of the User to add to HasPlayed List; prevent multi-counting statistics.
+     */
+    @Operation(summary = "Update Rage Quit Count for a Game Pin")
+    @Transactional
+    @PatchMapping(path = "/rageQuits/{pinId}/users/{userId}")
+    void recordRageQuit(@PathVariable int pinId, @PathVariable Integer userId) {
+        if (userId == null) { userId = 0; }
+        if ( (dynamicPinService.hasPlayed(pinId, userId)) && !(dynamicPinService.canBeReplayed(pinId)) )
+            { return; }  // Do not update Game Pin statistics
+        dynamicPinService.recordRageQuit(pinId);
+        dynamicPinService.addToHasPlayedList(pinId, userId);
     }
 
 
@@ -90,27 +126,42 @@ public class GamePinController {
      * Get ALL Game Pins.
      * @return A list of Game Pin objects.
      */
-    @GetMapping(path = "/gamePins")
-    List<GamePin> getAllPins() {
-        return dynamicPinService.getGamePins();
-    }
+    @Operation(summary = "Get ALL Game Pins")
+    @GetMapping
+    List<GamePin> getAllPins() { return dynamicPinService.getGamePins(); }
 
 
     /**
-     * Get Game String Data (i.e. hangman word, wordle, etc.
+     * Get Game String Data (i.e. hangman word, Wordle, etc.).
      * @param id ID of the Game Pin to get Game String data from.
      * @return The Game String data.
      */
-    @GetMapping(path = "/gamePins/stringData/{id}")
-    String getWord(@PathVariable int id) {
-        return dynamicPinService.getGameStringData(id);
-    }
+    @Operation(summary = "Get Game String Data (i.e. hangman word, Wordle, etc.)")
+    @GetMapping(path = "/stringData/{id}")
+    String getWord(@PathVariable int id) { return dynamicPinService.getGameStringData(id); }
 
 
-    @PatchMapping(path = "/gamePins/{pinId}/alreadyPlayed/{userId}")
-    void restrictPlayingAccess(@PathVariable int pinId, @PathVariable int userId) {
-        dynamicPinService.restrictPlayerAccess(pinId, userId);
-    }
+//    /**
+//     * Put a User on a Has Played list for a specific Game Pin.
+//     * Currently already implemented in other methods (Obsolete).
+//     * @param pinId ID of the Game Pin to change the Has Played list of.
+//     * @param userId ID of the User to add to the Has Played list.
+//     */
+//    @Operation(summary = "Put a User on a Has Played list for a specific Game Pin")
+//    @PatchMapping(path = "/{pinId}/alreadyPlayed/{userId}")
+//    void putUserOnHasPlayedList(@PathVariable int pinId, @PathVariable int userId) {
+//        dynamicPinService.addToHasPlayedList(pinId, userId);
+//    }
+
+
+    /**
+     * Get a Game Pin's Replayability boolean.
+     * @param id ID of the Game Pin to get Replayable boolean from.
+     * @return A boolean signaling if a Game is Replayable or not.
+     */
+    @Operation(summary = "Get a Game Pin's Replayability boolean")
+    @GetMapping(path = "/replayable/{id}")
+    boolean getReplayability(@PathVariable int id) { return dynamicPinService.canBeReplayed(id); }
 
 
     /**
@@ -118,22 +169,36 @@ public class GamePinController {
      * @param id ID of the Game Pin to get the Win Count of.
      * @return The number of Wins for a Game.
      */
-    @GetMapping(path = "/gamePins/wins/{id}")
+    @Operation(summary = "Get Win Count from a Game Pin")
+    @GetMapping(path = "/wins/{id}")
     int getWinCount(@PathVariable int id) {
         return dynamicPinService.getWinCount(id);
     }
 
 
     /**
-     * Get Lose Count for a Game.
+     * Get Lose Count for a Game Pin.
      * @param id ID of the Game Pin to get the Lose Count of.
-     * @return The number of Loses for a Game.
+     * @return The number of Loses for a Game Pin.
      */
-    @GetMapping(path = "/gamePins/loses/{id}")
+    @Operation(summary = "Get Lose Count for a Game Pin")
+    @GetMapping(path = "/loses/{id}")
     int getLoseCount(@PathVariable int id) {
         return dynamicPinService.getLoseCount(id);
     }
 
+
+    /**
+     * Get Rage Quit Count for a Game Pin.
+     * Rage Quits are defined by a User Leaving the lobby prior to Winning or Losing.
+     * @param id ID of the Game Pin to get the Rage Quit Count of.
+     * @return The Number of Rage Quits for a Game Pin
+     */
+    @Operation(summary = "Get Rage Quit Count for a Game Pin")
+    @GetMapping(path = "/rageQuits/{id}")
+    int getQuitCounts(@PathVariable int id) {
+        return dynamicPinService.getRageQuitCount(id);
+    }
 
     /**
      * Update Chat Pin
@@ -143,7 +208,7 @@ public class GamePinController {
      */
     @Operation(summary = "Update a Game Pin")
     @Transactional
-    @PutMapping(path = "/gamePins/{id}")
+    @PutMapping(path = "/{id}")
     GamePin updateGamePin(@PathVariable int id, @RequestBody GamePin pin) { return dynamicPinService.putGamePin(id, pin); }
 
 
@@ -158,20 +223,5 @@ public class GamePinController {
     @Operation(summary = "Delete a Game Pin - also removes users from and deletes the pin's activity")
     @Transactional
     public String deleteGamePin(@PathVariable int id) { return dynamicPinService.deleteGamePin(id); }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 }

@@ -29,83 +29,126 @@ public class RSVPinController {
     @Autowired
     private UserRepository userRepository;
 
-    // Get all RSVP pins.
+    // Get all RSVP pins
     @GetMapping
     public List<RSVPin> getAllRSVPins() {
         return rsvPinRepository.findAll();
     }
 
-    // Get a specific RSVP pin.
+    // Get a specific RSVP pin
     @GetMapping("/{id}")
     public RSVPin getRSVPin(@PathVariable int id) {
         return findRSVPin(id);
     }
 
-    // Create a new RSVP pin.
+    // Get RSVP pins created by a user
+    @GetMapping("/creator/{userId}")
+    public List<RSVPin> getPinsByCreator(
+            @PathVariable int userId) {
+
+        return rsvPinRepository.findByUser_Id(userId);
+    }
+
+    // Get RSVP pins that a user has joined
+    @GetMapping("/user/{userId}")
+    public List<RSVPin> getJoinedPins(
+            @PathVariable int userId) {
+
+        return rsvPinRepository.findByParticipantUserId(userId);
+    }
+
+    // Create a new RSVP pin
     @PostMapping
     @Transactional
     public RSVPin createRSVPin(@RequestBody RSVPin rsvPin) {
 
-        if (rsvPin == null ||
-                rsvPin.getMaxParticipants() < 1) {
-
+        if (rsvPin == null) {
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST,
-                "maxParticipants must be at least 1"
+                    HttpStatus.BAD_REQUEST,
+                    "RSVP pin cannot be empty"
             );
         }
 
-        // Create the normal pin information first.
-        // This uses the existing PinController.
-        if (pinController.createPin(rsvPin) == null) {
-
+        if (rsvPin.getMaxParticipants() < 1) {
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST,
-                "Could not create the pin."
+                    HttpStatus.BAD_REQUEST,
+                    "Maximum participants must be at least 1"
+            );
+        }
+
+        // Create the normal pin using PinController
+        if (pinController.createPin(rsvPin) == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Could not create RSVP pin"
             );
         }
 
         return rsvPin;
     }
 
-    // Get all users signed up for an RSVP pin.
+    // Get the list of users who have joined
     @GetMapping("/{pinId}/participants")
     public Set<Integer> getParticipants(
             @PathVariable int pinId) {
 
-        return findRSVPin(pinId).getParticipantIds();
+        RSVPin pin = findRSVPin(pinId);
+
+        return pin.getParticipantIds();
     }
 
-    // Add a user to an RSVP pin.
+    // Get the number of available spots
+    @GetMapping("/{pinId}/available")
+    public int getAvailableSpots(
+            @PathVariable int pinId) {
+
+        RSVPin pin = findRSVPin(pinId);
+
+        return pin.getAvailableSpots();
+    }
+
+    // Check whether a user has RSVP'd
+    @GetMapping("/{pinId}/check/{userId}")
+    public boolean checkRSVP(
+            @PathVariable int pinId,
+            @PathVariable int userId) {
+
+        findRSVPin(pinId);
+
+        return rsvPinRepository.countUserRSVP(
+                pinId, userId) > 0;
+    }
+
+    // Add a user to an RSVP pin
     @PostMapping("/{pinId}/join/{userId}")
     @Transactional
     public RSVPin joinRSVPin(
             @PathVariable int pinId,
             @PathVariable int userId) {
 
-        RSVPin pin = findRSVPin(pinId);
+        RSVPin pin = findRSVPinForUpdate(pinId);
 
-        // Check if the user exists.
+        // Make sure the user exists
         if (!userRepository.existsById(userId)) {
             throw new ResponseStatusException(
-                HttpStatus.NOT_FOUND,
-                "User not found"
+                    HttpStatus.NOT_FOUND,
+                    "User not found"
             );
         }
 
-        // Check if user already joined.
-        if (pin.getParticipantIds().contains(userId)) {
+        // Prevent duplicate RSVPs
+        if (pin.hasParticipant(userId)) {
             throw new ResponseStatusException(
-                HttpStatus.CONFLICT,
-                "User already joined this RSVP pin"
+                    HttpStatus.CONFLICT,
+                    "User has already joined this RSVP pin"
             );
         }
 
-        // Check if the RSVP list is full.
+        // Prevent joining a full RSVP list
         if (pin.isFull()) {
             throw new ResponseStatusException(
-                HttpStatus.CONFLICT,
-                "RSVP list is full"
+                    HttpStatus.CONFLICT,
+                    "RSVP list is full"
             );
         }
 
@@ -114,25 +157,82 @@ public class RSVPinController {
         return rsvPinRepository.save(pin);
     }
 
-    // Helper method to find an RSVP pin.
+    // Remove a user from an RSVP pin
+    @DeleteMapping("/{pinId}/leave/{userId}")
+    @Transactional
+    public RSVPin leaveRSVPin(
+            @PathVariable int pinId,
+            @PathVariable int userId) {
+
+        RSVPin pin = findRSVPinForUpdate(pinId);
+
+        // Check if the user is on the RSVP list
+        if (!pin.hasParticipant(userId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "User is not on this RSVP list"
+            );
+        }
+
+        pin.removeParticipant(userId);
+
+        return rsvPinRepository.save(pin);
+    }
+
+    // Change the maximum RSVP capacity
+    @PatchMapping("/{pinId}/capacity/{maxParticipants}")
+    @Transactional
+    public RSVPin updateCapacity(
+            @PathVariable int pinId,
+            @PathVariable int maxParticipants,
+            @RequestParam int requesterId) {
+
+        RSVPin pin = findRSVPinForUpdate(pinId);
+
+        // Check if requester is the creator
+        // TODO: Replace requesterId with authenticated user
+        if (pin.getUser() == null ||
+                pin.getUser().getId() != requesterId) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Only the creator can change RSVP capacity"
+            );
+        }
+
+        // Capacity cannot be lower than current signups
+        if (!pin.changeCapacity(maxParticipants)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid capacity or too many current participants"
+            );
+        }
+
+        return rsvPinRepository.save(pin);
+    }
+
+    // Helper method to find an RSVP pin
     private RSVPin findRSVPin(int id) {
 
         return rsvPinRepository.findById(id)
-            .orElseThrow(() ->
-                new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "RSVPin not found"
-                )
-            );
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "RSVP pin not found"
+                        )
+                );
     }
 
-    // TODO: Add a DELETE request for users who want to leave an RSVP list.
+    // Helper method that locks the RSVP pin
+    // while changing its participant information
+    private RSVPin findRSVPinForUpdate(int id) {
 
-    // TODO: Add a PATCH request that allows the creator to change the RSVP capacity.
-
-    // TODO: Make sure only the creator can edit their RSVP pin.
-
-    // TODO: Handle simultaneous RSVP requests the participant limit cannot be exceeded.
-
-    // TODO: Test deletion with the normal PinController and database.
+        return rsvPinRepository.findByIdForUpdate(id)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "RSVP pin not found"
+                        )
+                );
+    }
 }

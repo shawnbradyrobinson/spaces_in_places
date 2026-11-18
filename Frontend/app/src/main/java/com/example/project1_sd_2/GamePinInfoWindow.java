@@ -29,6 +29,11 @@ public class GamePinInfoWindow extends InfoWindow {
         this.userId = userId;
     }
 
+    //JSON KEYS -- might need to change when I get Isaiah's backend
+    private static final String KEY_GAME = "SelectedGame";
+    private static final String KEY_CREATOR_ID = "CreatorId";
+    private static final String KEY_WINS = "Wins";
+    private static final String KEY_LOSSES = "Losses";
 
 
     @Override
@@ -38,21 +43,33 @@ public class GamePinInfoWindow extends InfoWindow {
 
         final int pinId = pin.optInt("id", -1);
 
+
+
+
         final JSONObject lobby = pin.optJSONObject("Lobby"); // do we still need this?
         // Java mapping to xml elements
         View m_view = getView();
         TextView game_pin_title_field = m_view.findViewById(R.id.game_pin_title_text);
-        TextView game_pin_description_field = m_view.findViewById(R.id.game_pin_description_text);
+
+
+        final TextView game_pin_stats_filed = m_view.findViewById(R.id.game_pin_stats);
+
         ImageView game_edit_icon = m_view.findViewById(R.id.game_pin_editIcon);
         ImageView game_delete_icon = m_view.findViewById(R.id.game_pin_deleteIcon);
-        Button game_join_button = m_view.findViewById(R.id.game_pin_join);
+        Button game_play_button = m_view.findViewById(R.id.game_pin_play);
 
         String description = "";
         JSONObject note = pin.optJSONObject("Note");
         if (note != null){
             description = note.optString("note", "");
         }
-        game_pin_description_field.setText(description);
+
+
+        //All of that above was pretty similar
+        //What comes next is unique to Games
+        final GameType game = GameType.fromKey(pin.optString(KEY_GAME, ""));
+
+
 
         // ---------- EDIT ----------
         game_edit_icon.setOnClickListener(new View.OnClickListener() {
@@ -114,7 +131,7 @@ public class GamePinInfoWindow extends InfoWindow {
 
 
         // ---------- JOIN ----------
-        game_join_button.setOnClickListener(new View.OnClickListener() {
+        game_play_button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (lobby == null) {

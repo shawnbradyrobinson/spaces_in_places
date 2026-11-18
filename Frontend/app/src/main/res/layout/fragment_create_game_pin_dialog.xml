@@ -70,8 +70,24 @@
         android:textSize="20dp">
     </TextView>
 
+    <!-- Only show this when Hangman is selected -->
+    <LinearLayout
+        android:id="@+id/hangman_section"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <EditText
+            android:id="@+id/hangman_word"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Secret word (letters only, 3-20)"
+            android:inputType="textCapCharacters|textNoSuggestions"
+            android:maxLength="20">
 
+        </EditText>
 
+    </LinearLayout>
 
 
     <LinearLayout

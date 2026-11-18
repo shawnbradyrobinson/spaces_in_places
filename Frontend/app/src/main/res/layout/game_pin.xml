@@ -18,11 +18,11 @@
     </TextView>
 
     <TextView
-        android:id="@+id/game_pin_description_text"
+        android:id="@+id/game_pin_stats"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textColor="@android:color/darker_gray"
-        android:text="Default subtext"
+        android:text="Default stats"
 
         />
 
@@ -53,10 +53,10 @@
 
 
         <Button
-            android:id="@+id/game_pin_join"
+            android:id="@+id/game_pin_play"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="JOIN">
+            android:text="PLAY">
 
         </Button>
 

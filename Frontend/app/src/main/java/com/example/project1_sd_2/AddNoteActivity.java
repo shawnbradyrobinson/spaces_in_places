@@ -85,6 +85,20 @@ public class AddNoteActivity extends AppCompatActivity {
 
         //listeners
 
+        /**
+         * 
+         * 
+         * ANOTHER NEW CICD COMMENT WHEEEEEEEEEEEEEEEEEEEEE
+         * 
+         * 
+         * 
+         * 
+         * 
+         * 
+         * 
+         * 
+         * 
+         */
         getButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {

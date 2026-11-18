@@ -27,6 +27,22 @@ import org.json.JSONObject;
 /**
  * A class to showcase adding notes.
  * Can perform GET, POST, DELETE, and PATCH requests.
+ * 
+ * 
+ * SHAWN_CICD COMMENNNNNNNTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+ * 
+ * 
+ * 
+ * 
+ * 
+ * SDFDSFDS
+ * SDFDSF
+ * SFDDS
+ * FSD
+ * DFSDF
+ * FD
+ * S
+ * 
  */
 public class AddNoteActivity extends AppCompatActivity {
     // Buttons

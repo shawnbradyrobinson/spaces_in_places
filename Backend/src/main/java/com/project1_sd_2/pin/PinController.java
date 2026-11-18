@@ -131,7 +131,7 @@ public class PinController {
     @Operation(summary = "Create New Pin")
     @Transactional
     @PostMapping(path = "/pins")
-    Pin createPin(@RequestBody Pin pin) {
+    public Pin createPin(@RequestBody Pin pin) {
 
         if (pin == null) { return /*failureBodyEmpty*/ null; }
 

@@ -270,7 +270,7 @@ public class DynamicPinService {
         if (id <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get Game Pin String Data. Game Pin ID is Invalid. (was negative or 0). " ); }
         GamePin gPin = gamePinRepository.findById(id);
         if (gPin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Get Game Pin String Data. Game Pin is Invalid. (Game Pin was null). " ); }
-        if (gPin.getGameSelect() != GamePin.GameSelect.Hangman) { throw new ResponseStatusException(HttpStatus.CONFLICT, "Failed to Get Hangman Word. Game Select of Game Pin is not Hangman. "); }
+        // if (gPin.getGameSelect() != GamePin.GameSelect.Hangman) { throw new ResponseStatusException(HttpStatus.CONFLICT, "Failed to Get Hangman Word. Game Select of Game Pin is not Hangman. "); }
 
         return gPin.getGameData();
     }

@@ -17,6 +17,9 @@ import java.util.List;
  * @author Isaiah Pridie
  */
 
+// TODO: Verify Users Calling endpoints in Game Pin are inside of it's lobby. Else throw an exception
+// TODO: Change something with deleting users (possibly different deleted user table).
+
 @RestController
 @RequestMapping("/gamePins")    // Base URL
 public class GamePinController {

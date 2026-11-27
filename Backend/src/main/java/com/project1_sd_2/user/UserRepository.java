@@ -21,10 +21,10 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 
     User findUserById(int id);
 
-    default User findById(int id) {      // Select a user from the User table where id = ?
+    // Use currently called method
+    default User findById(int id) {
 
         User user = findUserById(id);
-
         if (user == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User ID was null. "); }
 
         if ( (user.getUserType() == 'D' ) || (user.getUserType() == 'B') ) {

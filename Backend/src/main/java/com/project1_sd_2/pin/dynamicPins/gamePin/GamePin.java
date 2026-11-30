@@ -32,7 +32,7 @@ public class GamePin extends DynamicPin {
     @JsonProperty("NumWins")
     private int numWins;
 
-    @JsonProperty("NumLoses")
+    @JsonProperty("NumLosses")
     private int numLoses;
 
     @JsonProperty("GameData")

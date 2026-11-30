@@ -98,7 +98,7 @@ public class GamePinController {
      */
     @Operation(summary = "Update Lose Count for a Game Pin")
     @Transactional
-    @PatchMapping(path = "/loses/{pinId}/users/{userId}")
+    @PatchMapping(path = "/losses/{pinId}/users/{userId}")
     void recordLose(@PathVariable int pinId, @PathVariable Integer userId) {
         if (userId == null) { userId = 0; }
         if ( (dynamicPinService.hasPlayed(pinId, userId)) && !(dynamicPinService.canBeReplayed(pinId)) )
@@ -182,10 +182,10 @@ public class GamePinController {
     /**
      * Get Lose Count for a Game Pin.
      * @param id ID of the Game Pin to get the Lose Count of.
-     * @return The number of Loses for a Game Pin.
+     * @return The number of Losses for a Game Pin.
      */
     @Operation(summary = "Get Lose Count for a Game Pin")
-    @GetMapping(path = "/loses/{id}")
+    @GetMapping(path = "/losses/{id}")
     int getLoseCount(@PathVariable int id) {
         return dynamicPinService.getLoseCount(id);
     }

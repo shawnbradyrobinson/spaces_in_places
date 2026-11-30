@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <EditText
+        android:id="@+id/create_game_pin_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Title"
+        android:inputType="textCapWords"
+        android:maxLength="30" />
+
+    <EditText
+        android:id="@+id/create_game_pin_description"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Description (optional)"
+        android:inputType="textMultiLine"
+        android:maxLength="120" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Game" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/game_type_chip_group"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:singleSelection="true"
+        app:selectionRequired="true" />
+
+    <!-- Shown only when Hangman is selected -->
+    <LinearLayout
+        android:id="@+id/hangman_section"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <EditText
+            android:id="@+id/hangman_word_input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Secret word (letters only, 3-20)"
+            android:inputType="textCapCharacters|textNoSuggestions"
+            android:maxLength="20" />
+    </LinearLayout>
+    <CheckBox
+        android:id="@+id/create_game_replayable"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Players can replay (counts every attempt)">
+
+    </CheckBox>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="end"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/create_game_cancel_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Cancel" />
+
+        <Button
+            android:id="@+id/create_game_create_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Create" />
+    </LinearLayout>
+</LinearLayout>

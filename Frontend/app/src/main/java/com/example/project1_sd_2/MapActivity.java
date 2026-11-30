@@ -91,6 +91,8 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
     private Drawable gamePinIcon;
 
+    private Drawable rsvPinIcon;
+
 
     /**
      * Fields that hold values related to the "create pin" animation and sub menus
@@ -232,7 +234,7 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         //building the dynamic pic icon
         dynamicPinIcon = buildScaledIcon(R.drawable.exclamation_2, 16);
         gamePinIcon = buildScaledIcon(R.drawable.game_pin_marker, 16);
-
+        rsvPinIcon = buildScaledIcon(R.drawable.clipboard, 16);
 
 
         //Now initializing the map
@@ -469,6 +471,23 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
             }
         });
 
+        rsvpin_subbutton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                GeoPoint local_location_variable;
+                if(selectedLocation == null){
+                    local_location_variable = (GeoPoint) main_map.getMapCenter();
+                }else{
+                    local_location_variable = selectedLocation;
+                }
+
+                CreateRsvpinDialogFragment fragment = CreateRsvpinDialogFragment.newInstance(local_location_variable.getLatitude(), local_location_variable.getLongitude(), user_id);
+
+                fragment.show(getSupportFragmentManager(), "CreateRsvpinDialogFragment");
+            }
+        });
+
         //Just like in MainActivity, these two lines have the top bar be transparent, and have the map view go end-to-end
         WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         insetsController.setAppearanceLightStatusBars(true);
@@ -587,7 +606,10 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         m.setTitle(title);
         //m.setSubDescription("hello world");
 
-        if(isGamePin(pinJsonObject)){
+        if(isRsvpin(pinJsonObject)){
+          m.setIcon(rsvPinIcon);
+          m.setInfoWindow(new RsvpinInfoWindow(main_map, currentUserId));
+        } else if(isGamePin(pinJsonObject)){
             m.setIcon(gamePinIcon);
             m.setInfoWindow( new GamePinInfoWindow(main_map, currentUserId));
         }else if(isDynamicPin(pinJsonObject)){
@@ -734,6 +756,9 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         return pin.optJSONObject("Lobby") != null;
     }
 
+    private boolean isRsvpin(JSONObject pin){
+        return pin.has("maxParticipants");
+    }
 
     private boolean isPinVisible(JSONObject pin){
         int filterId = pin.optInt("FilterId", -1);

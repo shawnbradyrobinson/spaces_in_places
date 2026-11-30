@@ -111,8 +111,6 @@ public class EditPinDialogFragment extends BottomSheetDialogFragment {
                 }
                 Integer set_capacity = Integer.parseInt((capacity_changed_field.getText().toString()));
 
-
-
             }
         });
 

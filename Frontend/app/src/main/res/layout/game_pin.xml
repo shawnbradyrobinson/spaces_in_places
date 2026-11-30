@@ -26,6 +26,25 @@
 
         />
 
+    <TextView
+        android:id="@+id/game_pin_description_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <!-- Creator-only: wins / losses / quits -->
+    <TextView
+        android:id="@+id/game_pin_stats_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+
+    <!-- Guesser-only: opens the game -->
+    <Button
+        android:id="@+id/game_pin_join"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Play" />
+
     <!-- Layout to hold the delete and edit buttons -->
     <LinearLayout
         android:layout_width="match_parent"

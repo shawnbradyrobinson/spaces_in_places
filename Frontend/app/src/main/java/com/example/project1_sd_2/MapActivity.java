@@ -89,6 +89,9 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
     private Drawable dynamicPinIcon;
 
 
+    private Drawable gamePinIcon;
+
+
     /**
      * Fields that hold values related to the "create pin" animation and sub menus
      *
@@ -98,7 +101,6 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
     private final boolean[] filterVisible = {true, true, true, true};
 
     private static final float SUBMENU_RADIUS_DP = 90f;
-
 
     private static final float STATIC_ANGLE_DEG = 80f;
     private static final float DYNAMIC_ANGLE_DEG = 115f;
@@ -229,6 +231,7 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
         //building the dynamic pic icon
         dynamicPinIcon = buildScaledIcon(R.drawable.exclamation_2, 16);
+        gamePinIcon = buildScaledIcon(R.drawable.game_pin_marker, 16);
 
 
 
@@ -449,6 +452,23 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
             }
         });
 
+
+        game_pin_subbutton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                GeoPoint local_location_variable;
+                if(selectedLocation == null){
+                    local_location_variable = (GeoPoint) main_map.getMapCenter();
+                }else{
+                    local_location_variable = selectedLocation;
+                }
+
+                CreateGamePinDialogFragment fragment = CreateGamePinDialogFragment.newInstance(local_location_variable.getLatitude(), local_location_variable.getLongitude(), user_id);
+
+                fragment.show(getSupportFragmentManager(), "CreateGamePinDialogFragment");
+            }
+        });
+
         //Just like in MainActivity, these two lines have the top bar be transparent, and have the map view go end-to-end
         WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         insetsController.setAppearanceLightStatusBars(true);
@@ -567,7 +587,10 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         m.setTitle(title);
         //m.setSubDescription("hello world");
 
-        if (isDynamicPin(pinJsonObject)){
+        if(isGamePin(pinJsonObject)){
+            m.setIcon(gamePinIcon);
+            m.setInfoWindow( new GamePinInfoWindow(main_map, currentUserId));
+        }else if(isDynamicPin(pinJsonObject)){
             m.setIcon(dynamicPinIcon);
             m.setInfoWindow(new DynamicPinInfoWindow(main_map, currentUserId));
         }else{
@@ -735,6 +758,10 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
             marker.setEnabled(visible);
         }
         main_map.invalidate();
+    }
+
+    private boolean isGamePin(JSONObject pin){
+        return pin.has("GameSelect") && !pin.isNull("GameSelect");
     }
 
 

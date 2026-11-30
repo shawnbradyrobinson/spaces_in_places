@@ -149,7 +149,9 @@ public class NoteController {
     @Operation(summary = "Get a specific number of child notes")
     @GetMapping(path = "/notes/{parentId}/many")
     List<Note> getNumberOfNotes(@PathVariable Integer parentId, @RequestParam("numWanted") int numWanted) {
-        if(parentId == null) { return null; }
+        if( (parentId == null) || (parentId <= 0) ) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to get a specific number of child notes. Entered Note ID not valid (was null, 0, or negative). ");
+        }
         List<Note> childNotes = new ArrayList<>();
         int i = 0;
         for (Note note : getAllNotes()) {
@@ -249,8 +251,9 @@ public class NoteController {
     @Operation(summary = "Like a note")
     @PatchMapping(path = "/notes/like/{id}")
     Note likeNote(@PathVariable int id) {
+        if (id <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Like a Note. Invalid Note ID (was 0 or negative). "); }
         Note note = noteRepository.findById(id);
-        if (note == null) { return null; }
+        if (note == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Like a Note. Note of Note ID does not exist (was null). "); }
 
         note.setLikeCount( (note.getLikeCount() + 1) ); // increment
         noteRepository.save(note);  // Save to database
@@ -262,8 +265,9 @@ public class NoteController {
     @Operation(summary = "Dislike a note")
     @PatchMapping(path = "/notes/dislike/{id}")
     Note dislikeNote(@PathVariable int id) {
+        if (id <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Dislike a Note. Invalid Note ID (was 0 or negative). "); }
         Note note = noteRepository.findById(id);
-        if (note == null) { return null; }
+        if (note == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Dislike a Note. Note of Note ID does not exist (was null). "); }
 
         note.setDislikeCount((note.getDislikeCount() + 1)); // increment
         noteRepository.save(note);  // Save to database
@@ -275,8 +279,10 @@ public class NoteController {
     @Operation(summary = "Update (edit) a note")
     @PatchMapping(path = "/notes/edit_note/{id}")
     Note updateNote(@PathVariable int id, @RequestBody String message) {
+        if ( (message == null) || (message.isEmpty()) ) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Edit Note. New text missing or empty (was null or empty). "); }
+        if (id <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Edit Note. Invalid Note ID (was 0 or negative). "); }
         Note note = noteRepository.findById(id);
-        if (note == null) {return null; }
+        if (note == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Edit Note. Note of Note ID does not exist (was null). "); }
 
         note.setNote(message);      // Update Note
         noteRepository.save(note);  // Save to database

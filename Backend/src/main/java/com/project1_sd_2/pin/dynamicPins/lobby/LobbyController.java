@@ -69,7 +69,7 @@ public class LobbyController {
         lobby.setParticipantCap(capacity);
 
         lobby.setParticipantCount(0);   // Initialize Lobby as empty
-        // booleans (inviteOnly) default to false if not set.
+        lobby.setInviteOnly(false);     // Hard code Invite Only status as false
 
         lobbyRepository.save(lobby);
         return success;

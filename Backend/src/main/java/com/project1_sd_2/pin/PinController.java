@@ -135,6 +135,8 @@ public class PinController {
      * <br>         "Pin_Long":  Double,
      * <br>         "Pin_Lat":   Double,
      * <br>         "Duration":  Double,
+     * <br>         "filterId":  int,           // [1:4]
+     * <br>         "subFilter": int,
      * <br>         "Note":
      * <br>         {
      *                  "note":  "String",

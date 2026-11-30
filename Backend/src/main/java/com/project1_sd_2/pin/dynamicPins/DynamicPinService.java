@@ -97,7 +97,6 @@ public class DynamicPinService {
         dynPin.setPinLong(newDynPin.getPinLong());
         dynPin.setPinLat(newDynPin.getPinLat());
         dynPin.setDuration(newDynPin.getDuration());
-        // TODO: ? --> Lobby
 
         dynamicPinRepository.save(dynPin);
         return dynPin;

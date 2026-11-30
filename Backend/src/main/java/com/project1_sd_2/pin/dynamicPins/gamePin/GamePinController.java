@@ -37,6 +37,8 @@ public class GamePinController {
      * <br>         "Pin_Long":    Double,
      * <br>         "Pin_Lat":     Double,
      * <br>         "Duration":    Double,
+     * <br>         "filterId":  int,           // [1:4]
+     * <br>         "subFilter": int,
      * <br>         "GameSelect":  "Enum_String",
      * <br>         "GameData":    "String",        // Optional Depending on GameSelect
      * <br>         "Replayable":  "Boolean",       // False by default

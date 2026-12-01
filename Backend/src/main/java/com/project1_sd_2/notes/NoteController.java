@@ -155,7 +155,7 @@ public class NoteController {
         List<Note> childNotes = new ArrayList<>();
         int i = 0;
         for (Note note : getAllNotes()) {
-            if (note.getParentId() == parentId) {    // If this note is a child of the input note
+            if (parentId.equals(note.getParentId())) {    // If this note is a child of the input note
                 i++;
                 if (i > numWanted) { break; }   // If List has desired number of objects, break out of loop
                 childNotes.add(note);            // Add child note to list of notes to return

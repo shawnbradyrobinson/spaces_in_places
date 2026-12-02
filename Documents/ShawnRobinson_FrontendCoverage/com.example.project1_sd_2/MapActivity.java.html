@@ -1,0 +1,769 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MapActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.project1_sd_2</a> &gt; <span class="el_source">MapActivity.java</span></div><h1>MapActivity.java</h1><pre class="source lang-java linenums">package com.example.project1_sd_2;
+
+
+import android.Manifest;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
+import android.view.animation.OvershootInterpolator;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.preference.PreferenceManager;
+
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonArrayRequest;
+import com.android.volley.toolbox.JsonObjectRequest;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+import org.osmdroid.api.IMapController;
+import org.osmdroid.config.Configuration;
+import org.osmdroid.events.MapEventsReceiver;
+import org.osmdroid.tileprovider.tilesource.ITileSource;
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
+import org.osmdroid.tileprovider.tilesource.XYTileSource;
+import org.osmdroid.util.GeoPoint;
+import org.osmdroid.views.MapView;
+import org.osmdroid.views.overlay.MapEventsOverlay;
+import org.osmdroid.views.overlay.Marker;
+import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider;
+import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay;
+
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+
+/**
+ * The &quot;main hub&quot; after successful login of a user
+ * Holds the logic for GET and POST of pins, as well as filtering and all of that
+ * Also handles navigation to bascially every other aspect of the system including...
+ * User views
+ * Admin Views
+ * [Developer Views -- once that's implemented lol]
+ * Notifications and Saved Pins
+ * And so on...
+ *
+ */
+
+<span class="fc" id="L74">public class MapActivity extends AppCompatActivity implements AddPinDialogFragment.OnPinSaveListener{</span>
+
+    //selectedLocation is the &quot;GeoPoint&quot; you've done a single-tap on, on the map
+<span class="fc" id="L77">    private GeoPoint selectedLocation = null;</span>
+    //tempMarker shows on the screen where a pin will be dropped, before it's offically POSTed.
+<span class="fc" id="L79">    private Marker tempMarker = null;</span>
+
+    //This Overlay is necessary for persisting pins ON TOP OF the map view.
+    private MyLocationNewOverlay myLocationOverlay;
+
+    //Where all of the GET pins are stored.
+<span class="fc" id="L85">    private final List&lt;Marker&gt; pinMarkers = new ArrayList&lt;&gt;();</span>
+
+
+    //Dynamic pins have a different marker than static pins
+    private Drawable dynamicPinIcon;
+
+
+    private Drawable gamePinIcon;
+
+
+    /**
+     * Fields that hold values related to the &quot;create pin&quot; animation and sub menus
+     *
+     */
+<span class="fc" id="L99">    private boolean button_submenu_open = false;</span>
+
+<span class="fc" id="L101">    private final boolean[] filterVisible = {true, true, true, true};</span>
+
+    private static final float SUBMENU_RADIUS_DP = 90f;
+
+    private static final float STATIC_ANGLE_DEG = 80f;
+    private static final float DYNAMIC_ANGLE_DEG = 115f;
+
+    private static final float GAME_ANGLE_DEG = 150f;
+
+    private static final float POLL_ANGLE_DEG = 185f;
+
+    private static final float RSVPIN_ANGLE_DEG = 215f;
+
+    Button add_pin_button;
+    Button static_pin_subbutton;
+    Button dynamic_pin_subbutton;
+
+    Button game_pin_subbutton;
+
+    Button poll_pin_subbutton;
+
+    Button rsvpin_subbutton;
+
+
+
+
+
+    /**
+     * We ask the user if its okay we use their location upon first opening the app
+     *
+     *
+     */
+<span class="fc" id="L133">    private final ActivityResultLauncher&lt;String[]&gt; locationPermissionLauncher = registerForActivityResult(</span>
+            new ActivityResultContracts.RequestMultiplePermissions(),
+            result -&gt; {
+<span class="nc" id="L136">                boolean granted =</span>
+<span class="nc bnc" id="L137" title="All 4 branches missed.">                        Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_FINE_LOCATION)) || Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_COARSE_LOCATION));</span>
+<span class="nc bnc" id="L138" title="All 2 branches missed.">                if (granted){</span>
+<span class="nc" id="L139">                    enableMyLocation();</span>
+                }
+<span class="nc" id="L141">            });</span>
+
+
+    /**
+     * One map style from Open Street Maps (OSM)...leaving this commented-out but in the code
+     * for future test/debug purposes, but this is topographical and not what we want long term
+     */
+//    private static final org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase OPENTOPOMAP =
+//            new XYTileSource(
+//                    &quot;OpenTopoMap&quot;,
+//                    0, 17,
+//                    256,
+//                    &quot;.png&quot;,
+//                    new String[]{
+//                            &quot;https://a.tile.opentopomap.org/&quot;,
+//                            &quot;https://b.tile.opentopomap.org/&quot;,
+//                            &quot;https://c.tile.opentopomap.org/&quot;
+//                    },
+//                    &quot;© OpenStreetMap contributors, SRTM | © OpenTopoMap (CC-BY-SA)&quot;
+//            );
+
+    /**
+     * Another map tile source, which I'm leaving here for now just for debug purposes
+     *
+     *
+     */
+//    private static final org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase CARTO_VOYAGER = new XYTileSource(
+//            &quot;CartoDB_Voyager&quot;,
+//            0, 19,
+//            256,
+//            &quot;.png&quot;,
+//            new String[]{
+//                    &quot;https://a.basemaps.cartocdn.com/rastertiles/voyager/&quot;,
+//                    &quot;https://b.basemaps.cartocdn.com/rastertiles/voyager/&quot;,
+//                    &quot;https://c.basemaps.cartocdn.com/rastertiles/voyager/&quot;, &quot;https://d.basemaps.cartocdn.com/rastertiles/voyager/&quot;
+//
+//
+//            },
+//            &quot;© OpenStreetMap contributors, © CARTO&quot;
+//    );
+
+
+    /**
+     * Our current map tileset comes from here. osmdroid is like a handler for the tiles, and
+     * Humanitarian is like an API that provides the resource for us, for free since we're students!
+     */
+<span class="fc" id="L187">    private static final org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase OSM_HUMANITARIAN =</span>
+            new XYTileSource(
+                    &quot;OSM_HOT&quot;,
+                    0, 19,
+                    256,
+                    &quot;.png&quot;,
+                    new String[]{
+                            &quot;https://a.tile.openstreetmap.fr/hot/&quot;,
+                            &quot;https://b.tile.openstreetmap.fr/hot/&quot;,
+                            &quot;https://c.tile.openstreetmap.fr/hot/&quot;
+                    },
+                    &quot;© OpenStreetMap contributors, Tiles style by Humanitarian OpenStreetMap Team hosted by OpenStreetMap France&quot;
+            );
+<span class="fc" id="L200">    private MapView main_map = null;</span>
+<span class="fc" id="L201">    private String URL_JSON_OBJECT = ApiConfig.BASE_URL + &quot;/pins&quot;;</span>
+
+<span class="fc" id="L203">    private int currentUserId = -5;</span>
+
+
+    /**
+     *
+     * @param savedInstanceState If the activity is being re-initialized after
+     *     previously being shut down then this Bundle contains the data it most
+     *     recently supplied in {@link #onSaveInstanceState}.  &lt;b&gt;&lt;i&gt;Note: Otherwise it is null.&lt;/i&gt;&lt;/b&gt;
+     *
+     */
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="fc" id="L215">        super.onCreate(savedInstanceState);</span>
+
+
+        //MAP CACHE STUFF
+<span class="fc" id="L219">        Context ctx = getApplicationContext();</span>
+<span class="fc" id="L220">        org.osmdroid.config.IConfigurationProvider config = Configuration.getInstance();</span>
+
+<span class="fc" id="L222">        config.load(ctx, PreferenceManager.getDefaultSharedPreferences(ctx));</span>
+
+<span class="fc" id="L224">        String customUA = &quot;SpacesInPlacesApp/1.0 (contact: shawnr@iastate.edu)&quot;;</span>
+<span class="fc" id="L225">        config.setUserAgentValue(customUA);</span>
+
+
+        //NOTE: Map Config  always has to go before &quot;setContentView&quot; in osmdroid
+<span class="fc" id="L229">        EdgeToEdge.enable(this);</span>
+<span class="fc" id="L230">        setContentView(R.layout.activity_map);</span>
+
+        //building the dynamic pic icon
+<span class="fc" id="L233">        dynamicPinIcon = buildScaledIcon(R.drawable.exclamation_2, 16);</span>
+<span class="fc" id="L234">        gamePinIcon = buildScaledIcon(R.drawable.game_pin_marker, 16);</span>
+
+
+
+        //Now initializing the map
+<span class="fc" id="L239">        main_map = findViewById(R.id.map_view);</span>
+
+
+<span class="fc" id="L242">        main_map.setTileSource(OSM_HUMANITARIAN);</span>
+<span class="fc" id="L243">        main_map.setMultiTouchControls(true);</span>
+
+
+        //This is like a controller in the truest sense of the word...to do stuff to the map, you use this
+<span class="fc" id="L247">        IMapController mapController = main_map.getController();</span>
+
+<span class="fc" id="L249">        mapController.setZoom(19.5);</span>
+<span class="fc" id="L250">        mapController.setCenter(new GeoPoint(42.0143, -93.64994));</span>
+
+        //force map to refresh
+<span class="fc" id="L253">        main_map.invalidate();</span>
+
+        //MAP RECEIVER STUFF
+<span class="fc" id="L256">        MapEventsReceiver mapEventsReceiver = new MapEventsReceiver() {</span>
+            @Override
+            public boolean singleTapConfirmedHelper(GeoPoint p) {
+
+                /**
+                 * When you tap on some random part of the map, the info window you were looking at should close
+                 */
+<span class="nc" id="L263">                DynamicPinInfoWindow.closeAllInfoWindowsOn(main_map);</span>
+<span class="nc" id="L264">                StaticPinInfoWindow.closeAllInfoWindowsOn(main_map);</span>
+
+<span class="nc" id="L266">                selectedLocation = p;</span>
+
+<span class="nc bnc" id="L268" title="All 2 branches missed.">                if (tempMarker != null){</span>
+<span class="nc" id="L269">                    main_map.getOverlays().remove(tempMarker);</span>
+                }
+
+<span class="nc" id="L272">                tempMarker = new Marker(main_map);</span>
+<span class="nc" id="L273">                tempMarker.setPosition(p);</span>
+<span class="nc" id="L274">                tempMarker.setIcon(ContextCompat.getDrawable(MapActivity.this, org.osmdroid.library.R.drawable.marker_default));</span>
+<span class="nc" id="L275">                tempMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);</span>
+<span class="nc" id="L276">                tempMarker.setTitle(&quot;Selected Location&quot;);</span>
+<span class="nc" id="L277">                tempMarker.setSnippet(String.format(Locale.US, &quot;%.5f, %.5f&quot;, p.getLatitude(), p.getLongitude()));</span>
+
+<span class="nc" id="L279">                main_map.getOverlays().add(tempMarker);</span>
+<span class="nc" id="L280">                main_map.invalidate();</span>
+<span class="nc" id="L281">                return true;</span>
+
+
+            }
+
+
+            //We currently don't do anything with a &quot;long press&quot; by the user
+            @Override
+            public boolean longPressHelper(GeoPoint p) {
+<span class="nc" id="L290">                return false;</span>
+            }
+        };
+
+<span class="fc" id="L294">        MapEventsOverlay overlay = new MapEventsOverlay(mapEventsReceiver);</span>
+<span class="fc" id="L295">        main_map.getOverlays().add(0, overlay);</span>
+
+
+        //USER BUNDLE FROM LOGIN ACTIVITY
+<span class="fc" id="L299">        Bundle bundleFromLogin = getIntent().getExtras();</span>
+<span class="fc" id="L300">        String username = &quot;empty bundle?&quot;;</span>
+        int user_id;
+        //it says to always check if the bundle exists first so the app doesn't crash lol
+<span class="pc bpc" id="L303" title="1 of 2 branches missed.">        if (bundleFromLogin != null){</span>
+<span class="fc" id="L304">            username = bundleFromLogin.getString(&quot;user_name&quot;);</span>
+<span class="fc" id="L305">            user_id = bundleFromLogin.getInt(&quot;user_id&quot;);</span>
+
+        } else {
+<span class="nc" id="L308">            user_id = -5;</span>
+        }
+
+<span class="fc" id="L311">        currentUserId = user_id;</span>
+
+
+        //XML layout stuff
+<span class="fc" id="L315">        add_pin_button = findViewById(R.id.map_act_add_pin_button);</span>
+<span class="fc" id="L316">        static_pin_subbutton = findViewById(R.id.map_act_static_pin_sub_button);</span>
+<span class="fc" id="L317">        dynamic_pin_subbutton = findViewById(R.id.map_act_dynamic_pin_sub_button);</span>
+<span class="fc" id="L318">        game_pin_subbutton = findViewById(R.id.map_act_game_pin_sub_button);</span>
+<span class="fc" id="L319">        poll_pin_subbutton = findViewById(R.id.map_act_poll_pin_sub_button);</span>
+<span class="fc" id="L320">        rsvpin_subbutton = findViewById(R.id.map_act_rsvpin_sub_button);</span>
+        //
+
+        //Filtering both static and dynamic by base filters
+<span class="fc" id="L324">        CheckBox[] filterBoxes = {</span>
+<span class="fc" id="L325">                findViewById(R.id.filter_checkbox_sports),</span>
+<span class="fc" id="L326">                findViewById(R.id.filter_checkbox_school),</span>
+<span class="fc" id="L327">                findViewById(R.id.filter_checkbox_hobbies),</span>
+<span class="fc" id="L328">                findViewById(R.id.filter_checkbox_social)</span>
+        };
+
+<span class="fc bfc" id="L331" title="All 2 branches covered.">        for (int i = 0; i &lt; filterBoxes.length; i++){</span>
+<span class="fc" id="L332">            final int filterId = i;</span>
+<span class="fc" id="L333">            filterBoxes[i].setChecked(filterVisible[i]);</span>
+<span class="fc" id="L334">            filterBoxes[i].setOnCheckedChangeListener((box, isChecked) -&gt; {</span>
+<span class="fc" id="L335">                filterVisible[filterId] = isChecked;</span>
+<span class="fc" id="L336">                applyFilters();</span>
+<span class="fc" id="L337">            });</span>
+
+        }
+
+
+<span class="fc" id="L342">        Button filterToggleButton = findViewById(R.id.filter_toggle_button);</span>
+<span class="fc" id="L343">        LinearLayout filterOptions = findViewById(R.id.filter_options);</span>
+
+<span class="fc" id="L345">        ImageButton userProfileToggleButton = findViewById(R.id.user_profile_toggle_button);</span>
+<span class="fc" id="L346">        LinearLayout profileOptions = findViewById(R.id.map_act_user_profile_options);</span>
+<span class="fc" id="L347">        Button logout_button = findViewById(R.id.map_act_logout_button);</span>
+<span class="fc" id="L348">        TextView userProfileUsername = findViewById(R.id.map_act_user_profile_username);</span>
+
+
+<span class="fc" id="L351">        userProfileUsername.setText(username);</span>
+
+<span class="fc" id="L353">        Intent goToWelcomePage = new Intent(MapActivity.this, MainActivity.class);</span>
+
+
+<span class="fc" id="L356">        logout_button.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+                // in the future, we'll need to add wiping out user session stuff here
+
+
+<span class="fc" id="L362">                startActivity(goToWelcomePage);</span>
+<span class="fc" id="L363">            }</span>
+        });
+
+
+<span class="fc" id="L367">        userProfileToggleButton.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="pc bpc" id="L370" title="1 of 2 branches missed.">                if(profileOptions.getVisibility() == View.GONE){</span>
+                    //Expanding
+<span class="fc" id="L372">                    profileOptions.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L373">                    profileOptions.setAlpha(0f);</span>
+<span class="fc" id="L374">                    profileOptions.animate().alpha(1f).setDuration(200).start();</span>
+                }else{
+                    //Collapsing
+<span class="nc" id="L377">                    profileOptions.animate().alpha(0f).setDuration(150).withEndAction(() -&gt;{</span>
+<span class="nc" id="L378">                        profileOptions.setVisibility(View.GONE);</span>
+<span class="nc" id="L379">                    }).start();</span>
+                }
+<span class="fc" id="L381">            }</span>
+        });
+
+
+<span class="fc" id="L385">        filterToggleButton.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="fc bfc" id="L388" title="All 2 branches covered.">                if (filterOptions.getVisibility() == View.GONE){</span>
+                    //EXPANDING
+<span class="fc" id="L390">                    filterOptions.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L391">                    filterOptions.setAlpha(0f);</span>
+<span class="fc" id="L392">                    filterOptions.animate().alpha(1f).setDuration(200).start();</span>
+<span class="fc" id="L393">                    filterToggleButton.setText(&quot;Filters ^&quot;);</span>
+                }else{
+                    //COLLAPSING
+<span class="fc" id="L396">                    filterOptions.animate().alpha(0f).setDuration(150).withEndAction(() -&gt; {</span>
+<span class="fc" id="L397">                                filterOptions.setVisibility(View.GONE);</span>
+<span class="fc" id="L398">                            }).start();</span>
+<span class="fc" id="L399">                    filterToggleButton.setText(&quot;Filters v&quot;);</span>
+                }
+<span class="fc" id="L401">            }</span>
+        });
+
+<span class="fc" id="L404">        add_pin_button.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="nc bnc" id="L407" title="All 2 branches missed.">                if(button_submenu_open == true){</span>
+<span class="nc" id="L408">                    closeButtonSubmenu();</span>
+                }else{
+<span class="nc" id="L410">                    openButtonSubmenu();</span>
+                }
+<span class="nc" id="L412">            }</span>
+        });
+
+
+<span class="fc" id="L416">        static_pin_subbutton.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+
+                GeoPoint local_location_variable;
+
+<span class="nc bnc" id="L422" title="All 2 branches missed.">                if (selectedLocation == null){</span>
+<span class="nc" id="L423">                    local_location_variable = (GeoPoint) main_map.getMapCenter();</span>
+                }else{
+<span class="nc" id="L425">                    local_location_variable = selectedLocation;</span>
+                }
+
+<span class="nc" id="L428">                AddPinDialogFragment fragment = AddPinDialogFragment.newInstance(</span>
+<span class="nc" id="L429">                        local_location_variable.getLatitude(),</span>
+<span class="nc" id="L430">                        local_location_variable.getLongitude(),</span>
+                        user_id);
+
+<span class="nc" id="L433">                fragment.show(getSupportFragmentManager(), &quot;AddPinDialogFragment&quot;);</span>
+<span class="nc" id="L434">            }</span>
+
+
+        });
+
+<span class="fc" id="L439">        dynamic_pin_subbutton.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+                GeoPoint local_location_variable;
+<span class="nc bnc" id="L443" title="All 2 branches missed.">                if (selectedLocation == null){</span>
+<span class="nc" id="L444">                    local_location_variable = (GeoPoint) main_map.getMapCenter();</span>
+                }else{
+<span class="nc" id="L446">                    local_location_variable = selectedLocation;</span>
+                }
+
+<span class="nc" id="L449">                CreateDynamicPinDialogFragment fragment = CreateDynamicPinDialogFragment.newInstance(local_location_variable.getLatitude(), local_location_variable.getLongitude(), user_id);</span>
+<span class="nc" id="L450">                Log.d(&quot;STATIC_PIN_REQ&quot;, &quot;MapActivity user_id=&quot; + user_id);</span>
+<span class="nc" id="L451">                fragment.show(getSupportFragmentManager(), &quot;CreateDynamicPinDialogFragment&quot;);</span>
+<span class="nc" id="L452">            }</span>
+        });
+
+
+<span class="fc" id="L456">        game_pin_subbutton.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+                GeoPoint local_location_variable;
+<span class="nc bnc" id="L460" title="All 2 branches missed.">                if(selectedLocation == null){</span>
+<span class="nc" id="L461">                    local_location_variable = (GeoPoint) main_map.getMapCenter();</span>
+                }else{
+<span class="nc" id="L463">                    local_location_variable = selectedLocation;</span>
+                }
+
+<span class="nc" id="L466">                CreateGamePinDialogFragment fragment = CreateGamePinDialogFragment.newInstance(local_location_variable.getLatitude(), local_location_variable.getLongitude(), user_id);</span>
+
+<span class="nc" id="L468">                fragment.show(getSupportFragmentManager(), &quot;CreateGamePinDialogFragment&quot;);</span>
+<span class="nc" id="L469">            }</span>
+        });
+
+        //Just like in MainActivity, these two lines have the top bar be transparent, and have the map view go end-to-end
+<span class="fc" id="L473">        WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());</span>
+<span class="fc" id="L474">        insetsController.setAppearanceLightStatusBars(true);</span>
+
+
+        //This is location permission stuff
+<span class="pc bpc" id="L478" title="1 of 2 branches missed.">        boolean hasPermission = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;</span>
+
+<span class="pc bpc" id="L480" title="1 of 2 branches missed.">        if (hasPermission){</span>
+<span class="fc" id="L481">            enableMyLocation();</span>
+        }else{
+<span class="nc" id="L483">            locationPermissionLauncher.launch(new String[]{</span>
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+            });
+        }
+
+        //loadPins();
+
+<span class="fc" id="L491">    }</span>
+
+    /**
+     * have the map show back up if you resume the activity, bring it back to the correct location
+     */
+    @Override
+    protected void onResume(){
+<span class="fc" id="L498">        super.onResume();</span>
+<span class="pc bpc" id="L499" title="1 of 2 branches missed.">        if (main_map != null){</span>
+<span class="fc" id="L500">            main_map.onResume();</span>
+        }
+
+<span class="pc bpc" id="L503" title="1 of 2 branches missed.">        if(myLocationOverlay != null){</span>
+<span class="fc" id="L504">            myLocationOverlay.enableMyLocation();</span>
+        }
+
+<span class="fc" id="L507">        loadPins();</span>
+
+<span class="fc" id="L509">    }</span>
+
+    /**
+     * disable location when the activity is paused, don't load map in the background
+     */
+
+    @Override
+    protected void onPause(){
+<span class="fc" id="L517">        super.onPause();</span>
+<span class="pc bpc" id="L518" title="1 of 2 branches missed.">        if(main_map != null){</span>
+<span class="fc" id="L519">            main_map.onPause();</span>
+        }
+
+<span class="pc bpc" id="L522" title="1 of 2 branches missed.">        if(myLocationOverlay != null){</span>
+<span class="fc" id="L523">            myLocationOverlay.disableMyLocation();</span>
+        }
+<span class="fc" id="L525">    }</span>
+
+
+    /**
+     *
+     *  When the pin is being saved, remove the temporary marker stuff, and refresh the pins on screen
+     *
+     * @param title - title of the pin being created
+     * @param lat - passed in latitude where its being dropped
+     * @param lng - passed in longitude where its being dropped
+     */
+    @Override
+    public void onPinSave(String title, double lat, double lng){
+<span class="nc" id="L538">        GeoPoint point = new GeoPoint(lat, lng);</span>
+
+<span class="nc bnc" id="L540" title="All 2 branches missed.">        if (tempMarker != null){</span>
+<span class="nc" id="L541">            main_map.getOverlays().remove(tempMarker);</span>
+<span class="nc" id="L542">            tempMarker = null;</span>
+        }
+
+<span class="nc" id="L545">        selectedLocation = null;</span>
+<span class="nc" id="L546">        loadPins();</span>
+
+<span class="nc" id="L548">    }</span>
+
+    /**
+     * Location permission stuff, I will provide the documentation links if you want to dive deeper
+     * before Demo 3
+     *
+     */
+    private void enableMyLocation(){
+<span class="pc bpc" id="L556" title="1 of 2 branches missed.">        if (myLocationOverlay != null){</span>
+<span class="nc" id="L557">            return;</span>
+        }
+
+<span class="fc" id="L560">        myLocationOverlay = new MyLocationNewOverlay(new GpsMyLocationProvider(this), main_map);</span>
+        //recursive call to exit
+<span class="fc" id="L562">        myLocationOverlay.enableMyLocation();</span>
+
+<span class="fc" id="L564">        myLocationOverlay.runOnFirstFix(() -&gt; runOnUiThread(() -&gt; {</span>
+<span class="fc" id="L565">            GeoPoint me = myLocationOverlay.getMyLocation();</span>
+
+<span class="pc bpc" id="L567" title="1 of 2 branches missed.">            if(me != null){</span>
+<span class="fc" id="L568">                main_map.getController().animateTo(me);</span>
+<span class="fc" id="L569">                main_map.getController().setZoom(17);</span>
+            }
+<span class="fc" id="L571">        }));</span>
+
+<span class="fc" id="L573">        main_map.getOverlays().add(myLocationOverlay);</span>
+<span class="fc" id="L574">    }</span>
+
+    /**
+     *  Marker is a built in utility with a default look -- maybe we want to change or adapt eventually?
+     * @param point
+     * @param title
+     * @return
+     */
+
+    private Marker buildPinMarker(GeoPoint point, String title,  JSONObject pinJsonObject) {
+<span class="fc" id="L584">        Marker m = new Marker(main_map);</span>
+<span class="fc" id="L585">        m.setPosition(point);</span>
+<span class="fc" id="L586">        m.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);</span>
+<span class="fc" id="L587">        m.setTitle(title);</span>
+        //m.setSubDescription(&quot;hello world&quot;);
+
+<span class="fc bfc" id="L590" title="All 2 branches covered.">        if(isGamePin(pinJsonObject)){</span>
+<span class="fc" id="L591">            m.setIcon(gamePinIcon);</span>
+<span class="fc" id="L592">            m.setInfoWindow( new GamePinInfoWindow(main_map, currentUserId));</span>
+<span class="fc bfc" id="L593" title="All 2 branches covered.">        }else if(isDynamicPin(pinJsonObject)){</span>
+<span class="fc" id="L594">            m.setIcon(dynamicPinIcon);</span>
+<span class="fc" id="L595">            m.setInfoWindow(new DynamicPinInfoWindow(main_map, currentUserId));</span>
+        }else{
+<span class="fc" id="L597">            m.setIcon(ContextCompat.getDrawable(this, org.osmdroid.library.R.drawable.marker_default));</span>
+<span class="fc" id="L598">            m.setInfoWindow( new StaticPinInfoWindow(main_map));</span>
+        }
+
+
+
+        //adding our custom pop up window stuff (edit button, delete button)
+       // m.setInfoWindow(new StaticPinInfoWindow(main_map));
+<span class="fc" id="L605">        int pin_id = pinJsonObject.optInt(&quot;id&quot;, -1);</span>
+<span class="fc" id="L606">        int filter_id = pinJsonObject.optInt(&quot;FilterId&quot;, 5000);</span>
+        //m.setRelatedObject(pin_id);
+
+        //Note to self...if we want the whole JSON object
+<span class="fc" id="L610">        m.setRelatedObject(pinJsonObject);</span>
+<span class="fc" id="L611">        m.setEnabled(isPinVisible(pinJsonObject));</span>
+<span class="fc" id="L612">        return m;</span>
+
+    }
+
+    /**
+     * GET operation that both retrieves all current pins and displays them on the map overlay
+     */
+    private void loadPins(){
+<span class="fc" id="L620">        JsonArrayRequest req = new JsonArrayRequest(</span>
+                URL_JSON_OBJECT,
+<span class="fc" id="L622">                new Response.Listener&lt;JSONArray&gt;() {</span>
+                    @Override
+                    public void onResponse(JSONArray jsonArray) {
+                        //Remove old poin markers before redrawing
+<span class="fc" id="L626">                        main_map.getOverlays().removeAll(pinMarkers);</span>
+<span class="fc" id="L627">                        pinMarkers.clear();</span>
+
+<span class="fc bfc" id="L629" title="All 2 branches covered.">                        for(int i = 0; i &lt;jsonArray.length(); i++){</span>
+<span class="fc" id="L630">                            JSONObject pin = jsonArray.optJSONObject(i);</span>
+
+<span class="pc bpc" id="L632" title="1 of 2 branches missed.">                            if (pin == null){</span>
+<span class="nc" id="L633">                                continue;</span>
+                            }
+
+<span class="fc" id="L636">                            double lat = pin.optDouble(&quot;Pin_Lat&quot;, Double.NaN);</span>
+
+<span class="fc" id="L638">                            double lng = pin.optDouble(&quot;Pin_Long&quot;, Double.NaN);</span>
+
+<span class="pc bpc" id="L640" title="2 of 4 branches missed.">                            if(Double.isNaN(lat) || Double.isNaN(lng)){</span>
+<span class="nc" id="L641">                                continue;</span>
+                            }
+
+<span class="fc" id="L644">                            Marker m = buildPinMarker(</span>
+                                    new GeoPoint(lat, lng),
+<span class="fc" id="L646">                                    pin.optString(&quot;PinName&quot;, &quot;Pin&quot;),</span>
+                                    //pin.optInt(&quot;FilterId&quot;, 1000),
+                                    pin);
+<span class="fc" id="L649">                            pinMarkers.add(m);</span>
+<span class="fc" id="L650">                            main_map.getOverlays().add(m);</span>
+                        }
+<span class="fc" id="L652">                        main_map.invalidate();</span>
+<span class="fc" id="L653">                    }</span>
+                },
+<span class="fc" id="L655">                new Response.ErrorListener(){</span>
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+<span class="nc" id="L658">                        Log.e(&quot;Volley error - pin get&quot;, volleyError.toString());</span>
+<span class="nc" id="L659">                    }</span>
+                }
+
+        );
+<span class="fc" id="L663">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(req);</span>
+<span class="fc" id="L664">    }</span>
+
+    /**
+     * Button Submenu animation functions
+     *
+     *
+     */
+    private void openButtonSubmenu(){
+<span class="nc" id="L672">        button_submenu_open = true;</span>
+<span class="nc" id="L673">        buttonsExpanding(static_pin_subbutton, STATIC_ANGLE_DEG);</span>
+<span class="nc" id="L674">        buttonsExpanding(dynamic_pin_subbutton, DYNAMIC_ANGLE_DEG);</span>
+<span class="nc" id="L675">        buttonsExpanding(game_pin_subbutton, GAME_ANGLE_DEG);</span>
+<span class="nc" id="L676">        buttonsExpanding(rsvpin_subbutton, RSVPIN_ANGLE_DEG);</span>
+<span class="nc" id="L677">        buttonsExpanding(poll_pin_subbutton, POLL_ANGLE_DEG);</span>
+<span class="nc" id="L678">        add_pin_button.animate().rotation(45f).setDuration(200).start();</span>
+<span class="nc" id="L679">    }</span>
+
+    private void closeButtonSubmenu(){
+<span class="nc bnc" id="L682" title="All 2 branches missed.">        if(button_submenu_open == false){</span>
+<span class="nc" id="L683">            return;</span>
+        }else{
+<span class="nc" id="L685">            button_submenu_open = false;</span>
+<span class="nc" id="L686">            buttonsContracting(static_pin_subbutton);</span>
+<span class="nc" id="L687">            buttonsContracting(dynamic_pin_subbutton);</span>
+<span class="nc" id="L688">            buttonsContracting(game_pin_subbutton);</span>
+<span class="nc" id="L689">            buttonsContracting(poll_pin_subbutton);</span>
+<span class="nc" id="L690">            buttonsContracting(rsvpin_subbutton);</span>
+<span class="nc" id="L691">            add_pin_button.animate().rotation(0f).setDuration(200).start();</span>
+        }
+<span class="nc" id="L693">    }</span>
+
+    private void buttonsExpanding(Button button, float angle){
+<span class="nc" id="L696">        float radius = SUBMENU_RADIUS_DP * getResources().getDisplayMetrics().density;</span>
+        //According to Claude: &quot;Math angles run counter-clockwise with y up; screen y is down, so negate your sine&quot;
+<span class="nc" id="L698">        float dx = (float) (radius * Math.cos(Math.toRadians(angle)));</span>
+<span class="nc" id="L699">        float dy = (float) (-radius * Math.sin(Math.toRadians(angle)));</span>
+
+<span class="nc" id="L701">        button.setVisibility(View.VISIBLE);</span>
+<span class="nc" id="L702">        button.setAlpha(0f);</span>
+<span class="nc" id="L703">        button.setScaleX(0.6f);</span>
+<span class="nc" id="L704">        button.setScaleY(0.6f);</span>
+        //wow this line is complicated and I hope it works as described in the tutorial
+<span class="nc" id="L706">        button.animate().translationX(dx).translationY(dy).alpha(1f).scaleX(1f).scaleY(1f).setDuration(220).setInterpolator(new OvershootInterpolator()).start();</span>
+
+<span class="nc" id="L708">    }</span>
+
+    private void buttonsContracting(Button button){
+<span class="nc" id="L711">        button.animate().translationX(0f).translationY(0f).alpha(0f).scaleX(0.6f).scaleY(0.6f).setDuration(150).setInterpolator(null).withEndAction(() -&gt; button.setVisibility(View.GONE)).start();</span>
+<span class="nc" id="L712">    }</span>
+
+
+    /**
+     * Loads a drawable resource and scales it to the given width in dp, keeping aspect ratio.
+     * Falls back to the unscaled drawable if the resource isn't a bitmap.
+     */
+    private Drawable buildScaledIcon(int resId, int widthDp) {
+<span class="fc" id="L720">        Drawable raw = ContextCompat.getDrawable(this, resId);</span>
+<span class="pc bpc" id="L721" title="1 of 2 branches missed.">        if (!(raw instanceof BitmapDrawable)) {</span>
+<span class="nc" id="L722">            return raw;</span>
+        }
+<span class="fc" id="L724">        Bitmap bmp = ((BitmapDrawable) raw).getBitmap();</span>
+
+<span class="fc" id="L726">        int widthPx = (int) (widthDp * getResources().getDisplayMetrics().density);</span>
+<span class="fc" id="L727">        int heightPx = widthPx * bmp.getHeight() / bmp.getWidth();</span>
+
+<span class="fc" id="L729">        Bitmap scaled = Bitmap.createScaledBitmap(bmp, widthPx, heightPx, true);</span>
+<span class="fc" id="L730">        return new BitmapDrawable(getResources(), scaled);</span>
+    }
+
+    private boolean isDynamicPin(JSONObject pin){
+<span class="fc bfc" id="L734" title="All 2 branches covered.">        return pin.optJSONObject(&quot;Lobby&quot;) != null;</span>
+    }
+
+
+    private boolean isPinVisible(JSONObject pin){
+<span class="fc" id="L739">        int filterId = pin.optInt(&quot;FilterId&quot;, -1);</span>
+<span class="pc bpc" id="L740" title="1 of 4 branches missed.">        if (filterId &lt; 0 || filterId &gt;= filterVisible.length){</span>
+<span class="fc" id="L741">            return true;</span>
+        }
+<span class="fc" id="L743">        return filterVisible[filterId];</span>
+    }
+
+    private void applyFilters(){
+<span class="fc bfc" id="L747" title="All 2 branches covered.">        for (Marker marker : pinMarkers){</span>
+<span class="fc" id="L748">            Object related = marker.getRelatedObject();</span>
+<span class="pc bpc" id="L749" title="1 of 2 branches missed.">            if ((related instanceof JSONObject) == false){</span>
+<span class="nc" id="L750">                continue;</span>
+            }
+<span class="fc" id="L752">            boolean visible = isPinVisible((JSONObject) related);</span>
+
+<span class="fc bfc" id="L754" title="All 2 branches covered.">            if(visible == false){</span>
+<span class="fc" id="L755">                marker.closeInfoWindow();</span>
+            }
+
+<span class="fc" id="L758">            marker.setEnabled(visible);</span>
+<span class="fc" id="L759">        }</span>
+<span class="fc" id="L760">        main_map.invalidate();</span>
+<span class="fc" id="L761">    }</span>
+
+    private boolean isGamePin(JSONObject pin){
+<span class="pc bpc" id="L764" title="1 of 4 branches missed.">        return pin.has(&quot;GameSelect&quot;) &amp;&amp; !pin.isNull(&quot;GameSelect&quot;);</span>
+    }
+
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

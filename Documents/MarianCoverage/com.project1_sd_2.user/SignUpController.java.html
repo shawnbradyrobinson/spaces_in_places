@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SignUpController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.user</a> &gt; <span class="el_source">SignUpController.java</span></div><h1>SignUpController.java</h1><pre class="source lang-java linenums">package com.project1_sd_2.user;
+
+import io.swagger.v3.oas.annotations.Operation;
+import org.springframework.beans.factory.annotation.Autowired;
+// import org.springframework.transaction.annotation.Transactional;
+// import org.springframework.web.bind.annotation.DeleteMapping;
+// import org.springframework.web.bind.annotation.GetMapping;
+// import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+// import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * @author Isaiah Pridie
+ */
+
+@RestController
+<span class="fc" id="L19">public class SignUpController {</span>
+
+    @Autowired
+    UserRepository userRepository;
+
+    private static final String success = &quot;{\&quot;message\&quot;:\&quot;success\&quot;}&quot;;
+    private static final String failure = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;}&quot;;
+//    private final String failureDeleted  = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;reason\&quot;:\&quot;deleted\&quot;}&quot;;
+//    private final String failureBanned   = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;reason\&quot;:\&quot;banned\&quot;}&quot;;
+    private static final String failureUserName = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;reason\&quot;:\&quot;UserNameTaken\&quot;}&quot;;
+    private static final String failureEmail    = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;reason\&quot;:\&quot;EmailTaken\&quot;}&quot;;
+
+
+    // Create a user
+
+    /**
+     * Create a user
+     *&lt;br&gt;Syntax of a Body Response for a User object:
+     *&lt;br&gt;  {                       &lt;ul&gt;
+     *          &quot;name&quot;:     &quot;String&quot;,
+     *&lt;br&gt;      &quot;password&quot;: &quot;String&quot;,
+     *&lt;br&gt;      &quot;email&quot;:    &quot;String&quot;,
+     *&lt;/ul&gt; }
+     * @param user JSON body for a User object.
+     * @return A string sending feedback for if the post succeeded or failed.
+     */
+    @Operation(summary = &quot;Create a user&quot;)
+    @PostMapping(path = &quot;/users/signup&quot;)
+    String createUser(@RequestBody User user) {
+<span class="pc bpc" id="L48" title="1 of 2 branches missed.">        if (user == null) { return failure; }   // If post failed</span>
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">        if (userRepository.findByName(user.getName()) != null) { return failureUserName; }   // UserName already exists</span>
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">        if (userRepository.findByEmail(user.getEmail()) != null) { return failureEmail; }    // Email already exists</span>
+
+<span class="fc" id="L52">        user.setUserType('U');  // Default user type give to all new users</span>
+<span class="fc" id="L53">        userRepository.save(user);</span>
+<span class="fc" id="L54">        return success;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

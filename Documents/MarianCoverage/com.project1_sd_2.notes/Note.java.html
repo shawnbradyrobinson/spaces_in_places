@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Note.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.notes</a> &gt; <span class="el_source">Note.java</span></div><h1>Note.java</h1><pre class="source lang-java linenums">package com.project1_sd_2.notes;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.persistence.*;
+
+import com.project1_sd_2.user.User; // Import User table
+
+/**s
+ * Notes Table. Interacts with User Table
+ * There may exist many notes to one user.
+ * Thus, this is a many-to-one table (Note to User)
+ * @author Isaiah Pridie
+ * And with much help from springboot_unit2_2_onetomany/Laptops/Laptop.java
+ */
+
+@Entity
+<span class="fc" id="L17">public class Note {</span>
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    // Table columns:
+    private int id;             // Note ID
+    private Integer parentId;       // ID of the note that this note is replying to
+//    private boolean isRoot;     // True if note is for a Pin i.e. not a response.   False otherwise
+    private int likeCount;
+    private int dislikeCount;
+    private boolean isFlagged;  // True if moderation intervention is requested.   False otherwise
+   
+    @Lob    // &quot;Large Object&quot;
+    private String note;
+
+
+
+    /*
+     * @ManyToOne:  There (can) exist many notes per user. Thus Note to User is a ManyToOne relationship
+     *
+     * @JoinColumn(name = &quot;userId&quot;):  Creates a foreign key column called &quot;userId&quot; from the User Table into
+     *                                the Note Table. References primary key of the User Table (id).
+     */
+    @ManyToOne   // Many notes to one User
+    @JoinColumn(name = &quot;user_id&quot;)
+    @JsonIgnoreProperties({&quot;password&quot;, &quot;email&quot;, &quot;userType&quot;})    // On request, (hopefully) don't show these fields
+    private User user;
+
+//    @ManyToOne  // Many notes to one Pin
+//    @JoinColumn(name = &quot;pinId&quot;)
+//    private Pin pin;
+
+
+    // Getters and Setters:
+
+<span class="fc" id="L51">    public User getUser() { return user; }      // Pull in a user from User Table</span>
+<span class="fc" id="L52">    public void setUser(User user) { this.user = user; }</span>
+
+//    public int getPinId() { return pinId; }
+//    public void setPinId() { this.pinId = pinId;}
+
+<span class="fc" id="L57">    public int getId() { return id; }</span>
+<span class="nc" id="L58">    public void setId(int id) {this.id = id; }</span>
+
+<span class="fc" id="L60">    public Integer getParentId() { return parentId; }</span>
+<span class="nc" id="L61">    public void setParentId(Integer parentId) { this.parentId = parentId; }</span>
+
+//    public boolean getIsRoot() { return isRoot; }
+//    public void setIsRoot(boolean isRoot) {this.isRoot = isRoot; }
+
+<span class="fc" id="L66">    public String getNote() { return note; }</span>
+<span class="fc" id="L67">    public void setNote(String note) { this.note = note; }</span>
+
+<span class="fc" id="L69">    public boolean getIsFlagged() { return isFlagged; }</span>
+<span class="fc" id="L70">    public void setIsFlagged(boolean isFlagged) { this.isFlagged = isFlagged; }</span>
+
+<span class="fc" id="L72">    public int getLikeCount() { return likeCount; }</span>
+<span class="fc" id="L73">    public void setLikeCount(int likeCount) { this.likeCount = likeCount; }</span>
+
+<span class="fc" id="L75">    public int getDislikeCount() { return dislikeCount; }</span>
+<span class="fc" id="L76">    public void setDislikeCount(int dislikeCount) { this.dislikeCount = dislikeCount; }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

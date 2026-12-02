@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Chat.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.pin.dynamicPins.chat</a> &gt; <span class="el_source">Chat.java</span></div><h1>Chat.java</h1><pre class="source lang-java linenums">package com.project1_sd_2.pin.dynamicPins.chat;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.*;
+
+/**
+ * This class is responsible for creating the Chat Table.
+ * It is used separate from notes to store messages used for ALL lobbies.
+ * Basically a block chain.
+ * 
+ * @author Isaiah Pridie 
+ */
+
+@Entity
+<span class="fc" id="L15">public class Chat {</span>
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    // Table Columns:
+    private int id;             // Chat ID
+
+    private boolean isFlagged;     // Report flag. Will work same as Notes report
+
+    @JsonProperty(&quot;UserId&quot;)
+    private int userId;
+
+    @JsonProperty(&quot;LobbyId&quot;)
+    private int lobbyId;
+
+    @Column(columnDefinition = &quot;TEXT&quot;)   // @Lob
+    @JsonProperty(&quot;Note&quot;)
+    private String note;
+
+    // Getters and Setters:
+
+<span class="nc" id="L36">    public int getId() { return id;}</span>
+<span class="nc" id="L37">    public void setId(int id) { this.id = id; }</span>
+
+<span class="nc" id="L39">    public boolean getIsFlagged() { return isFlagged; }</span>
+<span class="nc" id="L40">    public void setIsFlagged(boolean isFlagged) { this.isFlagged = isFlagged; }</span>
+
+<span class="nc" id="L42">    public int getUserId() { return userId; }</span>
+<span class="nc" id="L43">    public void setUserId(int userId) { this.userId = userId; }</span>
+
+<span class="nc" id="L45">    public int getLobbyId() { return lobbyId; }</span>
+<span class="nc" id="L46">    public void setLobbyId(int lobbyId) { this.lobbyId = lobbyId; }</span>
+
+<span class="nc" id="L48">    public String getNote() { return note; }</span>
+<span class="nc" id="L49">    public void setNote(String note) { this.note = note; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

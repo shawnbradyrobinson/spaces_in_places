@@ -1,0 +1,567 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MarianSystemTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2</a> &gt; <span class="el_source">MarianSystemTest.java</span></div><h1>MarianSystemTest.java</h1><pre class="source lang-java linenums">package com.project1_sd_2;
+
+import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
+import io.restassured.parsing.Parser;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.*;
+
+@SpringBootTest(
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = {
+                &quot;spring.datasource.url=jdbc:h2:mem:systemtest;MODE=MySQL;DB_CLOSE_DELAY=-1&quot;,
+                &quot;spring.datasource.driver-class-name=org.h2.Driver&quot;,
+                &quot;spring.datasource.username=sa&quot;,
+                &quot;spring.datasource.password=&quot;,
+                &quot;spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect&quot;,
+                &quot;spring.jpa.hibernate.ddl-auto=create-drop&quot;
+        }
+)
+<span class="fc" id="L31">public class MarianSystemTest {</span>
+
+    @LocalServerPort
+    private int port;
+
+    @BeforeEach
+    public void setup() {
+<span class="fc" id="L38">        RestAssured.baseURI = &quot;http://localhost&quot;;</span>
+<span class="fc" id="L39">        RestAssured.port = port;</span>
+<span class="fc" id="L40">        RestAssured.registerParser(&quot;text/plain&quot;, Parser.JSON);</span>
+<span class="fc" id="L41">    }</span>
+    // HELPER METHODS
+
+    private int createUser() {
+<span class="fc" id="L45">        String name = &quot;Test&quot; + UUID.randomUUID()</span>
+<span class="fc" id="L46">                .toString().substring(0, 8);</span>
+
+<span class="fc" id="L48">        String email = name + &quot;@example.com&quot;;</span>
+
+<span class="fc" id="L50">        Map&lt;String, Object&gt; user = Map.of(</span>
+                &quot;name&quot;, name,
+                &quot;email&quot;, email,
+                &quot;password&quot;, &quot;TestPassword123&quot;
+        );
+
+<span class="fc" id="L56">        given()</span>
+<span class="fc" id="L57">                .contentType(ContentType.JSON)</span>
+<span class="fc" id="L58">                .body(user)</span>
+<span class="fc" id="L59">                .when()</span>
+<span class="fc" id="L60">                .post(&quot;/users/signup&quot;)</span>
+<span class="fc" id="L61">                .then()</span>
+<span class="fc" id="L62">                .statusCode(200)</span>
+<span class="fc" id="L63">                .body(&quot;message&quot;, equalTo(&quot;success&quot;));</span>
+
+<span class="fc" id="L65">        return given()</span>
+<span class="fc" id="L66">                .when()</span>
+<span class="fc" id="L67">                .get(&quot;/users/email/{email}&quot;, email)</span>
+<span class="fc" id="L68">                .then()</span>
+<span class="fc" id="L69">                .statusCode(200)</span>
+<span class="fc" id="L70">                .body(&quot;name&quot;, equalTo(name))</span>
+<span class="fc" id="L71">                .extract().path(&quot;id&quot;);</span>
+    }
+
+    private Map&lt;String, Object&gt; pinBody(int userId) {
+
+<span class="fc" id="L76">        Map&lt;String, Object&gt; note = Map.of(</span>
+                &quot;note&quot;, &quot;System test activity&quot;,
+<span class="fc" id="L78">                &quot;user&quot;, Map.of(&quot;id&quot;, userId)</span>
+        );
+
+<span class="fc" id="L81">        Map&lt;String, Object&gt; pin = new HashMap&lt;&gt;();</span>
+
+<span class="fc" id="L83">        pin.put(&quot;PinName&quot;, &quot;Basketball&quot;);</span>
+<span class="fc" id="L84">        pin.put(&quot;Pin_Long&quot;, -93.65);</span>
+<span class="fc" id="L85">        pin.put(&quot;Pin_Lat&quot;, 42.03);</span>
+<span class="fc" id="L86">        pin.put(&quot;Duration&quot;, 2.0);</span>
+<span class="fc" id="L87">        pin.put(&quot;FilterId&quot;, 0);</span>
+<span class="fc" id="L88">        pin.put(&quot;Note&quot;, note);</span>
+
+<span class="fc" id="L90">        return pin;</span>
+    }
+
+    private int createPin(int userId) {
+
+<span class="fc" id="L95">        return given()</span>
+<span class="fc" id="L96">                .contentType(ContentType.JSON)</span>
+<span class="fc" id="L97">                .body(pinBody(userId))</span>
+<span class="fc" id="L98">                .when()</span>
+<span class="fc" id="L99">                .post(&quot;/pins&quot;)</span>
+<span class="fc" id="L100">                .then()</span>
+<span class="fc" id="L101">                .statusCode(200)</span>
+<span class="fc" id="L102">                .body(&quot;PinName&quot;, equalTo(&quot;Basketball&quot;))</span>
+<span class="fc" id="L103">                .extract().path(&quot;id&quot;);</span>
+    }
+
+    private int createRSVPin(int userId, int capacity) {
+
+<span class="fc" id="L108">        Map&lt;String, Object&gt; pin = pinBody(userId);</span>
+<span class="fc" id="L109">        pin.put(&quot;maxParticipants&quot;, capacity);</span>
+
+<span class="fc" id="L111">        return given()</span>
+<span class="fc" id="L112">                .contentType(ContentType.JSON)</span>
+<span class="fc" id="L113">                .body(pin)</span>
+<span class="fc" id="L114">                .when()</span>
+<span class="fc" id="L115">                .post(&quot;/rsvpins&quot;)</span>
+<span class="fc" id="L116">                .then()</span>
+<span class="fc" id="L117">                .statusCode(200)</span>
+<span class="fc" id="L118">                .body(&quot;maxParticipants&quot;, equalTo(capacity))</span>
+<span class="fc" id="L119">                .extract().path(&quot;id&quot;);</span>
+    }
+
+    // TEST 1: CREATE AND RETRIEVE PIN
+
+    @Test
+    public void testCreateAndRetrievePin() {
+
+<span class="fc" id="L127">        int userId = createUser();</span>
+<span class="fc" id="L128">        int pinId = createPin(userId);</span>
+
+        // Check that the pin was stored correctly
+<span class="fc" id="L131">        given()</span>
+<span class="fc" id="L132">                .when()</span>
+<span class="fc" id="L133">                .get(&quot;/pins/{id}&quot;, pinId)</span>
+<span class="fc" id="L134">                .then()</span>
+<span class="fc" id="L135">                .statusCode(200)</span>
+<span class="fc" id="L136">                .body(&quot;id&quot;, equalTo(pinId))</span>
+<span class="fc" id="L137">                .body(&quot;PinName&quot;, equalTo(&quot;Basketball&quot;))</span>
+<span class="fc" id="L138">                .body(&quot;Pin_Long&quot;, equalTo(-93.65f))</span>
+<span class="fc" id="L139">                .body(&quot;Pin_Lat&quot;, equalTo(42.03f))</span>
+<span class="fc" id="L140">                .body(&quot;User.id&quot;, equalTo(userId))</span>
+<span class="fc" id="L141">                .body(&quot;Note.note&quot;,</span>
+<span class="fc" id="L142">                        equalTo(&quot;System test activity&quot;));</span>
+
+        // Check that the pin appears under its creator
+<span class="fc" id="L145">        given()</span>
+<span class="fc" id="L146">                .when()</span>
+<span class="fc" id="L147">                .get(&quot;/pins/userId/{userId}&quot;, userId)</span>
+<span class="fc" id="L148">                .then()</span>
+<span class="fc" id="L149">                .statusCode(200)</span>
+<span class="fc" id="L150">                .body(&quot;id&quot;, hasItem(pinId));</span>
+<span class="fc" id="L151">    }</span>
+
+    // TEST 2: UPDATE AND DELETE PIN
+
+    @Test
+    public void testUpdateAndDeletePin() {
+
+<span class="fc" id="L158">        int userId = createUser();</span>
+<span class="fc" id="L159">        int pinId = createPin(userId);</span>
+
+<span class="fc" id="L161">        Map&lt;String, Object&gt; updatedPin = Map.of(</span>
+                &quot;PinName&quot;, &quot;Football&quot;,
+<span class="fc" id="L163">                &quot;Pin_Long&quot;, -93.70,</span>
+<span class="fc" id="L164">                &quot;Pin_Lat&quot;, 42.05,</span>
+<span class="fc" id="L165">                &quot;Duration&quot;, 1.0</span>
+        );
+
+        // Update the pin
+<span class="fc" id="L169">        given()</span>
+<span class="fc" id="L170">                .contentType(ContentType.JSON)</span>
+<span class="fc" id="L171">                .body(updatedPin)</span>
+<span class="fc" id="L172">                .when()</span>
+<span class="fc" id="L173">                .put(&quot;/pins/{id}&quot;, pinId)</span>
+<span class="fc" id="L174">                .then()</span>
+<span class="fc" id="L175">                .statusCode(200)</span>
+<span class="fc" id="L176">                .body(&quot;PinName&quot;, equalTo(&quot;Football&quot;));</span>
+
+        // Verify that the changes were saved
+<span class="fc" id="L179">        given()</span>
+<span class="fc" id="L180">                .when()</span>
+<span class="fc" id="L181">                .get(&quot;/pins/{id}&quot;, pinId)</span>
+<span class="fc" id="L182">                .then()</span>
+<span class="fc" id="L183">                .statusCode(200)</span>
+<span class="fc" id="L184">                .body(&quot;PinName&quot;, equalTo(&quot;Football&quot;))</span>
+<span class="fc" id="L185">                .body(&quot;Pin_Long&quot;, equalTo(-93.70f))</span>
+<span class="fc" id="L186">                .body(&quot;Pin_Lat&quot;, equalTo(42.05f));</span>
+
+        // Delete the pin
+<span class="fc" id="L189">        given()</span>
+<span class="fc" id="L190">                .when()</span>
+<span class="fc" id="L191">                .delete(&quot;/pins/{id}&quot;, pinId)</span>
+<span class="fc" id="L192">                .then()</span>
+<span class="fc" id="L193">                .statusCode(200)</span>
+<span class="fc" id="L194">                .body(&quot;message&quot;, equalTo(&quot;success&quot;));</span>
+
+        // Verify that the deleted pin is no longer listed
+<span class="fc" id="L197">        given()</span>
+<span class="fc" id="L198">                .when()</span>
+<span class="fc" id="L199">                .get(&quot;/pins/userId/{userId}&quot;, userId)</span>
+<span class="fc" id="L200">                .then()</span>
+<span class="fc" id="L201">                .statusCode(200)</span>
+<span class="fc" id="L202">                .body(&quot;id&quot;, not(hasItem(pinId)));</span>
+<span class="fc" id="L203">    }</span>
+
+    // TEST 3: SAVE PIN AND PREVENT DUPLICATES
+
+    @Test
+    public void testSavePinAndPreventDuplicates() {
+
+<span class="fc" id="L210">        int creatorId = createUser();</span>
+<span class="fc" id="L211">        int userId = createUser();</span>
+<span class="fc" id="L212">        int pinId = createPin(creatorId);</span>
+
+<span class="fc" id="L214">        String path = &quot;/saved-pins/users/&quot;</span>
+                + userId + &quot;/pins/&quot; + pinId;
+
+        // Save the pin
+<span class="fc" id="L218">        given()</span>
+<span class="fc" id="L219">                .when()</span>
+<span class="fc" id="L220">                .post(path)</span>
+<span class="fc" id="L221">                .then()</span>
+<span class="fc" id="L222">                .statusCode(200)</span>
+<span class="fc" id="L223">                .body(&quot;pinId&quot;, equalTo(pinId))</span>
+<span class="fc" id="L224">                .body(&quot;pinName&quot;, equalTo(&quot;Basketball&quot;))</span>
+<span class="fc" id="L225">                .body(&quot;expired&quot;, equalTo(false));</span>
+
+        // Attempt to save the same pin again
+<span class="fc" id="L228">        given()</span>
+<span class="fc" id="L229">                .when()</span>
+<span class="fc" id="L230">                .post(path)</span>
+<span class="fc" id="L231">                .then()</span>
+<span class="fc" id="L232">                .statusCode(200)</span>
+<span class="fc" id="L233">                .body(&quot;pinId&quot;, equalTo(pinId));</span>
+
+        // Verify that only one saved pin exists
+<span class="fc" id="L236">        given()</span>
+<span class="fc" id="L237">                .when()</span>
+<span class="fc" id="L238">                .get(&quot;/saved-pins/users/{id}&quot;, userId)</span>
+<span class="fc" id="L239">                .then()</span>
+<span class="fc" id="L240">                .statusCode(200)</span>
+<span class="fc" id="L241">                .body(&quot;size()&quot;, equalTo(1))</span>
+<span class="fc" id="L242">                .body(&quot;[0].pinId&quot;, equalTo(pinId))</span>
+<span class="fc" id="L243">                .body(&quot;[0].pinName&quot;, equalTo(&quot;Basketball&quot;));</span>
+<span class="fc" id="L244">    }</span>
+
+    // TEST 4: UPDATE SAVED PIN PREFERENCES
+
+    @Test
+    public void testUpdateSavedPinPreferences() {
+
+<span class="fc" id="L251">        int creatorId = createUser();</span>
+<span class="fc" id="L252">        int userId = createUser();</span>
+<span class="fc" id="L253">        int pinId = createPin(creatorId);</span>
+
+<span class="fc" id="L255">        String path = &quot;/saved-pins/users/&quot;</span>
+                + userId + &quot;/pins/&quot; + pinId;
+
+        // Save a pin
+<span class="fc" id="L259">        given()</span>
+<span class="fc" id="L260">                .when()</span>
+<span class="fc" id="L261">                .post(path)</span>
+<span class="fc" id="L262">                .then()</span>
+<span class="fc" id="L263">                .statusCode(200);</span>
+
+        // Change notification preferences
+<span class="fc" id="L266">        given()</span>
+<span class="fc" id="L267">                .contentType(ContentType.JSON)</span>
+<span class="fc" id="L268">                .body(Map.of(</span>
+<span class="fc" id="L269">                        &quot;muted&quot;, true,</span>
+<span class="fc" id="L270">                        &quot;notifyReplies&quot;, false</span>
+                ))
+<span class="fc" id="L272">                .when()</span>
+<span class="fc" id="L273">                .patch(path)</span>
+<span class="fc" id="L274">                .then()</span>
+<span class="fc" id="L275">                .statusCode(200)</span>
+<span class="fc" id="L276">                .body(&quot;muted&quot;, equalTo(true))</span>
+<span class="fc" id="L277">                .body(&quot;notifyReplies&quot;, equalTo(false));</span>
+
+        // Verify that preferences were stored
+<span class="fc" id="L280">        given()</span>
+<span class="fc" id="L281">                .when()</span>
+<span class="fc" id="L282">                .get(&quot;/saved-pins/users/{id}&quot;, userId)</span>
+<span class="fc" id="L283">                .then()</span>
+<span class="fc" id="L284">                .statusCode(200)</span>
+<span class="fc" id="L285">                .body(&quot;[0].pinId&quot;, equalTo(pinId))</span>
+<span class="fc" id="L286">                .body(&quot;[0].muted&quot;, equalTo(true))</span>
+<span class="fc" id="L287">                .body(&quot;[0].notifyReplies&quot;, equalTo(false));</span>
+
+        // Change preferences back
+<span class="fc" id="L290">        given()</span>
+<span class="fc" id="L291">                .contentType(ContentType.JSON)</span>
+<span class="fc" id="L292">                .body(Map.of(</span>
+<span class="fc" id="L293">                        &quot;muted&quot;, false,</span>
+<span class="fc" id="L294">                        &quot;notifyReplies&quot;, true</span>
+                ))
+<span class="fc" id="L296">                .when()</span>
+<span class="fc" id="L297">                .patch(path)</span>
+<span class="fc" id="L298">                .then()</span>
+<span class="fc" id="L299">                .statusCode(200);</span>
+
+        // Verify the second update
+<span class="fc" id="L302">        given()</span>
+<span class="fc" id="L303">                .when()</span>
+<span class="fc" id="L304">                .get(&quot;/saved-pins/users/{id}&quot;, userId)</span>
+<span class="fc" id="L305">                .then()</span>
+<span class="fc" id="L306">                .statusCode(200)</span>
+<span class="fc" id="L307">                .body(&quot;[0].muted&quot;, equalTo(false))</span>
+<span class="fc" id="L308">                .body(&quot;[0].notifyReplies&quot;, equalTo(true));</span>
+<span class="fc" id="L309">    }</span>
+
+    // TEST 5: SUBFILTER CRUDL
+
+    @Test
+    public void testSubFilterCRUDL() {
+
+        // Create a subfilter
+<span class="fc" id="L317">        int subFilterId = given()</span>
+<span class="fc" id="L318">                .contentType(ContentType.JSON)</span>
+<span class="fc" id="L319">                .body(Map.of(</span>
+                        &quot;name&quot;, &quot;Basketball&quot;,
+<span class="fc" id="L321">                        &quot;baseId&quot;, 0</span>
+                ))
+<span class="fc" id="L323">                .when()</span>
+<span class="fc" id="L324">                .post(&quot;/subFilter&quot;)</span>
+<span class="fc" id="L325">                .then()</span>
+<span class="fc" id="L326">                .statusCode(201)</span>
+<span class="fc" id="L327">                .body(&quot;name&quot;, equalTo(&quot;Basketball&quot;))</span>
+<span class="fc" id="L328">                .extract().path(&quot;id&quot;);</span>
+
+        // Retrieve the subfilter
+<span class="fc" id="L331">        given()</span>
+<span class="fc" id="L332">                .when()</span>
+<span class="fc" id="L333">                .get(&quot;/subFilter/id/{id}&quot;, subFilterId)</span>
+<span class="fc" id="L334">                .then()</span>
+<span class="fc" id="L335">                .statusCode(200)</span>
+<span class="fc" id="L336">                .body(&quot;name&quot;, equalTo(&quot;Basketball&quot;))</span>
+<span class="fc" id="L337">                .body(&quot;baseId&quot;, equalTo(0));</span>
+
+        // Update the subfilter
+<span class="fc" id="L340">        given()</span>
+<span class="fc" id="L341">                .contentType(ContentType.JSON)</span>
+<span class="fc" id="L342">                .body(Map.of(</span>
+                        &quot;name&quot;, &quot;Football&quot;,
+<span class="fc" id="L344">                        &quot;baseId&quot;, 1</span>
+                ))
+<span class="fc" id="L346">                .when()</span>
+<span class="fc" id="L347">                .put(&quot;/subFilter/{id}&quot;, subFilterId)</span>
+<span class="fc" id="L348">                .then()</span>
+<span class="fc" id="L349">                .statusCode(200)</span>
+<span class="fc" id="L350">                .body(&quot;name&quot;, equalTo(&quot;Football&quot;))</span>
+<span class="fc" id="L351">                .body(&quot;baseId&quot;, equalTo(1));</span>
+
+        // Verify the updated main filter relationship
+<span class="fc" id="L354">        given()</span>
+<span class="fc" id="L355">                .when()</span>
+<span class="fc" id="L356">                .get(&quot;/subFilter/1&quot;)</span>
+<span class="fc" id="L357">                .then()</span>
+<span class="fc" id="L358">                .statusCode(200)</span>
+<span class="fc" id="L359">                .body(&quot;id&quot;, hasItem(subFilterId));</span>
+
+        // Verify removal from the old main filter
+<span class="fc" id="L362">        given()</span>
+<span class="fc" id="L363">                .when()</span>
+<span class="fc" id="L364">                .get(&quot;/subFilter/0&quot;)</span>
+<span class="fc" id="L365">                .then()</span>
+<span class="fc" id="L366">                .statusCode(200)</span>
+<span class="fc" id="L367">                .body(&quot;id&quot;, not(hasItem(subFilterId)));</span>
+
+        // Delete the subfilter
+<span class="fc" id="L370">        given()</span>
+<span class="fc" id="L371">                .when()</span>
+<span class="fc" id="L372">                .delete(&quot;/subFilter/{id}&quot;, subFilterId)</span>
+<span class="fc" id="L373">                .then()</span>
+<span class="fc" id="L374">                .statusCode(204);</span>
+
+        // Verify deletion
+<span class="fc" id="L377">        given()</span>
+<span class="fc" id="L378">                .when()</span>
+<span class="fc" id="L379">                .get(&quot;/subFilter/id/{id}&quot;, subFilterId)</span>
+<span class="fc" id="L380">                .then()</span>
+<span class="fc" id="L381">                .statusCode(404);</span>
+<span class="fc" id="L382">    }</span>
+
+    // TEST 6: SUBFILTER VALIDATION
+
+    @Test
+    public void testInvalidSubFilter() {
+
+        // Create a valid subfilter
+<span class="fc" id="L390">        int subFilterId = given()</span>
+<span class="fc" id="L391">                .contentType(ContentType.JSON)</span>
+<span class="fc" id="L392">                .body(Map.of(</span>
+                        &quot;name&quot;, &quot;Soccer&quot;,
+<span class="fc" id="L394">                        &quot;baseId&quot;, 0</span>
+                ))
+<span class="fc" id="L396">                .when()</span>
+<span class="fc" id="L397">                .post(&quot;/subFilter&quot;)</span>
+<span class="fc" id="L398">                .then()</span>
+<span class="fc" id="L399">                .statusCode(201)</span>
+<span class="fc" id="L400">                .extract().path(&quot;id&quot;);</span>
+
+        // Attempt to assign an invalid main filter
+<span class="fc" id="L403">        given()</span>
+<span class="fc" id="L404">                .contentType(ContentType.JSON)</span>
+<span class="fc" id="L405">                .body(Map.of(</span>
+                        &quot;name&quot;, &quot;Invalid&quot;,
+<span class="fc" id="L407">                        &quot;baseId&quot;, 9</span>
+                ))
+<span class="fc" id="L409">                .when()</span>
+<span class="fc" id="L410">                .put(&quot;/subFilter/{id}&quot;, subFilterId)</span>
+<span class="fc" id="L411">                .then()</span>
+<span class="fc" id="L412">                .statusCode(400);</span>
+
+        // Attempt to assign an empty name
+<span class="fc" id="L415">        given()</span>
+<span class="fc" id="L416">                .contentType(ContentType.JSON)</span>
+<span class="fc" id="L417">                .body(Map.of(&quot;name&quot;, &quot;&quot;))</span>
+<span class="fc" id="L418">                .when()</span>
+<span class="fc" id="L419">                .patch(&quot;/subFilter/{id}&quot;, subFilterId)</span>
+<span class="fc" id="L420">                .then()</span>
+<span class="fc" id="L421">                .statusCode(400);</span>
+
+        // Verify that neither invalid update was saved
+<span class="fc" id="L424">        given()</span>
+<span class="fc" id="L425">                .when()</span>
+<span class="fc" id="L426">                .get(&quot;/subFilter/id/{id}&quot;, subFilterId)</span>
+<span class="fc" id="L427">                .then()</span>
+<span class="fc" id="L428">                .statusCode(200)</span>
+<span class="fc" id="L429">                .body(&quot;name&quot;, equalTo(&quot;Soccer&quot;))</span>
+<span class="fc" id="L430">                .body(&quot;baseId&quot;, equalTo(0));</span>
+<span class="fc" id="L431">    }</span>
+
+    // TEST 7: JOIN AND LEAVE RSVP PIN
+
+    @Test
+    public void testJoinAndLeaveRSVPin() {
+
+<span class="fc" id="L438">        int creatorId = createUser();</span>
+<span class="fc" id="L439">        int userId = createUser();</span>
+<span class="fc" id="L440">        int pinId = createRSVPin(creatorId, 3);</span>
+
+        // Join the RSVP list
+<span class="fc" id="L443">        given()</span>
+<span class="fc" id="L444">                .when()</span>
+<span class="fc" id="L445">                .post(&quot;/rsvpins/{pinId}/join/{userId}&quot;,</span>
+<span class="fc" id="L446">                        pinId, userId)</span>
+<span class="fc" id="L447">                .then()</span>
+<span class="fc" id="L448">                .statusCode(200)</span>
+<span class="fc" id="L449">                .body(&quot;currentParticipants&quot;, equalTo(1))</span>
+<span class="fc" id="L450">                .body(&quot;availableSpots&quot;, equalTo(2));</span>
+
+        // Verify that the user is on the list
+<span class="fc" id="L453">        given()</span>
+<span class="fc" id="L454">                .when()</span>
+<span class="fc" id="L455">                .get(&quot;/rsvpins/{id}/participants&quot;, pinId)</span>
+<span class="fc" id="L456">                .then()</span>
+<span class="fc" id="L457">                .statusCode(200)</span>
+<span class="fc" id="L458">                .body(&quot;$&quot;, hasItem(userId));</span>
+
+        // Verify RSVP status
+<span class="fc" id="L461">        given()</span>
+<span class="fc" id="L462">                .when()</span>
+<span class="fc" id="L463">                .get(&quot;/rsvpins/{pinId}/check/{userId}&quot;,</span>
+<span class="fc" id="L464">                        pinId, userId)</span>
+<span class="fc" id="L465">                .then()</span>
+<span class="fc" id="L466">                .statusCode(200)</span>
+<span class="fc" id="L467">                .body(equalTo(&quot;true&quot;));</span>
+
+        // Leave the RSVP list
+<span class="fc" id="L470">        given()</span>
+<span class="fc" id="L471">                .when()</span>
+<span class="fc" id="L472">                .delete(&quot;/rsvpins/{pinId}/leave/{userId}&quot;,</span>
+<span class="fc" id="L473">                        pinId, userId)</span>
+<span class="fc" id="L474">                .then()</span>
+<span class="fc" id="L475">                .statusCode(200)</span>
+<span class="fc" id="L476">                .body(&quot;currentParticipants&quot;, equalTo(0))</span>
+<span class="fc" id="L477">                .body(&quot;availableSpots&quot;, equalTo(3));</span>
+
+        // Verify that the user was removed
+<span class="fc" id="L480">        given()</span>
+<span class="fc" id="L481">                .when()</span>
+<span class="fc" id="L482">                .get(&quot;/rsvpins/{id}/participants&quot;, pinId)</span>
+<span class="fc" id="L483">                .then()</span>
+<span class="fc" id="L484">                .statusCode(200)</span>
+<span class="fc" id="L485">                .body(&quot;$&quot;, not(hasItem(userId)));</span>
+
+        // Verify that the RSVP status changed
+<span class="fc" id="L488">        given()</span>
+<span class="fc" id="L489">                .when()</span>
+<span class="fc" id="L490">                .get(&quot;/rsvpins/{pinId}/check/{userId}&quot;,</span>
+<span class="fc" id="L491">                        pinId, userId)</span>
+<span class="fc" id="L492">                .then()</span>
+<span class="fc" id="L493">                .statusCode(200)</span>
+<span class="fc" id="L494">                .body(equalTo(&quot;false&quot;));</span>
+<span class="fc" id="L495">    }</span>
+
+    // TEST 8: RSVP CAPACITY AND DUPLICATE PREVENTION
+
+    @Test
+    public void testRSVPinCapacity() {
+
+<span class="fc" id="L502">        int creatorId = createUser();</span>
+<span class="fc" id="L503">        int firstUser = createUser();</span>
+<span class="fc" id="L504">        int secondUser = createUser();</span>
+
+<span class="fc" id="L506">        int pinId = createRSVPin(creatorId, 1);</span>
+
+        // Fill the RSVP list
+<span class="fc" id="L509">        given()</span>
+<span class="fc" id="L510">                .when()</span>
+<span class="fc" id="L511">                .post(&quot;/rsvpins/{pinId}/join/{userId}&quot;,</span>
+<span class="fc" id="L512">                        pinId, firstUser)</span>
+<span class="fc" id="L513">                .then()</span>
+<span class="fc" id="L514">                .statusCode(200)</span>
+<span class="fc" id="L515">                .body(&quot;currentParticipants&quot;, equalTo(1))</span>
+<span class="fc" id="L516">                .body(&quot;availableSpots&quot;, equalTo(0))</span>
+<span class="fc" id="L517">                .body(&quot;full&quot;, equalTo(true));</span>
+
+        // Reject duplicate RSVP
+<span class="fc" id="L520">        given()</span>
+<span class="fc" id="L521">                .when()</span>
+<span class="fc" id="L522">                .post(&quot;/rsvpins/{pinId}/join/{userId}&quot;,</span>
+<span class="fc" id="L523">                        pinId, firstUser)</span>
+<span class="fc" id="L524">                .then()</span>
+<span class="fc" id="L525">                .statusCode(409);</span>
+
+        // Reject another user because the list is full
+<span class="fc" id="L528">        given()</span>
+<span class="fc" id="L529">                .when()</span>
+<span class="fc" id="L530">                .post(&quot;/rsvpins/{pinId}/join/{userId}&quot;,</span>
+<span class="fc" id="L531">                        pinId, secondUser)</span>
+<span class="fc" id="L532">                .then()</span>
+<span class="fc" id="L533">                .statusCode(409);</span>
+
+        // Verify that rejected requests changed nothing
+<span class="fc" id="L536">        given()</span>
+<span class="fc" id="L537">                .when()</span>
+<span class="fc" id="L538">                .get(&quot;/rsvpins/{id}&quot;, pinId)</span>
+<span class="fc" id="L539">                .then()</span>
+<span class="fc" id="L540">                .statusCode(200)</span>
+<span class="fc" id="L541">                .body(&quot;currentParticipants&quot;, equalTo(1))</span>
+<span class="fc" id="L542">                .body(&quot;participantIds&quot;, hasItem(firstUser))</span>
+<span class="fc" id="L543">                .body(&quot;participantIds&quot;,</span>
+<span class="fc" id="L544">                        not(hasItem(secondUser)));</span>
+
+        // Increase the capacity as the creator
+<span class="fc" id="L547">        given()</span>
+<span class="fc" id="L548">                .queryParam(&quot;requesterId&quot;, creatorId)</span>
+<span class="fc" id="L549">                .when()</span>
+<span class="fc" id="L550">                .patch(&quot;/rsvpins/{id}/capacity/2&quot;, pinId)</span>
+<span class="fc" id="L551">                .then()</span>
+<span class="fc" id="L552">                .statusCode(200)</span>
+<span class="fc" id="L553">                .body(&quot;maxParticipants&quot;, equalTo(2))</span>
+<span class="fc" id="L554">                .body(&quot;availableSpots&quot;, equalTo(1));</span>
+
+        // The second user can now join
+<span class="fc" id="L557">        given()</span>
+<span class="fc" id="L558">                .when()</span>
+<span class="fc" id="L559">                .post(&quot;/rsvpins/{pinId}/join/{userId}&quot;,</span>
+<span class="fc" id="L560">                        pinId, secondUser)</span>
+<span class="fc" id="L561">                .then()</span>
+<span class="fc" id="L562">                .statusCode(200)</span>
+<span class="fc" id="L563">                .body(&quot;currentParticipants&quot;, equalTo(2))</span>
+<span class="fc" id="L564">                .body(&quot;availableSpots&quot;, equalTo(0));</span>
+<span class="fc" id="L565">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

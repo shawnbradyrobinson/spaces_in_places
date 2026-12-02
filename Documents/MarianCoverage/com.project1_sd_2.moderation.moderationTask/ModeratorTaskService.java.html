@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ModeratorTaskService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.moderation.moderationTask</a> &gt; <span class="el_source">ModeratorTaskService.java</span></div><h1>ModeratorTaskService.java</h1><pre class="source lang-java linenums">package com.project1_sd_2.moderation.moderationTask;
+
+import com.project1_sd_2.moderation.ModeratorRepository;
+import com.project1_sd_2.notes.NoteRepository;
+import com.project1_sd_2.pin.dynamicPins.chat.ChatRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
+
+@Service
+<span class="fc" id="L17">public class ModeratorTaskService {</span>
+
+
+    @Autowired
+    ModeratorTaskRepository taskRepository;
+
+    @Autowired
+    NoteRepository noteRepository;
+
+    @Autowired
+    ChatRepository chatRepository;
+
+    @Autowired
+    ModeratorRepository modRepository;
+
+    // Existing (Hard Coded) filter IDs. Use this to check input filter ID for methods that need it.
+<span class="fc" id="L33">    private static final Set&lt;Integer&gt; VALID_FILTERS = Set.of(1,2,3,4);</span>
+
+    public ModeratorTask postMethod(ModeratorTask task) {
+
+        // Check input fields
+<span class="nc bnc" id="L38" title="All 2 branches missed.">        if (task == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Task Object (request body) not found&quot;); }</span>
+<span class="nc bnc" id="L39" title="All 2 branches missed.">        if (task.getFilterId() == 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Filter ID is missing from input or not formatted correctly&quot;); }</span>
+<span class="nc" id="L40">        checkFilter(task.getFilterId());</span>
+<span class="nc bnc" id="L41" title="All 2 branches missed.">        if (task.getObjectType() == null) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Object Type is missing from input or not formatted correctly&quot;); }</span>
+<span class="nc bnc" id="L42" title="All 2 branches missed.">        if (task.getObjectId() == 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Object ID field is is missing from input or not formatted correctly&quot;); }</span>
+
+        // Check if inputs exist in database
+<span class="nc bnc" id="L45" title="All 2 branches missed.">        if (task.getObjectType() == ModeratorTask.ObjectType.NOTE) {    // Check if Note exists</span>
+<span class="nc bnc" id="L46" title="All 2 branches missed.">            if (noteRepository.findById(task.getObjectId()) == null) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;The Note ID provided does not exist. Note not found&quot;); }</span>
+        } else {
+<span class="nc bnc" id="L48" title="All 2 branches missed.">            if (chatRepository.findById(task.getObjectId()) == null) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;The Chat ID provided does not exist. Chat not found&quot;); }</span>
+        }
+
+        // Check if flagged object is already in the queue table
+        // If trying to add an already reported task, give the illusion it worked instead of throwing an exception
+            // Future work? Increase priority with the magnitude of reports for an object
+                // Would have to implement extra logic to make sure objects with the lowest priority still get moderated.
+<span class="nc" id="L55">        ModeratorTask existingTask = taskRepository.findByObjectTypeAndObjectId(task.getObjectType(), task.getObjectId());</span>
+<span class="nc bnc" id="L56" title="All 2 branches missed.">        if (existingTask != null) {</span>
+<span class="nc" id="L57">            return existingTask;</span>
+        }
+
+<span class="nc" id="L60">        task.setTaskStatus(ModeratorTask.TaskStatus.QUEUED);    // set status of task</span>
+<span class="nc" id="L61">        task.setTimeStamp(LocalDateTime.now());     // set Time Stamp</span>
+
+<span class="nc" id="L63">        taskRepository.save(task);</span>
+<span class="nc" id="L64">        return task;</span>
+    }
+
+
+    // Get all tasks
+    List&lt;ModeratorTask&gt; getAll(Integer modId) {
+
+<span class="nc" id="L71">        checkModId(modId); // Check that a Mod is calling this method</span>
+<span class="nc" id="L72">        return taskRepository.findAll();</span>
+    }
+
+
+    // Get next task in queue (by Filter ID)    (also make sure they are queued and not assigned).
+    public ModeratorTask getNextTask(int filterId) {
+
+        // Check input fields
+<span class="nc bnc" id="L80" title="All 2 branches missed.">        if (filterId == 0) {</span>
+<span class="nc" id="L81">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Filter ID is missing from input or not formatted correctly&quot;);</span>
+        }
+<span class="nc" id="L83">        checkFilter(filterId);</span>
+
+<span class="nc" id="L85">        ModeratorTask oldestTask = null;</span>
+        List&lt;ModeratorTask&gt; tasks;
+<span class="nc" id="L87">        tasks = taskRepository.findByFilterIdAndStatus(filterId, ModeratorTask.TaskStatus.QUEUED);</span>
+
+        // Find oldest task within the tasks
+<span class="nc bnc" id="L90" title="All 2 branches missed.">        for (ModeratorTask task : tasks) {  // For each task inside of tasks...</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">            if (oldestTask == null) { oldestTask = task; }  // First iteration</span>
+
+            // Finding and returning task with the oldest time stamp
+<span class="nc bnc" id="L94" title="All 2 branches missed.">            if (task.getTimeStamp().isBefore(oldestTask.getTimeStamp())) {</span>
+<span class="nc" id="L95">                oldestTask = task;</span>
+            }
+<span class="nc" id="L97">        }</span>
+
+<span class="nc" id="L99">        return oldestTask;</span>
+    }
+
+
+    // Get Task by its ID
+    ModeratorTask getTaskById(int id) {
+<span class="nc bnc" id="L105" title="All 2 branches missed.">        if (id == 0) {</span>
+<span class="nc" id="L106">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Task ID is missing from input or not formatted correctly&quot;);</span>
+        }
+<span class="nc" id="L108">        return taskRepository.findById(id);</span>
+    }
+
+
+    // Change the TaskStatus of a task to assign (Part of assigning a task to a moderator).
+    void changeTaskStatusToAssigned(int id) {
+<span class="nc bnc" id="L114" title="All 2 branches missed.">        if (id == 0) {</span>
+<span class="nc" id="L115">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Task ID is missing from input or not formatted correctly&quot;);</span>
+        }
+
+<span class="nc" id="L118">        ModeratorTask task = taskRepository.findById(id);</span>
+<span class="nc" id="L119">        task.setTaskStatus(ModeratorTask.TaskStatus.ASSIGNED);</span>
+<span class="nc" id="L120">        taskRepository.save(task);</span>
+<span class="nc" id="L121">    }</span>
+
+
+    // Change the TaskStatus of a task
+    void changeTaskStatusToUnassigned(int id) {
+<span class="nc bnc" id="L126" title="All 2 branches missed.">        if (id == 0) {</span>
+<span class="nc" id="L127">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Task ID is missing from input or not formatted correctly&quot;);</span>
+        }
+
+<span class="nc" id="L130">        ModeratorTask task = taskRepository.findById(id);</span>
+<span class="nc" id="L131">        task.setTaskStatus(ModeratorTask.TaskStatus.QUEUED);</span>
+<span class="nc" id="L132">        taskRepository.save(task);</span>
+<span class="nc" id="L133">    }</span>
+
+
+    // Delete a Task
+    @Transactional
+    public void deleteTask(int id) {
+<span class="nc" id="L139">        taskRepository.deleteById(id);</span>
+<span class="nc" id="L140">    }</span>
+
+
+
+
+    // Helper Methods
+
+    private static void checkFilter(int filterId) {
+<span class="nc bnc" id="L148" title="All 2 branches missed.">        if (VALID_FILTERS.contains(filterId)) {  // if filter ID is valid</span>
+<span class="nc" id="L149">            return;</span>
+        } else { // Throw exception
+<span class="nc" id="L151">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Invalid Filter ID Entered: &quot; + filterId);</span>
+
+        }
+    }
+
+    // Check if entered moderator ID exists inside the Moderator Table
+    private void checkModId(Integer modId) {
+<span class="nc bnc" id="L158" title="All 4 branches missed.">        if ( (modId == null) || (modId &lt; 0)) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;CheckModId Failed. Empty Moderator ID field. (was null or negative) &quot;); }</span>
+<span class="nc" id="L159">        boolean modExists = modRepository.existsById((int)modId);  // True if mod exists, else false</span>
+<span class="nc bnc" id="L160" title="All 2 branches missed.">        if (modExists) {</span>
+<span class="nc" id="L161">            return;</span>
+        } else {
+<span class="nc" id="L163">            throw new ResponseStatusException(HttpStatus.FORBIDDEN, &quot;ACCESS DENIED\nREASON: Entered ID Does Not Have Moderator Privileges&quot;);</span>
+        }
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

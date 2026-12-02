@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StaticPinInfoWindow.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.project1_sd_2</a> &gt; <span class="el_source">StaticPinInfoWindow.java</span></div><h1>StaticPinInfoWindow.java</h1><pre class="source lang-java linenums">package com.example.project1_sd_2;
+
+import android.content.Context;
+import android.util.Log;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.fragment.app.FragmentActivity;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.StringRequest;
+
+import org.json.JSONObject;
+import org.osmdroid.views.MapView;
+import org.osmdroid.views.overlay.Marker;
+import org.osmdroid.views.overlay.infowindow.InfoWindow;
+import org.osmdroid.views.overlay.infowindow.MarkerInfoWindow;
+
+import java.util.Optional;
+
+public class StaticPinInfoWindow extends InfoWindow {
+    
+    public StaticPinInfoWindow(/*int layoutResId, */ MapView mapView) {
+        //Passing in the static pin xml to the constructor
+<span class="fc" id="L26">        super(R.layout.static_pin, mapView);</span>
+<span class="fc" id="L27">    }</span>
+
+    @Override
+    public void onOpen(Object item){
+
+        //The item passed is the Marker that was clicked
+<span class="nc" id="L33">        final Marker marker = (Marker) item;</span>
+
+        //This is how we get the specific content for this specific marker
+        //MyMarkerData data = (MyMarkerData) marker.getRelatedObject();
+
+        //Object relatedObject = marker.getRelatedObject();
+<span class="nc" id="L39">        final JSONObject pin = (JSONObject) marker.getRelatedObject();</span>
+<span class="nc" id="L40">        final int pinId = pin.optInt(&quot;id&quot;, -1);</span>
+
+        //Java mapping to xml elements
+<span class="nc" id="L43">        View m_view = getView();</span>
+<span class="nc" id="L44">        TextView static_pin_title_field = m_view.findViewById(R.id.static_pin_title_text);</span>
+<span class="nc" id="L45">        TextView static_pin_description_field = m_view.findViewById(R.id.static_pin_description_text);</span>
+<span class="nc" id="L46">        TextView static_pin_subfilter_field = m_view.findViewById(R.id.static_pin_subfilter);</span>
+<span class="nc" id="L47">        ImageView edit_icon = m_view.findViewById(R.id.static_pin_editIcon);</span>
+<span class="nc" id="L48">        ImageView delete_icon = m_view.findViewById(R.id.static_pin_deleteIcon);</span>
+
+<span class="nc" id="L50">        static_pin_title_field.setText(pin.optString(&quot;PinName&quot;, &quot;pin_fallback&quot;));</span>
+<span class="nc" id="L51">        static_pin_description_field.setText((pin.optString(&quot;PinDescription&quot;, &quot;does this change?&quot;)));</span>
+<span class="nc" id="L52">        static_pin_subfilter_field.setText((pin.optString(&quot;subFilterId&quot;, &quot;#fallback&quot;)));</span>
+
+<span class="nc" id="L54">        edit_icon.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+                //edit dialog fragment/activity using relatedObject / ID
+
+                //This is needed for the support fragment manager
+<span class="nc" id="L60">                Context ctx = getMapView().getContext();</span>
+
+<span class="nc bnc" id="L62" title="All 4 branches missed.">                if (ctx instanceof FragmentActivity &amp;&amp; pinId != -1){</span>
+<span class="nc" id="L63">                    FragmentActivity activity = (FragmentActivity) ctx;</span>
+<span class="nc" id="L64">                    EditPinDialogFragment edit_fragment = EditPinDialogFragment.newInstance(pinId);</span>
+
+<span class="nc" id="L66">                    edit_fragment.show(activity.getSupportFragmentManager(), &quot;EditPinDialogFragment&quot;);</span>
+                }
+
+<span class="nc" id="L69">                close();</span>
+<span class="nc" id="L70">            }</span>
+        });
+
+
+<span class="nc" id="L74">        delete_icon.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+                //DELETE OBJ REQUEST
+<span class="nc bnc" id="L78" title="All 2 branches missed.">                if (pinId == -1) {</span>
+<span class="nc" id="L79">                    return;</span>
+                }
+
+<span class="nc" id="L82">                String url = ApiConfig.BASE_URL + &quot;/pins/&quot; + pinId;</span>
+<span class="nc" id="L83">                Context ctx = getMapView().getContext().getApplicationContext();</span>
+
+<span class="nc" id="L85">                StringRequest delete_req = new StringRequest(</span>
+                        Request.Method.DELETE,
+                        url,
+                        response -&gt; {
+                            //Remove the marker from map overlay and refresh
+<span class="nc" id="L90">                            MapView mapView = getMapView();</span>
+<span class="nc" id="L91">                            mapView.getOverlays().remove(marker);</span>
+<span class="nc" id="L92">                            mapView.invalidate();</span>
+<span class="nc" id="L93">                            close();</span>
+
+<span class="nc" id="L95">                        },</span>
+<span class="nc" id="L96">                        error -&gt; Log.e(&quot;Volley error on pin delete&quot;, error.toString()));</span>
+
+<span class="nc" id="L98">                VolleySingleton.getInstance(ctx).addToRequestQueue(delete_req);</span>
+<span class="nc" id="L99">            };</span>
+
+        });
+
+
+<span class="nc" id="L104">    }</span>
+
+    @Override
+    public void onClose() {
+
+<span class="nc" id="L109">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

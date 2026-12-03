@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Pin.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.pin</a> &gt; <span class="el_source">Pin.java</span></div><h1>Pin.java</h1><pre class="source lang-java linenums">
+package com.project1_sd_2.pin;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.project1_sd_2.notes.*;
+import com.project1_sd_2.user.*;
+import com.project1_sd_2.subfilter.SubFilter;
+import jakarta.persistence.*;
+
+import java.time.LocalDateTime;
+
+//  Website talking about how joining tables and inheritance work
+//  https://www.baeldung.com/hibernate-inheritance
+
+/**
+ * Represents a pin placed on the map.
+ * @author Marian Eluszkiewicz
+ * @author Isaiah Pridie
+ */
+// DO NOT TOUCH THE INHERITANCE
+@Entity
+@Inheritance(strategy = InheritanceType.JOINED) // All pins stored in Pin table, Extra pin functionality stored in table extension
+@Table(name = &quot;pins&quot;)
+<span class="fc" id="L26">public class Pin {</span>
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    // Table Columns:
+    @JsonProperty(&quot;PinName&quot;)
+    private String pinName;
+
+    @JsonProperty(&quot;Pin_Long&quot;)
+    private double pinLong;
+
+    @JsonProperty(&quot;Pin_Lat&quot;)
+    private double pinLat;
+
+    private LocalDateTime expirationTime;
+
+//    @JsonProperty(&quot;UserId&quot;)
+//    private int userId;
+
+//    @JsonProperty(&quot;NoteParentId&quot;)
+//    private int noteParentId;
+
+    //future feature
+    @JsonProperty(&quot;FilterId&quot;)
+    private int filterId;
+
+    @Transient  // Don't make a column for this in the database
+    @JsonProperty(&quot;Duration&quot;)
+    private Double duration;
+
+    // NEW: Many pins can use the same subfilter
+    @ManyToOne
+    @JoinColumn(name = &quot;sub_filter_id&quot;)
+    @JsonIgnore
+    private SubFilter subFilter;
+
+    // NEW: Receives subFilterId from frontend requests
+    @Transient
+    @JsonIgnore
+    private Integer requestedSubFilterId;
+
+    // Replace userId by joining table to user table
+    @ManyToOne      // Many pins to one user
+    @JoinColumn(name = &quot;user_id&quot;)
+    @JsonIgnoreProperties({&quot;password&quot;, &quot;email&quot;, &quot;userType&quot;})    // On request, (hopefully) don't show these fields
+    @JsonProperty(&quot;User&quot;)
+    private User user;
+
+    // Replace NoteParentId by joining table to notes table
+    @OneToOne       // One pin to one note
+    @JoinColumn(name = &quot;note_id&quot;)
+    @JsonProperty(&quot;Note&quot;)
+    private Note note;
+
+    // Getters and Setters:
+
+    public int getId() {
+<span class="fc" id="L85">        return id;</span>
+    }
+    public void setId(int id) {
+<span class="nc" id="L88">        this.id = id;</span>
+<span class="nc" id="L89">    }</span>
+
+    public String getPinName() {
+<span class="fc" id="L92">        return pinName;</span>
+    }
+    public void setPinName(String pinName) {
+<span class="fc" id="L95">        this.pinName = pinName;</span>
+<span class="fc" id="L96">    }</span>
+
+    public double getPinLong() {
+<span class="fc" id="L99">        return pinLong;</span>
+    }
+    public void setPinLong(double pinLong) {
+<span class="fc" id="L102">        this.pinLong = pinLong;</span>
+<span class="fc" id="L103">    }</span>
+
+    public double getPinLat() {
+<span class="fc" id="L106">        return pinLat;</span>
+    }
+    public void setPinLat(double pinLat) {
+<span class="fc" id="L109">        this.pinLat = pinLat;</span>
+<span class="fc" id="L110">    }</span>
+
+<span class="fc" id="L112">    public LocalDateTime getExpirationTime() { return expirationTime; }</span>
+<span class="fc" id="L113">    public void setExpirationTime(LocalDateTime expirationTime) { this.expirationTime = expirationTime; }</span>
+
+<span class="fc" id="L115">    public Double getDuration() { return duration; }</span>
+<span class="fc" id="L116">    public void setDuration(Double duration) { this.duration = duration; }</span>
+
+//    public int getUserId() { return userId; }
+//    public void setUserId(int userId) { this.userId = userId; }
+
+//    public int getNoteParentId() { return noteParentId; }
+//    public void setNoteParentId(int noteParentId) { this.noteParentId = noteParentId; }
+
+<span class="fc" id="L124">    public User getUser() { return user; }</span>
+<span class="fc" id="L125">    public void setUser(User user) { this.user = user; }</span>
+
+<span class="fc" id="L127">    public Note getNote() { return note; }</span>
+<span class="fc" id="L128">    public void setNote(Note note) { this.note = note; }</span>
+
+    public int getFilterId() {
+<span class="fc" id="L131">        return filterId;</span>
+    }
+    public void setFilterId(int filterId) {
+<span class="fc" id="L134">        this.filterId = filterId;</span>
+<span class="fc" id="L135">    }</span>
+
+//  subfilter needs
+    @JsonProperty(&quot;subFilterId&quot;)
+    public Integer getSubFilterId() {
+<span class="pc bpc" id="L140" title="1 of 2 branches missed.">        if (subFilter != null) {</span>
+<span class="nc" id="L141">            return subFilter.getId();</span>
+        }
+<span class="fc" id="L143">        return requestedSubFilterId;</span>
+    }
+    @JsonProperty(&quot;subFilterId&quot;)
+    public void setSubFilterId(Integer subFilterId) {
+<span class="nc" id="L147">        this.requestedSubFilterId = subFilterId;</span>
+<span class="nc" id="L148">    }</span>
+    @JsonIgnore
+    public SubFilter getSubFilter() {
+<span class="nc" id="L151">        return subFilter;</span>
+    }
+    @JsonIgnore
+    public void setSubFilter(SubFilter subFilter) {
+<span class="nc" id="L155">        this.subFilter = subFilter;</span>
+<span class="nc" id="L156">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

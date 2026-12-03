@@ -9,9 +9,19 @@ import com.project1_sd_2.user.*;
 
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
+/**
+ * Lobby used for Dynamic Pins to hold chat features
+ *  - Tracks:
+ *    - Current number of participants
+ *    - Maximum Participant Count
+ *    - Holds if Lobby is Invite Only
+ * @author Isaiah Pridie
+ */
 
 @RestController
 public class LobbyController {
@@ -50,15 +60,16 @@ public class LobbyController {
     @Operation(summary = "Create New Lobby")
     @Transactional
     public String createLobby(@RequestBody Lobby lobby) {
-        if (lobby == null) { return failure; }
+        if (lobby == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Create Lobby. No Lobby object was entered to createLobby() method. (was null) ");
+        }
 
         // Handle a negative or null input for Capacity
         int capacity = handleInvalidCapacity(lobby.getParticipantCap());   // Helper method. Ctrl + Left Click to see function
         lobby.setParticipantCap(capacity);
 
         lobby.setParticipantCount(0);   // Initialize Lobby as empty
-        // booleans (inviteOnly) default to false if not set.
-
+        lobby.setInviteOnly(false);     // Hard code Invite Only status as false
 
         lobbyRepository.save(lobby);
         return success;
@@ -71,9 +82,17 @@ public class LobbyController {
     @Operation(summary = "Delete a Lobby")
     @Transactional
     // @DeleteMapping(path = "/lobby/{lobbyId}")
-    public String deleteLobby(@PathVariable int lobbyId) {
-        Lobby lobby = lobbyRepository.findById(lobbyId);
-        if (lobby == null) { return failureLobbyDNE; }
+    public String deleteLobby(@PathVariable Integer lobbyId) {
+
+        if ( (lobbyId == null) || (lobbyId <= 0) ) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Delete Lobby. Lobby ID parameter missing. (lobbyId was null) ");
+        }
+
+        Lobby lobby = lobbyRepository.findById((int)lobbyId);
+
+        if (lobby == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Delete Lobby. No valid Lobby was found with entered Lobby Id. (Lobby was null) ");
+        }
 
         // Remove all Chats from the chats table that exist in the lobby being deleted
         chatRepository.deleteAllByLobbyId(lobbyId);
@@ -95,9 +114,13 @@ public class LobbyController {
     @Operation(summary = "Get A single Lobby")
     @GetMapping(path ="/lobby/{lobbyId}")
     Lobby getLobbyFromId(@PathVariable Integer lobbyId) {
-        if (lobbyId == null) { return null; }
+        if ( (lobbyId == null) || (lobbyId <= 0) ) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get a Single Lobby. Lobby ID parameter missing. (lobbyId was null) ");
+        }
         Lobby lobby = lobbyRepository.findById((int)lobbyId);
-        if (lobby == null) { return null; }
+        if (lobby == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Get a Single Lobby. No valid Lobby was found with entered Lobby Id. (Lobby was null) ");
+        }
 
         return lobby;
     }
@@ -120,25 +143,33 @@ public class LobbyController {
     @Operation(summary = "Get Lobby User Count")
     @GetMapping(path = "/lobby/{lobbyId}/participantCount")
     int getLobbyCount(@PathVariable Integer lobbyId) {
-        if (lobbyId == null) { return -1; }
+        if ( (lobbyId == null) || (lobbyId <= 0) ) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get a Lobby User Count. Lobby ID parameter missing. (lobbyId was null) ");
+        }
         Lobby lobby = lobbyRepository.findById((int)lobbyId);
-        if (lobby == null) { return -10; }
+        if (lobby == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Get a Lobby User Count. No valid Lobby was found with entered Lobby Id. (Lobby was null) ");
+        }
 
         return lobby.getParticipantCount();
     }
 
 
     /**
-     * Get Lobby User Capacity
-     * @param lobbyId ID of the Lobby to get the User Capacity from
+     * Get Lobby Capacity
+     * @param lobbyId ID of the Lobby to get the Capacity from
      * @return Integer giving the capacity of User for the Lobby
      */
-    @Operation(summary = "Get Lobby User Capacity")
+    @Operation(summary = "Get Lobby Capacity")
     @GetMapping(path = "/lobby/{lobbyId}/participantCap")
     int getLobbyCapacity(@PathVariable Integer lobbyId) {
-        if (lobbyId == null) { return -2; }
+        if ( (lobbyId == null) || (lobbyId <= 0) ) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get a Lobby User Capacity. Lobby ID parameter missing. (lobbyId was null) ");
+        }
         Lobby lobby = lobbyRepository.findById((int) lobbyId);
-        if (lobby == null) { return -20; }
+        if (lobby == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Get a Lobby User Capacity. No valid Lobby was found with entered Lobby Id. (Lobby was null) ");
+        }
 
         return lobby.getParticipantCap();
     }
@@ -154,9 +185,13 @@ public class LobbyController {
     @Operation(summary = "Get Lobby Title")
     @GetMapping(path = "/lobby/{lobbyId}/title")
     String getLobbyTitle(@PathVariable Integer lobbyId) {
-        if (lobbyId == null) { return failureLobbyLobbyIdDNE; }
+        if ( (lobbyId == null) || (lobbyId <= 0) ) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get a Lobby Title. Lobby ID parameter missing. (lobbyId was null) ");
+        }
         Lobby lobby = lobbyRepository.findById((int) lobbyId);
-        if (lobby == null) { return failureLobbyDNE_GET; }
+        if (lobby == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Get a Lobby Title. No valid Lobby was found with entered Lobby Id. (Lobby was null) ");
+        }
 
         return lobby.getTitle();
     }
@@ -170,9 +205,13 @@ public class LobbyController {
     @Operation(summary = "Get Invite Only status")
     @GetMapping(path = "/lobby/{lobbyId}/inviteOnly")
     Boolean getInviteOnly(@PathVariable Integer lobbyId) {
-        if (lobbyId == null) { return null; }
+        if ( (lobbyId == null) || (lobbyId <= 0) ) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get a Lobby Invite Only Status. Lobby ID parameter missing. (lobbyId was null) ");
+        }
         Lobby lobby = lobbyRepository.findById((int) lobbyId);
-        if (lobby == null) { return null; }
+        if (lobby == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Get a Lobby Invite Only Status. No valid Lobby was found with entered Lobby Id. (Lobby was null) ");
+        }
 
         return lobby.getInviteOnly();
     }
@@ -186,9 +225,13 @@ public class LobbyController {
     @Operation(summary = "Get Dynamic Pin the Lobby is made from")
     @GetMapping(path = "/lobby/{lobbyId}/dynamicPin")
     DynamicPin getDynamicPin(@PathVariable Integer lobbyId) {
-        if (lobbyId == null) { return null; }
+        if ( (lobbyId == null) || (lobbyId <= 0) ) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get a Lobby's Chat Pin. Lobby ID parameter missing. (lobbyId was null) ");
+        }
         Lobby lobby = lobbyRepository.findById((int) lobbyId);
-        if (lobby == null) { return null; }
+        if (lobby == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Get a Lobby's Chat Pin. No valid Lobby was found with entered Lobby Id. (Lobby was null) ");
+        }
 
         return lobby.getDynamicPin();
     }
@@ -202,8 +245,12 @@ public class LobbyController {
      */
     @Operation(summary = "Patch Participant Capacity")
     @PatchMapping(path = "/lobby/{lobbyId}/capacity/{newCap}")
-    Lobby changeCapacity(@PathVariable int lobbyId, @PathVariable Integer newCap) {
-        Lobby lobby = lobbyRepository.findById(lobbyId);
+    Lobby changeCapacity(@PathVariable Integer lobbyId, @PathVariable Integer newCap) {
+        if ( (lobbyId == null) || (lobbyId <= 0) ) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get a Lobby's Chat Pin. Lobby ID parameter missing. (lobbyId was null) ");
+        }
+
+        Lobby lobby = lobbyRepository.findById((int)lobbyId);
         if (lobby == null) { return null; }
 
         int capacity = handleInvalidCapacity(newCap);
@@ -221,8 +268,13 @@ public class LobbyController {
      */
     @Operation(summary = "Patch Title")
     @PatchMapping(path = "/lobby/{lobbyId}/title/{title}")
-    Lobby changeTitle(@PathVariable int lobbyId, @PathVariable String title) {
-        Lobby lobby = lobbyRepository.findById(lobbyId);
+    Lobby changeTitle(@PathVariable Integer lobbyId, @PathVariable String title) {
+
+        if ( (lobbyId == null) || (lobbyId <= 0) ) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get a Lobby's Chat Pin. Lobby ID parameter missing. (lobbyId was null) ");
+        }
+
+        Lobby lobby = lobbyRepository.findById((int)lobbyId);
         if (lobby == null) { return null; }
 
         lobby.setTitle(title);
@@ -239,8 +291,13 @@ public class LobbyController {
      */
     @Operation(summary = "Patch InviteOnly")
     @PatchMapping(path = "/lobby/{lobbyId}/inviteOnly/{InviteOnly}")
-    Lobby changeInviteOnly(@PathVariable int lobbyId, @PathVariable boolean InviteOnly) {
-        Lobby lobby = lobbyRepository.findById(lobbyId);
+    Lobby changeInviteOnly(@PathVariable Integer lobbyId, @PathVariable boolean InviteOnly) {
+
+        if ( (lobbyId == null) || (lobbyId <= 0) ) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Get a Lobby's Chat Pin. Lobby ID parameter missing. (lobbyId was null) ");
+        }
+
+        Lobby lobby = lobbyRepository.findById((int)lobbyId);
         if (lobby == null) { return null; }
 
         lobby.setInviteOnly(InviteOnly);

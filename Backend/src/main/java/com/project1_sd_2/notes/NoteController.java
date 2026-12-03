@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 // import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import com.project1_sd_2.user.UserRepository;
@@ -54,7 +55,7 @@ public class NoteController {
 
     private static final String success = "{\"message\":\"success\"}";
     private static final String failure = "{\"message\":\"failure\"}";
-    private static final String failureUserId = "{\"message\":\"failure1\",\"reason\":\"userId_is_null\"}";
+
 
     // @RequestParam and other request information:
     // https://blog.masteringbackend.com/mastering-path-variable-in-spring-boot
@@ -76,25 +77,23 @@ public class NoteController {
         "note": "Enter note here"
         }
      */
+    @Transactional
     @Operation(summary = "Create a new note")
     @PostMapping(path = {"/notes"})
-    public String createNote(@RequestBody Note note/*, HttpSession userSession*/) {     // Public so dynamicPin Class can see it
+    public String createNote(@RequestBody Note note) {     // Public so dynamicPin Class can see it
 
-        // Get user from login. Also ensure a user is using their account
-//        Integer userId = (Integer) userSession.getAttribute("keepUserId");      // Yells at me until I make and cast it to Integer
-//        if (userId == null) { return failureUserSession; }     // Make sure userSession is still valid
-//        User user = userRepository.findById(userId).orElse(null);    // Had to ".orElse(null)" to get error to go again. User cannot be null
-//        if (user == null) { return failure2; }
+        if (note == null) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Create New Note. Note Input Field is Empty (was null). " ); }
 
         User user;
-        Integer userId = (Integer)note.getUser().getId();    // Pull user out of the sent note objects
-        if (userId > 0) { user = userRepository.findById((int)userId); } else { return failureUserId; }
+        int userId = (Integer)note.getUser().getId();    // Pull User out of Note
+        if (userId < 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Create New Note. User Id is not valid (was null or 0). " ); }
+        user = userRepository.findById(userId);
 
-
-        // Check if parent note exists
-        if (note.getParentId() != null) { // If a non-null noteId was passed in
-            if (noteRepository.findById(note.getParentId()).isEmpty()) {   // If noteId does not exist in database
-                return failure;
+        // Check if parent note exists  --> Ensure Note Tree Structure does not become broken
+        if (note.getParentId() != null) { // If not a Root Note, check if Parent Note exists  (Check if parent ID is null)
+            Note parentNote = noteRepository.findById((int)note.getParentId());
+            if (parentNote == null) {   // If noteId does not exist in database
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Create New Note. Parent Note does not exist for the found Parent Note ID. (AKA the note that is being responded to is not in the Database). (Parent Note was null). " );
             }
         }
 
@@ -150,11 +149,13 @@ public class NoteController {
     @Operation(summary = "Get a specific number of child notes")
     @GetMapping(path = "/notes/{parentId}/many")
     List<Note> getNumberOfNotes(@PathVariable Integer parentId, @RequestParam("numWanted") int numWanted) {
-        if(parentId == null) { return null; }
+        if( (parentId == null) || (parentId <= 0) ) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to get a specific number of child notes. Entered Note ID not valid (was null, 0, or negative). ");
+        }
         List<Note> childNotes = new ArrayList<>();
         int i = 0;
         for (Note note : getAllNotes()) {
-            if (note.getParentId() == parentId) {    // If this note is a child of the input note
+            if (parentId.equals(note.getParentId())) {    // If this note is a child of the input note
                 i++;
                 if (i > numWanted) { break; }   // If List has desired number of objects, break out of loop
                 childNotes.add(note);            // Add child note to list of notes to return
@@ -192,7 +193,9 @@ public class NoteController {
     @Operation(summary = "Flag a note to be moderated. Flagged object will be added to moderation queue.")
     @PatchMapping(path = "/notes/flag/{id}")
     String flagNote(@PathVariable int id) {
-        if (id <= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Flagging a Note Failed. Note ID does not exist. (was 0 or negative) "); }
+        if (id <= 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Flagging a Note Failed. Note ID does not exist. (was 0 or negative) ");
+        }
 
         Note note = noteRepository.findById(id);
         if (note == null) {
@@ -217,11 +220,11 @@ public class NoteController {
 
                 // Get Pin By Note ID
                 Pin pin = pinRepository.findByNote_Id(rootNoteId);
-                if (pin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Flagging a Note Failed. Pin of Note does not exist. (was null) "); }
+                if (pin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Flagging a Note Failed. Pin of Note does not exist. (was null). Root Note ID: " + rootNoteId); }
 
                 // Get Pin FilterID
                 int filterId = pin.getFilterId();
-                if (filterId <= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Flagging a Note Failed. FilterID of Pin of Note does not exist. (was 0 or negative) "); }
+                if (filterId <= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Flagging a Note Failed. FilterID of Pin of Note does not exist. (was 0 or negative). Filter ID: " + filterId); }
 
                 // Set filterId
                 task.setFilterId(filterId);
@@ -248,8 +251,9 @@ public class NoteController {
     @Operation(summary = "Like a note")
     @PatchMapping(path = "/notes/like/{id}")
     Note likeNote(@PathVariable int id) {
+        if (id <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Like a Note. Invalid Note ID (was 0 or negative). "); }
         Note note = noteRepository.findById(id);
-        if (note == null) { return null; }
+        if (note == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Like a Note. Note of Note ID does not exist (was null). "); }
 
         note.setLikeCount( (note.getLikeCount() + 1) ); // increment
         noteRepository.save(note);  // Save to database
@@ -261,8 +265,9 @@ public class NoteController {
     @Operation(summary = "Dislike a note")
     @PatchMapping(path = "/notes/dislike/{id}")
     Note dislikeNote(@PathVariable int id) {
+        if (id <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Dislike a Note. Invalid Note ID (was 0 or negative). "); }
         Note note = noteRepository.findById(id);
-        if (note == null) { return null; }
+        if (note == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Dislike a Note. Note of Note ID does not exist (was null). "); }
 
         note.setDislikeCount((note.getDislikeCount() + 1)); // increment
         noteRepository.save(note);  // Save to database
@@ -274,8 +279,10 @@ public class NoteController {
     @Operation(summary = "Update (edit) a note")
     @PatchMapping(path = "/notes/edit_note/{id}")
     Note updateNote(@PathVariable int id, @RequestBody String message) {
+        if ( (message == null) || (message.isEmpty()) ) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Edit Note. New text missing or empty (was null or empty). "); }
+        if (id <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Edit Note. Invalid Note ID (was 0 or negative). "); }
         Note note = noteRepository.findById(id);
-        if (note == null) {return null; }
+        if (note == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Edit Note. Note of Note ID does not exist (was null). "); }
 
         note.setNote(message);      // Update Note
         noteRepository.save(note);  // Save to database

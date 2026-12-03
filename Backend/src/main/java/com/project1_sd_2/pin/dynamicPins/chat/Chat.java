@@ -6,7 +6,11 @@ import jakarta.persistence.*;
 /**
  * This class is responsible for creating the Chat Table.
  * It is used separate from notes to store messages used for ALL lobbies.
+ * Basically a block chain.
+ * 
+ * @author Isaiah Pridie 
  */
+
 @Entity
 public class Chat {
 

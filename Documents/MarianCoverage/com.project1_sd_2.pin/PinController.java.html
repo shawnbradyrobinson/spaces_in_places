@@ -1,0 +1,404 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PinController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.pin</a> &gt; <span class="el_source">PinController.java</span></div><h1>PinController.java</h1><pre class="source lang-java linenums">
+package com.project1_sd_2.pin;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.lang.String;
+
+import com.project1_sd_2.notes.Note;
+import com.project1_sd_2.notes.NoteController;
+import com.project1_sd_2.notes.NoteRepository;
+import com.project1_sd_2.pin.dynamicPins.DynamicPin;
+import com.project1_sd_2.pin.dynamicPins.DynamicPinController;
+import com.project1_sd_2.user.User;
+import com.project1_sd_2.notes.Note;
+import com.project1_sd_2.notes.NoteController;
+import com.project1_sd_2.notes.NoteRepository;
+//import com.project1_sd_2.pin.dynamicPins.DynamicPin;
+import com.project1_sd_2.user.User;
+
+// Subfilter imports
+import com.project1_sd_2.subfilter.SubFilter;
+import com.project1_sd_2.subfilter.SubFilterRepository;
+
+import io.swagger.v3.oas.annotations.Operation;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+
+
+/**
+ * Handles requests involving pins.
+ * @author Marian Eluszkiewicz
+ * @author Isaiah Pridie
+ */
+@RestController
+<span class="fc" id="L41">public class PinController {</span>
+
+    @Autowired
+    private PinRepository pinRepository;
+
+    @Autowired
+    private NoteRepository noteRepository;
+
+    @Autowired
+    private NoteController noteController;
+
+    @Autowired
+    private DynamicPinController dynamicPinController;
+
+    @Autowired
+    private SubFilterRepository subFilterRepository;
+
+    //  private static final String success = &quot;{\&quot;message\&quot;:\&quot;success\&quot;}&quot;;
+    //  private static final String failureBodyEmpty = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;Reason\&quot;:\&quot;DynamicPin Post Body is empty (null)\&quot;}&quot;;
+    //  private static final String failureExpirationTimePastCurrent = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;Reason\&quot;:\&quot;Expiration time is already past current time\&quot;}&quot;;
+    //  private static final String failureNoteBodyEmpty = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;Reason\&quot;:\&quot;Note Body is empty (null)\&quot;}&quot;;
+    //  private static final String failureUserBodyEmpty = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;Reason\&quot;:\&quot;User Body is empty (null)\&quot;}&quot;;
+    //  private static final String failureLobbyBodyEmpty = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;Reason\&quot;:\&quot;Lobby Body is empty (null)\&quot;}&quot;;
+    //  private static final String failureFromNotePost = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;Reason\&quot;:\&quot;Note Post Request returned failure\&quot;}&quot;;
+    //  private static final String failureFromLobbyPost = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;Reason\&quot;:\&quot;Lobby Post Request returned failure\&quot;}&quot;;
+    //  private static final String failureFromNoteDelete = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;Reason\&quot;:\&quot;Note Delete returned failure\&quot;}&quot;;
+    //  private static final String failure = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;}&quot;;
+    //  private static final String failure = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;}&quot;;
+
+    private static final String failureFromPinDelete = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;Reason\&quot;:\&quot;The entered pin ID does not belong to a pin\&quot;}&quot;;
+    private static final String success = &quot;{\&quot;message\&quot;:\&quot;success\&quot;}&quot;;
+    private static final String failure = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;}&quot;;
+
+
+<span class="fc" id="L75">    private static final LocalDateTime MAX_TIME = LocalDateTime.of(9999, 12, 31, 23, 59, 59);</span>
+
+    /**
+     * Get ALL pins.
+     * &lt;br&gt; Works for all pin types.
+     * @return A list of Pin objects
+     */
+    @Operation(summary = &quot;Get ALL pins&quot;)
+    @GetMapping(path = &quot;/pins&quot;)
+    List&lt;Pin&gt; getAllPins() {
+<span class="nc" id="L85">        return pinRepository.findAll();</span>
+    }
+
+
+    /**
+     * Get ALL non-expired pins
+     * @return A list of pins that are not expired
+     */
+    @Operation(summary = &quot;Get ALL non-expired pins&quot;)
+    @GetMapping(path = &quot;/pins/live&quot;)
+    List&lt;Pin&gt; getAllNonExpiredPins() {
+<span class="nc" id="L96">        return pinRepository.findByExpirationTimeAfter(LocalDateTime.now());</span>
+    }
+
+
+    /**
+     * Get a specific pin.
+     * &lt;br&gt; Works for all pin types.
+     * @param id Pin ID of the pin to retrieve
+     * @return Pin
+     */
+    @Operation(summary = &quot;Get a specific pin&quot;)
+    @GetMapping(path = &quot;/pins/{id}&quot;)
+    Pin getPinById(@PathVariable int id) {
+<span class="fc" id="L109">        return pinRepository.findById(id);</span>
+    }
+
+    /**
+     * Get a Pin(s) by userID.
+     * &lt;br&gt; Works for all pin types.
+     * @param userId The ID
+     * @return List of Pin Objects. Returns null if no pin exists
+     */
+    @Operation(summary = &quot;Get a Pin(s) by userID&quot;)
+    @GetMapping(path = &quot;/pins/userId/{userId}&quot;)
+    List&lt;Pin&gt; getPinsByUserId(@PathVariable int userId) {
+<span class="fc" id="L121">        return pinRepository.findByUser_Id(userId);</span>
+    }
+
+    /**
+     * &lt;br&gt;Create New Pin
+     * &lt;br&gt;Syntax of Body Response:
+     * &lt;br&gt;     {
+     *              &quot;PinName&quot;:   &quot;String&quot;,
+     * &lt;br&gt;         &quot;Pin_Long&quot;:  Double,
+     * &lt;br&gt;         &quot;Pin_Lat&quot;:   Double,
+     * &lt;br&gt;         &quot;Duration&quot;:  Double,
+     * &lt;br&gt;         &quot;Note&quot;:
+     * &lt;br&gt;         {
+     *                  &quot;note&quot;:  &quot;String&quot;,
+     * &lt;br&gt;             &quot;user&quot;: { &quot;id&quot;: int }
+     *              }
+     *          }
+     * @param pin JSON Request body for a Pin
+     * @return A new Pin
+     */
+    @Operation(summary = &quot;Create New Pin&quot;)
+    @Transactional
+    @PostMapping(path = &quot;/pins&quot;)
+    public Pin createPin(@RequestBody Pin pin) {
+
+<span class="pc bpc" id="L146" title="1 of 2 branches missed.">        if (pin == null) { return /*failureBodyEmpty*/ null; }</span>
+
+<span class="fc" id="L148">        LocalDateTime expirationTime = changeTime(LocalDateTime.now(), pin.getDuration());</span>
+<span class="pc bpc" id="L149" title="1 of 2 branches missed.">        if (LocalDateTime.now().isAfter(expirationTime)) { return /*failureExpirationTimePastCurrent*/ null; }</span>
+
+<span class="fc" id="L151">        Note note = pin.getNote();</span>
+<span class="pc bpc" id="L152" title="1 of 2 branches missed.">        if (note == null) { return /*failureNoteBodyEmpty*/ null; }</span>
+<span class="fc" id="L153">        User user = note.getUser();</span>
+<span class="pc bpc" id="L154" title="1 of 2 branches missed.">        if (user == null) { return /*failureUserBodyEmpty*/ null; }</span>
+
+        // Attach subfilter if the frontend provided one
+<span class="pc bpc" id="L157" title="1 of 2 branches missed.">        if (pin.getSubFilterId() != null) {</span>
+<span class="nc" id="L158">            pin.setSubFilter(findSubFilter(</span>
+<span class="nc" id="L159">                    pin.getSubFilterId(),</span>
+<span class="nc" id="L160">                    pin.getFilterId()</span>
+            ));
+        }
+
+<span class="fc" id="L164">        String noteString = noteController.createNote(note);</span>
+<span class="pc bpc" id="L165" title="1 of 2 branches missed.">        if (!noteString.equals(success)) { return /*noteString*/ null; }</span>
+
+<span class="fc" id="L167">        pin.setExpirationTime(expirationTime);</span>
+<span class="fc" id="L168">        pin.setNote(note);</span>
+<span class="fc" id="L169">        pin.setUser(note.getUser());</span>
+
+<span class="fc" id="L171">        pinRepository.save(pin);</span>
+<span class="fc" id="L172">        return /*success*/ pin;</span>
+    }
+
+    /**
+     * Update Pin
+     * @param id Pin ID of the pin to be changed
+     * @param request The new pin body
+     * @return pin containing the new/changed values
+     */
+    @Operation(summary = &quot;Update Pin&quot;)
+    @Transactional
+    @PutMapping(path = &quot;/pins/{id}&quot;)
+    Pin updatePin(@PathVariable int id, @RequestBody Pin request) {
+
+<span class="fc" id="L186">        Pin pin = pinRepository.findById(id);</span>
+<span class="pc bpc" id="L187" title="1 of 2 branches missed.">        if (pin == null) { return null; }</span>
+<span class="pc bpc" id="L188" title="1 of 2 branches missed.">        if (request == null) { return null; }</span>
+
+        // pin.setExpirationTime(request.getExpirationTime());
+        // IMPORTANT: USE OLD EXPIRATION TIME AS A BASE. NEW EXPIRATION TIME IS CHANGING THE OLD EXPIRATION TIME
+<span class="fc" id="L192">        LocalDateTime newExpTime = changeTime(pin.getExpirationTime(), request.getDuration());</span>
+<span class="pc bpc" id="L193" title="1 of 2 branches missed.">        if (LocalDateTime.now().isAfter(newExpTime)) { return /*failureExpirationTimePastCurrent*/ null; }</span>
+
+        // Update subfilter if a valid id is provided
+<span class="pc bpc" id="L196" title="1 of 2 branches missed.">        if (request.getSubFilterId() != null) {</span>
+<span class="nc" id="L197">            pin.setSubFilter(findSubFilter(</span>
+<span class="nc" id="L198">                    request.getSubFilterId(),</span>
+<span class="nc" id="L199">                    pin.getFilterId()</span>
+            ));
+        }
+
+<span class="fc" id="L203">        pin.setExpirationTime(newExpTime);</span>
+<span class="fc" id="L204">        pin.setPinName(request.getPinName());</span>
+<span class="fc" id="L205">        pin.setPinLong(request.getPinLong());</span>
+<span class="fc" id="L206">        pin.setPinLat(request.getPinLat());</span>
+<span class="fc" id="L207">        pin.setDuration(request.getDuration());</span>
+
+<span class="fc" id="L209">        pinRepository.save(pin);</span>
+<span class="fc" id="L210">        return pin;</span>
+    }
+
+    /**
+     * Delete Pin
+     * Deletes a pin AND all notes created inside that pin.
+     * @param id Pin ID of the pin to delete
+     * @return Success or Failure string
+     */
+    @Transactional
+    // @Operation(summary = &quot;Delete Pin&quot;)
+    @DeleteMapping(path = &quot;/pins/{id}&quot;)
+    // @Transactional
+    String deletePin(@PathVariable int id) {
+
+<span class="fc" id="L225">        Pin pin = pinRepository.findById(id);</span>
+<span class="pc bpc" id="L226" title="1 of 2 branches missed.">        if (pin == null) { return failureFromPinDelete; }</span>
+
+        // https://www.w3schools.com/java/ref_keyword_instanceof.asp
+        // If pin is actually a Dynamic Pin, make sure it goes to correct delete method
+<span class="pc bpc" id="L230" title="1 of 2 branches missed.">        if (pin instanceof DynamicPin) {</span>
+<span class="nc" id="L231">            String dynamicPin = dynamicPinController.deleteDynamicPin(id);</span>
+<span class="nc" id="L232">            return dynamicPin;</span>
+        }
+
+        // Get Note
+<span class="fc" id="L236">        Note note = noteRepository.findById(pin.getNote().getId());</span>
+
+        // Deletion order matters. Cannot delete an object that is held by another object. Delete top object (pin) first
+
+        // Delete Pin
+<span class="fc" id="L241">        pinRepository.deleteById(id);</span>
+
+        // Delete Note
+        String noteString;
+<span class="fc" id="L245">        noteString = noteController.deleteNote(note.getId());</span>
+<span class="pc bpc" id="L246" title="1 of 2 branches missed.">        if (!noteString.equals(success)) { return noteString; }</span>
+
+<span class="fc" id="L248">        return success;</span>
+    }
+
+    /**
+     * Change Pin Title
+     * @param id Pin ID of the pin to be changed
+     * @param pinName The new name of the pin
+     * @return pin containing the new pin name
+     */
+    @Operation(summary = &quot;Change Pin Title&quot;)
+    @PatchMapping(path = &quot;/pins/{id}/pinName/{pinName}&quot;)
+    Pin patchPinName(@PathVariable int id, @PathVariable String pinName) {
+<span class="nc" id="L260">        Pin pin = pinRepository.findById(id);</span>
+<span class="nc bnc" id="L261" title="All 2 branches missed.">        if (pin == null) { return null; }</span>
+
+<span class="nc" id="L263">        pin.setPinName(pinName);</span>
+<span class="nc" id="L264">        pinRepository.save(pin);</span>
+<span class="nc" id="L265">        return pin;</span>
+    }
+
+    /**
+     * Change Pin Longitude
+     * @param id Pin ID of the pin to be changed
+     * @param pinLong The new Pin Longitude
+     * @return pin containing new Longitude
+     */
+    @Operation(summary = &quot;Change Pin Longitude&quot;)
+    @PatchMapping(path = &quot;/pins/{id}/pinLong/{pinLong}&quot;)
+    Pin patchPinLong(@PathVariable int id, @PathVariable double pinLong) {
+<span class="nc" id="L277">        Pin pin = pinRepository.findById(id);</span>
+<span class="nc bnc" id="L278" title="All 2 branches missed.">        if (pin == null) { return null; }</span>
+
+<span class="nc" id="L280">        pin.setPinLong(pinLong);</span>
+<span class="nc" id="L281">        pinRepository.save(pin);</span>
+<span class="nc" id="L282">        return pin;</span>
+    }
+
+    /**
+     * Change Pin Latitude
+     * @param id Pin ID of the pin to be changed
+     * @param pinLat The new Pin Latitude
+     * @return pin containing new latitude
+     */
+    @Operation(summary = &quot;Change Pin Latitude&quot;)
+    @PatchMapping(path = &quot;/pins/{id}/pinLat/{pinLat}&quot;)
+    Pin patchPinLat(@PathVariable int id, @PathVariable double pinLat) {
+<span class="nc" id="L294">        Pin pin = pinRepository.findById(id);</span>
+<span class="nc bnc" id="L295" title="All 2 branches missed.">        if (pin == null) { return null; }</span>
+
+<span class="nc" id="L297">        pin.setPinLat(pinLat);</span>
+<span class="nc" id="L298">        pinRepository.save(pin);</span>
+<span class="nc" id="L299">        return pin;</span>
+    }
+
+    /**
+     * Change Expiration Time
+     * &lt;br&gt;Enter as decimal time i.e. 2.75 = 2 - 3/4 hours
+     * &lt;br&gt;Sets a new expiration time based off of CURRENT EXPIRATION TIME + offset
+     * @param id Pin ID of the pin to be changed
+     * @param offset Offset is the time to be added to the original expiration time
+     * @return pin holding new expiration time
+     */
+    @Operation(summary = &quot;Change Expiration Time&quot;)
+    @PatchMapping(path = &quot;/pins/{id}/currentTime/offset/{offset}&quot;)
+    Pin patchPinExp_CurrentPlusOffset(@PathVariable int id, @PathVariable Double offset) {
+<span class="nc" id="L313">        Pin pin = pinRepository.findById(id);</span>
+<span class="nc bnc" id="L314" title="All 2 branches missed.">        if (pin == null) { return null; }</span>
+
+<span class="nc" id="L316">        LocalDateTime newExpTime = changeTime(pin.getExpirationTime(), offset);</span>
+<span class="nc bnc" id="L317" title="All 2 branches missed.">        if (LocalDateTime.now().isAfter(newExpTime)) { return null; }</span>
+<span class="nc" id="L318">        pin.setExpirationTime(newExpTime);</span>
+
+<span class="nc" id="L320">        pinRepository.save(pin);</span>
+<span class="nc" id="L321">        return pin;</span>
+    }
+
+    /**
+     * Change Expiration Time
+     * &lt;br&gt;Enter as decimal time i.e.  2.75 = 2 - 3/4 hours
+     * &lt;br&gt;Sets a new expiration time based off of CURRENT EXPIRATION TIME + offset
+     * @param id Pin ID of the pin to be changed
+     * @param offset Offset is the time to be added to the current local time
+     * @return pin holding new expiration time
+     */
+    @Operation(summary = &quot;Change Expiration Time&quot;)
+    @PatchMapping(path = &quot;/pins/{id}/localTime/offset/{offset}&quot;)
+    Pin patchPinExp_LocalPlusOffset(@PathVariable int id, @PathVariable Double offset) {
+<span class="nc" id="L335">        Pin pin = pinRepository.findById(id);</span>
+<span class="nc bnc" id="L336" title="All 2 branches missed.">        if (pin == null) { return null; }</span>
+
+<span class="nc" id="L338">        LocalDateTime newExpTime = changeTime(LocalDateTime.now(), offset);</span>
+<span class="nc bnc" id="L339" title="All 2 branches missed.">        if (LocalDateTime.now().isAfter(newExpTime)) { return null; }</span>
+<span class="nc" id="L340">        pin.setExpirationTime(newExpTime);</span>
+
+<span class="nc" id="L342">        pinRepository.save(pin);</span>
+<span class="nc" id="L343">        return pin;</span>
+    }
+
+    // Helper method for finding and validating subfilters
+    private SubFilter findSubFilter(Integer subFilterId, int filterId) {
+
+<span class="nc" id="L349">        SubFilter subFilter = subFilterRepository.findById(subFilterId)</span>
+<span class="nc" id="L350">                .orElseThrow(() -&gt; new ResponseStatusException(</span>
+                        HttpStatus.BAD_REQUEST,
+                        &quot;Subfilter not found&quot;
+                ));
+
+<span class="nc bnc" id="L355" title="All 2 branches missed.">        if (subFilter.getBaseId() != filterId) {</span>
+<span class="nc" id="L356">            throw new ResponseStatusException(</span>
+                    HttpStatus.BAD_REQUEST,
+                    &quot;Subfilter does not belong to this filter&quot;
+            );
+        }
+
+<span class="nc" id="L362">        return subFilter;</span>
+    }
+
+    // Helper Methods
+
+    // 9999, 12, 31, 23, 59, 59);
+
+    /**
+     * &lt;br&gt;Enter some decimal. Positive to add. Negative to subtract.
+     * &lt;br&gt;Whole number is hours. Decimal number is minutes (decimal time)
+     * &lt;br&gt;EXAMPLE: 1.25 = 1:15 | 2.5 = 2:30 | 3.75 = 3:45
+     * &lt;br&gt;NOTE: Value is rounded to nearest hundredth* i.e.
+     * @param baseTime Time to be modified.
+     * @param duration How much to modify baseTime by.
+     * @return changedTime
+     */
+    @Operation(summary = &quot;Changes time format from decimal to LocalDateTime (hours --&gt; year:month:day:hour:minute:second) (i.e. 3.5 = 0000:00:00:03:30:00)&quot;)
+    // This method is purposefully longer than needed to make it easier to understand
+    LocalDateTime changeTime(LocalDateTime baseTime, Double duration) {
+
+<span class="pc bpc" id="L382" title="1 of 2 branches missed.">        if (duration == null) {</span>
+<span class="nc" id="L383">            return MAX_TIME;</span>
+        }
+
+        // Convert duration into computable LocalDateTime format
+        LocalDateTime changedTime;
+<span class="fc" id="L388">        int hours = (int) (double) duration;</span>
+<span class="fc" id="L389">        double minutes = ((duration - hours) * 100);</span>
+<span class="fc" id="L390">        minutes *= 0.6;</span>
+<span class="fc" id="L391">        minutes += (hours * 60);</span>
+<span class="fc" id="L392">        minutes = Math.round(minutes);</span>
+
+        // Add duration to baseTime
+<span class="fc" id="L395">        changedTime = baseTime.plusMinutes((int) minutes);</span>
+
+        // Ensure new time is at or below MAX_TIME
+<span class="pc bpc" id="L398" title="1 of 2 branches missed.">        if (changedTime.isAfter(MAX_TIME)) { return MAX_TIME; }</span>
+
+<span class="fc" id="L400">        return changedTime;</span>
+    }
+
+} // end PinController
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

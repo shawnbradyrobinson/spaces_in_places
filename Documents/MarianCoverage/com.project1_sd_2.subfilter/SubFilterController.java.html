@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SubFilterController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.subfilter</a> &gt; <span class="el_source">SubFilterController.java</span></div><h1>SubFilterController.java</h1><pre class="source lang-java linenums">
+package com.project1_sd_2.subfilter;
+
+import com.project1_sd_2.pin.PinRepository;
+
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+/**
+ * Handles requests involving subfilters.
+ */
+@RestController
+@RequestMapping(&quot;/subFilter&quot;)
+<span class="fc" id="L21">public class SubFilterController {</span>
+
+    @Autowired
+    private SubFilterRepository subFilterRepository;
+
+    @Autowired
+    private PinRepository pinRepository;
+
+    /**
+     * Get ALL subfilters.
+     */
+    @GetMapping(&quot;/all&quot;)
+    public List&lt;SubFilter&gt; getAllSubFilters() {
+<span class="nc" id="L34">        return subFilterRepository.findAll();</span>
+    }
+
+    /**
+     * Get a specific subfilter by its ID.
+     */
+    @GetMapping(&quot;/id/{id}&quot;)
+    public SubFilter getSubFilterById(@PathVariable int id) {
+<span class="fc" id="L42">        return requireSubFilter(id);</span>
+    }
+
+    /**
+     * Get all subfilters belonging to one main filter.
+     * This endpoint is used by the frontend.
+     */
+    @GetMapping(&quot;/{baseId}&quot;)
+    public List&lt;SubFilter&gt; getSubFiltersByBaseId(
+            @PathVariable int baseId) {
+
+<span class="fc" id="L53">        validateBaseId(baseId);</span>
+
+<span class="fc" id="L55">        return subFilterRepository</span>
+<span class="fc" id="L56">                .findByBaseIdOrderByIdAsc(baseId);</span>
+    }
+
+    /**
+     * Create a new subfilter.
+     *
+     * Example:
+     * {
+     *   &quot;name&quot;: &quot;Basketball&quot;,
+     *   &quot;baseId&quot;: 0
+     * }
+     */
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public SubFilter createSubFilter(
+            @RequestBody SubFilter request) {
+
+<span class="fc" id="L73">        validate(request);</span>
+
+<span class="fc" id="L75">        SubFilter subFilter = new SubFilter();</span>
+
+<span class="fc" id="L77">        subFilter.setName(request.getName().trim());</span>
+<span class="fc" id="L78">        subFilter.setBaseId(request.getBaseId());</span>
+
+<span class="fc" id="L80">        return subFilterRepository.save(subFilter);</span>
+    }
+
+    /**
+     * Update an existing subfilter.
+     * Updates both the name and baseId.
+     */
+    @PutMapping(&quot;/{id}&quot;)
+    @Transactional
+    public SubFilter updateSubFilter(
+            @PathVariable int id,
+            @RequestBody SubFilter request) {
+
+<span class="fc" id="L93">        validate(request);</span>
+
+<span class="fc" id="L95">        SubFilter existing = requireSubFilter(id);</span>
+
+        // Prevent breaking existing pin relationships
+<span class="pc bpc" id="L98" title="1 of 2 branches missed.">        if (existing.getBaseId() != request.getBaseId()</span>
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">                &amp;&amp; pinRepository.existsBySubFilter_Id(id)) {</span>
+
+<span class="nc" id="L101">            throw new ResponseStatusException(</span>
+                    HttpStatus.CONFLICT,
+                    &quot;Cannot change main filter while pins use this subfilter&quot;
+            );
+        }
+
+<span class="fc" id="L107">        existing.setName(request.getName().trim());</span>
+<span class="fc" id="L108">        existing.setBaseId(request.getBaseId());</span>
+
+<span class="fc" id="L110">        return subFilterRepository.save(existing);</span>
+    }
+
+    /**
+     * Partially update a subfilter.
+     * Only changes the fields provided.
+     */
+    @PatchMapping(&quot;/{id}&quot;)
+    @Transactional
+    public SubFilter patchSubFilter(
+            @PathVariable int id,
+            @RequestBody Map&lt;String, Object&gt; changes) {
+
+<span class="fc" id="L123">        SubFilter existing = requireSubFilter(id);</span>
+
+        // Update name if provided
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">        if (changes.containsKey(&quot;name&quot;)) {</span>
+
+<span class="fc" id="L128">            Object value = changes.get(&quot;name&quot;);</span>
+
+<span class="pc bpc" id="L130" title="1 of 2 branches missed.">            if (!(value instanceof String)</span>
+<span class="pc bpc" id="L131" title="1 of 2 branches missed.">                    || ((String) value).trim().isEmpty()) {</span>
+
+<span class="fc" id="L133">                throw new ResponseStatusException(</span>
+                        HttpStatus.BAD_REQUEST,
+                        &quot;Name must not be empty&quot;
+                );
+            }
+
+<span class="nc" id="L139">            existing.setName(((String) value).trim());</span>
+        }
+
+        // Update baseId if provided
+<span class="nc bnc" id="L143" title="All 2 branches missed.">        if (changes.containsKey(&quot;baseId&quot;)) {</span>
+
+<span class="nc" id="L145">            Object value = changes.get(&quot;baseId&quot;);</span>
+
+<span class="nc bnc" id="L147" title="All 2 branches missed.">            if (!(value instanceof Integer)) {</span>
+
+<span class="nc" id="L149">                throw new ResponseStatusException(</span>
+                        HttpStatus.BAD_REQUEST,
+                        &quot;baseId must be an integer&quot;
+                );
+            }
+
+<span class="nc" id="L155">            int baseId = (Integer) value;</span>
+
+<span class="nc" id="L157">            validateBaseId(baseId);</span>
+
+<span class="nc bnc" id="L159" title="All 2 branches missed.">            if (existing.getBaseId() != baseId</span>
+<span class="nc bnc" id="L160" title="All 2 branches missed.">                    &amp;&amp; pinRepository.existsBySubFilter_Id(id)) {</span>
+
+<span class="nc" id="L162">                throw new ResponseStatusException(</span>
+                        HttpStatus.CONFLICT,
+                        &quot;Cannot change main filter while pins use this subfilter&quot;
+                );
+            }
+
+<span class="nc" id="L168">            existing.setBaseId(baseId);</span>
+        }
+
+<span class="nc" id="L171">        return subFilterRepository.save(existing);</span>
+    }
+
+    /**
+     * Delete a subfilter.
+     * Does not delete pins associated with it.
+     */
+    @DeleteMapping(&quot;/{id}&quot;)
+    @Transactional
+    public ResponseEntity&lt;Void&gt; deleteSubFilter(
+            @PathVariable int id) {
+
+<span class="fc" id="L183">        requireSubFilter(id);</span>
+
+        // Do not delete subfilters currently used by pins
+<span class="pc bpc" id="L186" title="1 of 2 branches missed.">        if (pinRepository.existsBySubFilter_Id(id)) {</span>
+
+<span class="nc" id="L188">            throw new ResponseStatusException(</span>
+                    HttpStatus.CONFLICT,
+                    &quot;Subfilter is assigned to one or more pins&quot;
+            );
+        }
+
+<span class="fc" id="L194">        subFilterRepository.deleteById(id);</span>
+
+<span class="fc" id="L196">        return ResponseEntity.noContent().build();</span>
+    }
+
+    /**
+     * Helper method to find a subfilter or return 404.
+     */
+    private SubFilter requireSubFilter(int id) {
+
+<span class="fc" id="L204">        return subFilterRepository.findById(id)</span>
+<span class="fc" id="L205">                .orElseThrow(() -&gt;</span>
+<span class="fc" id="L206">                        new ResponseStatusException(</span>
+                                HttpStatus.NOT_FOUND,
+                                &quot;Subfilter not found: &quot; + id
+                        )
+                );
+    }
+
+    /**
+     * Validate the request body.
+     */
+    private void validate(SubFilter request) {
+
+<span class="pc bpc" id="L218" title="1 of 2 branches missed.">        if (request == null</span>
+<span class="pc bpc" id="L219" title="1 of 2 branches missed.">                || request.getName() == null</span>
+<span class="pc bpc" id="L220" title="1 of 2 branches missed.">                || request.getName().trim().isEmpty()) {</span>
+
+<span class="nc" id="L222">            throw new ResponseStatusException(</span>
+                    HttpStatus.BAD_REQUEST,
+                    &quot;Subfilter name is required&quot;
+            );
+        }
+
+<span class="fc" id="L228">        validateBaseId(request.getBaseId());</span>
+<span class="fc" id="L229">    }</span>
+
+    /**
+     * Main filters are currently indexed from 0 to 3.
+     */
+    private void validateBaseId(int baseId) {
+
+<span class="pc bpc" id="L236" title="1 of 4 branches missed.">        if (baseId &lt; 0 || baseId &gt; 3) {</span>
+
+<span class="fc" id="L238">            throw new ResponseStatusException(</span>
+                    HttpStatus.BAD_REQUEST,
+                    &quot;baseId must be 0, 1, 2, or 3&quot;
+            );
+        }
+<span class="fc" id="L243">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HangmanView.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.project1_sd_2</a> &gt; <span class="el_source">HangmanView.java</span></div><h1>HangmanView.java</h1><pre class="source lang-java linenums">package com.example.project1_sd_2;
+
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.util.AttributeSet;
+import android.view.View;
+
+import com.google.android.material.color.MaterialColors;
+
+public class HangmanView extends View {
+<span class="nc" id="L13">    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);</span>
+<span class="nc" id="L14">    private int wrong_count = 0;</span>
+
+    public HangmanView(Context context) {
+<span class="nc" id="L17">        super(context);</span>
+<span class="nc" id="L18">        init(context);</span>
+<span class="nc" id="L19">    }</span>
+
+    public HangmanView(Context context, AttributeSet attributes){
+<span class="nc" id="L22">        super(context, attributes);</span>
+<span class="nc" id="L23">        init(context);</span>
+<span class="nc" id="L24">    }</span>
+
+    private void init(Context context){
+<span class="nc" id="L27">        paint.setStyle(Paint.Style.STROKE);</span>
+<span class="nc" id="L28">        paint.setStrokeCap(Paint.Cap.ROUND);</span>
+<span class="nc" id="L29">        paint.setColor(MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, Color.BLACK));</span>
+<span class="nc" id="L30">    }</span>
+
+    public void setWrongCount(int count){
+<span class="nc" id="L33">        wrong_count = count;</span>
+<span class="nc" id="L34">        invalidate();</span>
+<span class="nc" id="L35">    }</span>
+
+    @Override
+    protected void onDraw(Canvas canvas){
+<span class="nc" id="L39">        super.onDraw(canvas);</span>
+<span class="nc" id="L40">        float w = getWidth();</span>
+<span class="nc" id="L41">        float h = getHeight();</span>
+<span class="nc" id="L42">        paint.setStrokeWidth(Math.max(4f, h * 0.02f));</span>
+
+        //I looked up what all the numbers would need to be for each of these shapes - Shawn
+        //Gallows always gets drawn
+<span class="nc" id="L46">        canvas.drawLine(0.10f * w, 0.95f * h, 0.50f * w, 0.95f * h, paint);   // base</span>
+<span class="nc" id="L47">        canvas.drawLine(0.30f * w, 0.95f * h, 0.30f * w, 0.05f * h, paint);   // pole</span>
+<span class="nc" id="L48">        canvas.drawLine(0.30f * w, 0.05f * h, 0.70f * w, 0.05f * h, paint);   // beam</span>
+<span class="nc" id="L49">        canvas.drawLine(0.70f * w, 0.05f * h, 0.70f * w, 0.14f * h, paint);   // rope</span>
+
+<span class="nc bnc" id="L51" title="All 2 branches missed.">        if (wrong_count &gt;= 1) {</span>
+<span class="nc" id="L52">            canvas.drawCircle(0.70f * w, 0.20f * h, 0.06f * h, paint);                       // head</span>
+        }
+<span class="nc bnc" id="L54" title="All 2 branches missed.">        if (wrong_count &gt;= 2) {</span>
+<span class="nc" id="L55">            canvas.drawLine(0.70f * w, 0.26f * h, 0.70f * w, 0.55f * h, paint);              // body</span>
+        }
+<span class="nc bnc" id="L57" title="All 2 branches missed.">        if (wrong_count &gt;= 3) {</span>
+<span class="nc" id="L58">            canvas.drawLine(0.70f * w, 0.33f * h, 0.60f * w, 0.45f * h, paint);              // left arm</span>
+        }
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        if (wrong_count &gt;= 4) {</span>
+<span class="nc" id="L61">            canvas.drawLine(0.70f * w, 0.33f * h, 0.80f * w, 0.45f * h, paint);              // right arm</span>
+        }
+<span class="nc bnc" id="L63" title="All 2 branches missed.">        if (wrong_count &gt;= 5) {</span>
+<span class="nc" id="L64">            canvas.drawLine(0.70f * w, 0.55f * h, 0.60f * w, 0.78f * h, paint);              // left leg</span>
+        }
+<span class="nc bnc" id="L66" title="All 2 branches missed.">        if (wrong_count &gt;= 6) {</span>
+<span class="nc" id="L67">            canvas.drawLine(0.70f * w, 0.55f * h, 0.80f * w, 0.78f * h, paint);              // right leg</span>
+        }
+
+<span class="nc" id="L70">    }</span>
+
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

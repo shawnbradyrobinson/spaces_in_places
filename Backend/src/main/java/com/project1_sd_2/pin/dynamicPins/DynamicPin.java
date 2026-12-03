@@ -7,10 +7,17 @@ import jakarta.persistence.*;
 import com.project1_sd_2.pin.dynamicPins.lobby.*;
 import com.project1_sd_2.pin.Pin;
 
-//  Website talking about how joining tables and inheritance work
-//  https://www.baeldung.com/hibernate-inheritance
+/**
+ * Dynamic Pin Class. Extends from Pin Class.
+ * Used for Chat Features
+ * Website talking about how joining tables and inheritance work
+ * 
+ * https://www.baeldung.com/hibernate-inheritance
+ * @author Isaiah Pridie
+ */
 
 @Entity
+@Inheritance(strategy = InheritanceType.JOINED)
 public class DynamicPin extends Pin {
 
     // Inherited @Id

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="260dp"
+    android:layout_height="wrap_content"
+    android:background="@drawable/filter_panel_background"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/poll_pin_question_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/poll_pin_editIcon"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:contentDescription="Extend poll"
+            android:padding="6dp"
+            android:src="@drawable/static_pin_edit_icon"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/poll_pin_deleteIcon"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:contentDescription="Delete poll"
+            android:padding="6dp"
+            android:src="@drawable/static_pin_delete_icon"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/poll_pin_summary_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" />
+
+    <Button
+        android:id="@+id/poll_pin_main_button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Vote" />
+
+    <Button
+        android:id="@+id/poll_pin_cancel_button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Cancel" />
+</LinearLayout>

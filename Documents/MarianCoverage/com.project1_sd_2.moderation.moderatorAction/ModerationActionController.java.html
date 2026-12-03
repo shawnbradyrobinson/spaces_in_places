@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ModerationActionController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.moderation.moderatorAction</a> &gt; <span class="el_source">ModerationActionController.java</span></div><h1>ModerationActionController.java</h1><pre class="source lang-java linenums">package com.project1_sd_2.moderation.moderatorAction;
+
+import com.project1_sd_2.notes.Note;
+import com.project1_sd_2.pin.dynamicPins.chat.Chat;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+//import jakarta.servlet.http.HttpSession;
+//COMMENT FROM SHAWN FOR CI-CD TESTING PURPOSES 
+
+/**
+ * 
+ * BLAH BLAH BLAH NEW COMMENT FROM SHAWN FOR CI-CD PUSHING FEEL FREE TO DELETE 
+ * 
+ * 
+ * 
+ */
+
+/**
+ * 
+ * 
+ * 
+ * 
+ * big test big test big test 
+ * 
+ * 
+ * 
+ * 
+ */
+@RestController     // Tell SpringBoot/Hiberation that this is a controller class
+<span class="fc" id="L33">public class ModerationActionController {</span>
+
+    // what is point of class
+        // Provide methods for moderators to actually moderate
+        // Change notes
+        // Delete notes
+        // Change chats
+        // Delete chats
+        // Delete users?
+
+
+    // C        (create)
+        // Don't create. Doesn't make sense
+
+
+    // R        (read)      // L        (list)
+        // Read in the Notes
+        // Read in the Direct Family of notes
+            // The reported note and recursively return list
+        // Read overall family of notes starting at the
+
+
+        // Read in x amount of chats before or after the reported chat
+            // Concatenate with current list so it grow. Don't grab all chats at once
+
+
+    // U        (update)
+        // Edit Note String
+        // Edit Chat String
+
+
+    // D        (delete)
+        // Delete Note
+        // Delete Chat
+
+        // Delete User
+
+
+    // L        (list)
+        // Mixed in with R (read)
+
+    @Autowired
+    private ModeratorActionService modActionService;
+
+
+    /**
+     * Get a single note for a moderator to review
+     * @param noteId ID of the Note being retrieved
+     * @param modId ID of the Moderator requesting the Note
+     * @return Note object
+     */
+    @GetMapping(path =&quot;/moderators/notes/{noteId}/modCheck&quot;)
+    Note getNote(@PathVariable int noteId, @RequestParam int modId) {
+<span class="nc" id="L86">        return modActionService.getNote(noteId, modId);</span>
+    }
+
+
+    /**
+     * Return a list of Notes connecting the Root Note and Reported Note
+     * @param noteId ID of the Reported Note
+     * @param modId ID of the Moderator Requesting the list of Notes
+     * @return A list of Notes connecting the Root Note and Reported Note
+     */
+    @GetMapping(path =&quot;/moderators/noteTree/top/{noteId}/modCheck&quot;)
+<span class="nc" id="L97">    List&lt;Note&gt; GetTopNoteTree (@PathVariable Integer noteId, @RequestParam Integer modId) { return modActionService.getTopNoteTree(noteId, modId); }</span>
+
+
+
+//    /**
+//     * Return a list of Notes connecting the Root Note and Reported Note, AND ALL Notes in subtree starting at the Reported Note
+//     * @param noteId ID of the Reported Note
+//     * @param modId ID of the Moderator Requesting the list of Notes
+//     * @return A list of Notes connecting the Root Note and Reported Note AND entire subtree of Notes starting the Reported Note
+//     */
+//    @GetMapping(path =&quot;/moderators/noteTree/{noteId}/modCheck&quot;)
+//    List&lt;Note&gt; GetNoteTree (@PathVariable Integer noteId, @RequestParam Integer modId) { return modActionService.getNoteTree(noteId, modId); }
+
+
+    /**
+     * Get a Chat for a moderator to review
+     * @param chatId ID of the Chat being retrieved
+     * @param modId ID of the Moderator requesting the Chat
+     * @return Chat object
+     */
+    @GetMapping(path =&quot;/moderators/chats/{chatId}/modCheck&quot;)
+<span class="nc" id="L118">    Chat getChat(@PathVariable Integer chatId, @RequestParam Integer modId) { return modActionService.getChat(chatId, modId); }</span>
+
+
+    /**
+     * Get a list of Chats
+     * @param chatId ID of reported Chat
+     * @param modId ID of the moderator requesting the Chats
+     * @return A list of Chat objects. Pull list from all Chats sent in the same lobby as the reported Chat
+     */
+    @GetMapping(path = &quot;/moderators/chats/all/{chatId}/modCheck&quot;)
+<span class="nc" id="L128">    List&lt;Chat&gt; getChats(@PathVariable Integer chatId, @RequestParam Integer modId) { return modActionService.getChats(chatId, modId); }</span>
+
+
+    /**
+     * ID of the Note being edited
+     * @param noteId ID of the Note being edited
+     * @param message Replacement text
+     * @param modId Updated Note
+     * @return Updated Note
+     */
+    @PatchMapping(path = &quot;/moderators/notes/{noteId}/modCheck&quot;)
+    Note editNote(@PathVariable Integer noteId, @RequestBody String message, @RequestParam Integer modId) {
+<span class="nc" id="L140">        return modActionService.editNote(noteId, message, modId);</span>
+    }
+
+
+    /**
+     * Edit the message of a Chat
+     * @param chatId ID of the Chat being edited
+     * @param message Replacement message
+     * @param modId ID of the Moderator
+     * @return Updated Chat
+     */
+    @PatchMapping(path = &quot;/moderators/chats/{chatId}/modCheck&quot;)
+    Chat editChat(@PathVariable Integer chatId, @RequestBody String message, @RequestParam Integer modId) {
+<span class="nc" id="L153">        return modActionService.editChat(chatId, message, modId);</span>
+    }
+
+
+    /**
+     * Delete a Chat
+     * @param chatId ID of the Chat to be deleted
+     * @param modId ID of the Mod calling this method
+     */
+    @DeleteMapping(path = &quot;/moderators/chats/{chatId}/modCheck&quot;)
+<span class="nc" id="L163">    void deleteChat(@PathVariable Integer chatId, @RequestParam Integer modId) { modActionService.deleteChat(chatId, modId); }</span>
+
+
+    /**
+     * Delete a Note
+     * @param noteId ID of the Note to be deleted
+     * @param modId ID of the Mod calling this method
+     */
+    @DeleteMapping(path = &quot;/moderators/notes/{noteId}/modCheck&quot;)
+<span class="nc" id="L172">    void deleteNote(@PathVariable Integer noteId, @RequestParam Integer modId) { modActionService.deleteNote(noteId, modId); }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

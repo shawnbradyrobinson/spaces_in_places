@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Main.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2</a> &gt; <span class="el_source">Main.java</span></div><h1>Main.java</h1><pre class="source lang-java linenums">package com.project1_sd_2;
+
+import com.project1_sd_2.moderation.Moderator;
+import com.project1_sd_2.moderation.ModeratorRepository;
+import com.project1_sd_2.user.User;
+import com.project1_sd_2.user.UserRepository;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+
+import java.beans.BeanProperty;
+
+/**
+ * @author Isaiah Pridie
+ * Code based off of backend experiment 2_1: springboot_example/src/main/java/onetoone/Main.java
+ */
+
+@SpringBootApplication
+<span class="fc" id="L20">public class Main {</span>
+
+    public static void main(String[] args) {
+<span class="nc" id="L23">        SpringApplication.run(Main.class, args);</span>
+<span class="nc" id="L24">    }</span>
+
+    // Upon server creation, set up an admin in the database
+    @Bean
+    CommandLineRunner initAdmin(UserRepository userRepository/*, ModeratorRepository moderatorRepository*/) {
+<span class="fc" id="L29">        return args -&gt; {</span>
+
+<span class="fc" id="L31">            User potentialAdmin = userRepository.findByName(&quot;ADMIN&quot;);</span>
+
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">            if (potentialAdmin == null) {   // if an Admin does not already exist</span>
+<span class="fc" id="L34">                User admin = new User();    // Create new user</span>
+<span class="fc" id="L35">                admin.setName(&quot;ADMIN&quot;);</span>
+<span class="fc" id="L36">                admin.setPassword(&quot;ADMIN&quot;); // Something easy to remember</span>
+<span class="fc" id="L37">                admin.setEmail(&quot;&quot;); // No email</span>
+<span class="fc" id="L38">                admin.setUserType('A');</span>
+<span class="fc" id="L39">                userRepository.save(admin); // Save to database</span>
+            }
+
+            /*User admin = userRepository.findByName(&quot;ADMIN&quot;);    // Fetch ADMIN user
+            Moderator potentialModAdmin = moderatorRepository.findById(admin.getId()).orElse(null); // Grab admin from moderator table
+
+            if (potentialModAdmin == null) {    // If no Admin inside ModeratorTable, add admin
+                Moderator modAdmin = new Moderator();   // New moderator objects
+                modAdmin.setMod(admin);     // Add user admin to object
+                moderatorRepository.save(modAdmin); // Save object in moderator table
+            }
+             */
+<span class="fc" id="L51">        };  // end args</span>
+    }   // end @Bean
+}   // end class
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -1,0 +1,209 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > PhotoController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.project1_sd_2.user.photos</a>
+</div>
+
+<h1>Coverage Summary for Class: PhotoController (com.project1_sd_2.user.photos)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">PhotoController</td>
+<td class="coverageStat">
+  <span class="percent">
+    14.3%
+  </span>
+  <span class="absValue">
+    (1/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    14.3%
+  </span>
+  <span class="absValue">
+    (1/7)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">PhotoController$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    14.3%
+  </span>
+  <span class="absValue">
+    (1/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    14.3%
+  </span>
+  <span class="absValue">
+    (1/7)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.project1_sd_2.user.photos;
+&nbsp;
+&nbsp;
+&nbsp;import com.project1_sd_2.user.UserRepository;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.transaction.annotation.Transactional;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@RestController
+<b class="fc">&nbsp;public class PhotoController {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    PhotoService photoService;
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     *      Post Method for a Photo
+&nbsp;     * &lt;br&gt; JSON Body Syntax:
+&nbsp;     * &lt;br&gt; {                                   &lt;ul&gt;
+&nbsp;     *          &quot;Data&quot;: &quot;Byte Array&quot;,
+&nbsp;     * &lt;br&gt;     &quot;User&quot;: { &quot;id&quot;: &quot;int&quot; }
+&nbsp;     * &lt;/ul&gt; }
+&nbsp;     * @param photo JSON Photo Object to be input. Requires Photo Data and User Object (only needs userId).
+&nbsp;     */
+&nbsp;    @Transactional
+&nbsp;    @PostMapping(path = &quot;/photos&quot;)
+&nbsp;    public void newPhoto(@RequestBody Photo photo) {
+<b class="nc">&nbsp;        photoService.newPhoto(photo);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get Photo by its ID.
+&nbsp;     * @param photoId ID of the Photo to get.
+&nbsp;     * @return A Photo.
+&nbsp;     */
+&nbsp;    @GetMapping(path = &quot;/photos/{photoId}&quot;)
+&nbsp;    public Photo getPhoto(@PathVariable Integer photoId) {
+<b class="nc">&nbsp;        return photoService.getPhoto(photoId);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get a list of Photos by their User ID.
+&nbsp;     * @param userId ID of User who owns the photos to be gotten.
+&nbsp;     * @return A list of Photos owned by a User.
+&nbsp;     */
+&nbsp;    @GetMapping(path = &quot;/photos/users/{userId}&quot;)
+&nbsp;    public List&lt;Photo&gt; getPhotos(@PathVariable Integer userId) {
+<b class="nc">&nbsp;        return photoService.getPhotos(userId);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get a list of all Photos in the Database
+&nbsp;     * @return All Photos in the Database
+&nbsp;     */
+&nbsp;    @GetMapping(path = &quot;/photos/all&quot;)
+<b class="nc">&nbsp;    public List&lt;Photo&gt; getAllPhotos() { return photoService.getAllPhotos(); }</b>
+&nbsp;
+&nbsp;
+&nbsp;    /*
+&nbsp;     * Change a Photo owned by a User.
+&nbsp;     * Only two columns. Does not make sense to have method to PUT or PATCH.
+&nbsp;     * Should be done by frontend:
+&nbsp;     *   - Store User/Photo
+&nbsp;     *   - Delete Original Photo Object
+&nbsp;     *   - Create New Photo Object With Updated State(s)
+&nbsp;     */
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Delete a Photo by its ID
+&nbsp;     * @param photoId ID of the Photo to be deleted.
+&nbsp;     */
+&nbsp;    @Transactional
+&nbsp;    @DeleteMapping(path = &quot;/photos/{photoId}&quot;)
+&nbsp;    public void deletePhoto(@PathVariable Integer photoId) {
+<b class="nc">&nbsp;        photoService.deletePhoto(photoId);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Delete a list of Photos by their User ID.
+&nbsp;     * @param userId ID of the User who owns the Photos to be shadow-banned.
+&nbsp;     */
+&nbsp;    @Transactional
+&nbsp;    @DeleteMapping(path = &quot;/photos/users/{userId}&quot;)
+&nbsp;    public void deletePhotos(@PathVariable Integer userId) {
+<b class="nc">&nbsp;        photoService.deletePhotos(userId);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-02 23:53</div>
+</div>
+</body>
+</html>

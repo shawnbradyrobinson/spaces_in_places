@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SavedPin.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.savedPins</a> &gt; <span class="el_source">SavedPin.java</span></div><h1>SavedPin.java</h1><pre class="source lang-java linenums">package com.project1_sd_2.savedPins;
+
+import com.project1_sd_2.pin.Pin;
+import com.project1_sd_2.user.User;
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+
+/**
+ * Represents an activity saved by a user from the homepage.
+ * Each user can save a pin once; multiple users can save the same pin.
+ * A snapshot keeps basic history available if the original pin is deleted.
+ */
+@Entity
+@Table(name = &quot;saved_pins&quot;, uniqueConstraints =
+        @UniqueConstraint(columnNames = {&quot;user_id&quot;, &quot;original_pin_id&quot;}))
+<span class="fc" id="L16">public class SavedPin {</span>
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    // User who saved the activity
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;user_id&quot;, nullable = false)
+    private User user;
+
+    // Original pin; set to null when a deleted pin is retained in history
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;pin_id&quot;)
+    private Pin pin;
+
+    // Keep the original ID and basic details even if the pin is deleted
+    @Column(name = &quot;original_pin_id&quot;, nullable = false)
+    private int originalPinId;
+    private String pinNameSnapshot;
+    private Double latitudeSnapshot;
+    private Double longitudeSnapshot;
+    private Integer filterIdSnapshot;
+    private LocalDateTime expirationSnapshot;
+
+<span class="fc" id="L40">    @Column(nullable = false)</span>
+    private boolean archived = false;
+<span class="fc" id="L42">    @Column(nullable = false)</span>
+    private boolean muted = false;
+<span class="fc" id="L44">    @Column(nullable = false)</span>
+    private boolean notifyReplies = true;
+<span class="fc" id="L46">    @Column(nullable = false)</span>
+<span class="fc" id="L47">    private LocalDateTime savedAt = LocalDateTime.now();</span>
+
+    // Save pin information so history still works after deletion
+    public void setPin(Pin pin) {
+<span class="fc" id="L51">        this.pin = pin;</span>
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">        if (pin != null) {</span>
+<span class="fc" id="L53">            originalPinId = pin.getId();</span>
+<span class="fc" id="L54">            pinNameSnapshot = pin.getPinName();</span>
+<span class="fc" id="L55">            latitudeSnapshot = pin.getPinLat();</span>
+<span class="fc" id="L56">            longitudeSnapshot = pin.getPinLong();</span>
+<span class="fc" id="L57">            filterIdSnapshot = pin.getFilterId();</span>
+<span class="fc" id="L58">            expirationSnapshot = pin.getExpirationTime();</span>
+        }
+<span class="fc" id="L60">    }</span>
+
+    public void archive() {
+        // Remove the foreign key before the original pin is deleted
+<span class="nc" id="L64">        archived = true;</span>
+<span class="nc" id="L65">        pin = null;</span>
+<span class="nc" id="L66">    }</span>
+
+<span class="nc" id="L68">    public Integer getId() { return id; }</span>
+<span class="nc" id="L69">    public User getUser() { return user; }</span>
+<span class="fc" id="L70">    public void setUser(User user) { this.user = user; }</span>
+<span class="fc" id="L71">    public Pin getPin() { return pin; }</span>
+<span class="fc" id="L72">    public int getOriginalPinId() { return originalPinId; }</span>
+<span class="nc" id="L73">    public String getPinNameSnapshot() { return pinNameSnapshot; }</span>
+<span class="nc" id="L74">    public Double getLatitudeSnapshot() { return latitudeSnapshot; }</span>
+<span class="nc" id="L75">    public Double getLongitudeSnapshot() { return longitudeSnapshot; }</span>
+<span class="nc" id="L76">    public Integer getFilterIdSnapshot() { return filterIdSnapshot; }</span>
+<span class="nc" id="L77">    public LocalDateTime getExpirationSnapshot() { return expirationSnapshot; }</span>
+<span class="fc" id="L78">    public boolean isArchived() { return archived; }</span>
+<span class="fc" id="L79">    public boolean isMuted() { return muted; }</span>
+<span class="fc" id="L80">    public void setMuted(boolean muted) { this.muted = muted; }</span>
+<span class="fc" id="L81">    public boolean isNotifyReplies() { return notifyReplies; }</span>
+<span class="fc" id="L82">    public void setNotifyReplies(boolean notifyReplies) { this.notifyReplies = notifyReplies; }</span>
+<span class="fc" id="L83">    public LocalDateTime getSavedAt() { return savedAt; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

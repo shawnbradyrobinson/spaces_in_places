@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MainActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.project1_sd_2</a> &gt; <span class="el_source">MainActivity.java</span></div><h1>MainActivity.java</h1><pre class="source lang-java linenums">package com.example.project1_sd_2;
+
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.preference.PreferenceManager;
+
+import org.osmdroid.config.Configuration;
+
+/**
+ * WelcomePage, which will eventually hold only the &quot;LOGIN&quot; and &quot;SIGNUP&quot; buttons...
+ * also will eventually display a customizable wallpaper for the user
+ */
+<span class="fc" id="L25">public class MainActivity extends AppCompatActivity {</span>
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="fc" id="L29">        super.onCreate(savedInstanceState);</span>
+
+
+        // -- END OF MAP CACHE STUFF
+<span class="fc" id="L33">        EdgeToEdge.enable(this);</span>
+<span class="fc" id="L34">        setContentView(R.layout.activity_main);</span>
+
+
+        //Java representations of the xml buttons
+<span class="fc" id="L38">        Button login_button = findViewById(R.id.login_button);</span>
+<span class="fc" id="L39">        Button signup_button = findViewById(R.id.signup_button);</span>
+
+        //Temporary Buttons to access deeper features that aren't fully implemented in the user experience
+<span class="fc" id="L42">        Button admin_button = findViewById(R.id.admin_button);</span>
+<span class="fc" id="L43">        Button map_button = findViewById(R.id.map_activity);</span>
+<span class="fc" id="L44">        Button notes_button = findViewById(R.id.notes_button);</span>
+<span class="fc" id="L45">        Button websocket_chat = findViewById(R.id.websocket_chat);</span>
+
+
+        //Intents set up screen to screen navigation
+<span class="fc" id="L49">        Intent goToLogIn = new Intent(MainActivity.this, LogInActivity.class);</span>
+<span class="fc" id="L50">        Intent goToSignUp = new Intent(MainActivity.this, SignUpActivity.class);</span>
+<span class="fc" id="L51">        Intent goToNotes = new Intent(MainActivity.this, AddNoteActivity.class);</span>
+<span class="fc" id="L52">        Intent goToAdmin = new Intent(MainActivity.this, AdminActivity.class);</span>
+<span class="fc" id="L53">        Intent goToMap = new Intent(MainActivity.this, MapActivity.class);</span>
+
+
+        //Button Listeners describe what should happen when that button is clicked
+<span class="fc" id="L57">        login_button.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="nc" id="L60">                startActivity(goToLogIn);</span>
+<span class="nc" id="L61">            }</span>
+        });
+
+
+<span class="fc" id="L65">        signup_button.setOnClickListener(new View.OnClickListener(){</span>
+            @Override
+            public void onClick(View v){
+<span class="nc" id="L68">                startActivity(goToSignUp);</span>
+<span class="nc" id="L69">            }</span>
+        });
+
+<span class="fc" id="L72">        notes_button.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="nc" id="L75">                startActivity(goToNotes);</span>
+<span class="nc" id="L76">            }</span>
+        });
+
+
+<span class="fc" id="L80">        admin_button.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="nc" id="L83">                startActivity(goToAdmin);</span>
+<span class="nc" id="L84">            }</span>
+        });
+
+
+<span class="fc" id="L88">        map_button.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="nc" id="L91">                startActivity(goToMap);</span>
+<span class="nc" id="L92">            }</span>
+        });
+
+        //getWindow().setStatusBarColor(Color.TRANSPARENT);
+
+        //This helps stretch the background wallpaper from edge to edge
+<span class="fc" id="L98">        WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());</span>
+
+        //This gets the status bar with the battery and stuff at the top to be transparent
+<span class="fc" id="L101">        insetsController.setAppearanceLightStatusBars(false);</span>
+
+<span class="fc" id="L103">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

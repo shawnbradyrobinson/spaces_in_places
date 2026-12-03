@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="500dp"
     android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
-    android:background="@drawable/create_pin_background"
-    >
+    android:background="@drawable/create_pin_background">
     <TextView
         android:id="@+id/create_pin_header"
         android:layout_width="match_parent"
@@ -90,6 +89,34 @@
 
     </RadioGroup>
 
+    <!-- maybe switch this to flexbox for final version -->
+
+    <TextView
+        android:id="@+id/subfilter_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Subfilter"
+        android:textSize="20sp"
+        android:visibility="gone" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/subfilter_chip_group"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:visibility="gone"
+        app:singleSelection="true" />
+
+    <EditText
+        android:id="@+id/subfilter_custom_input"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Or add your own subfilter..."
+        android:importantForAutofill="no"
+        android:inputType="textCapWords"
+        android:maxLength="30"
+        android:visibility="gone" />
 
 
 

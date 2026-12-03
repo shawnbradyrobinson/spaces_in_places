@@ -5,6 +5,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * @author Isaiah Pridie
+ */
 
 public interface ChatRepository extends JpaRepository<Chat, Integer> {
 
@@ -20,6 +23,7 @@ public interface ChatRepository extends JpaRepository<Chat, Integer> {
     List<Chat> findAllByLobbyIdAndNoteContainingIgnoreCase(int lobbyId, String keyword);
     List<Chat> findAllByUserIdAndNoteContainingIgnoreCase(int userId, String keyword);
     List<Chat> findAllByUserIdAndLobbyIdAndNoteContainingIgnoreCase(int userId, int lobbyId, String keyword);
+
 
     @Transactional
     void deleteById(int id);

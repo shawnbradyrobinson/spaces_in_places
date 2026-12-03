@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpSession;    // Isaiah did this. But if it is wro
 
 /**
  * Handles user login.
+ * @author Marian Eluszkiewicz
  */
 @RestController
 public class LoginController {

@@ -5,6 +5,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 
+/**
+ * @author Isaiah Pridie
+ */
+
 public interface DynamicPinRepository extends JpaRepository<DynamicPin, Integer> {
 
     DynamicPin findById(int id);

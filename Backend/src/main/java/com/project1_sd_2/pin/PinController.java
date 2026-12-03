@@ -10,6 +10,8 @@ import com.project1_sd_2.notes.NoteController;
 import com.project1_sd_2.notes.NoteRepository;
 import com.project1_sd_2.pin.dynamicPins.DynamicPin;
 import com.project1_sd_2.pin.dynamicPins.DynamicPinController;
+import com.project1_sd_2.pin.dynamicPins.gamePin.GamePin;
+import com.project1_sd_2.pin.dynamicPins.gamePin.GamePinController;
 import com.project1_sd_2.user.User;
 import com.project1_sd_2.notes.Note;
 import com.project1_sd_2.notes.NoteController;
@@ -53,7 +55,11 @@ public class PinController {
     private DynamicPinController dynamicPinController;
 
     @Autowired
+    private GamePinController gamePinController;
+
+    @Autowired
     private SubFilterRepository subFilterRepository;
+
 
     //  private static final String success = "{\"message\":\"success\"}";
     //  private static final String failureBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"DynamicPin Post Body is empty (null)\"}";
@@ -129,6 +135,8 @@ public class PinController {
      * <br>         "Pin_Long":  Double,
      * <br>         "Pin_Lat":   Double,
      * <br>         "Duration":  Double,
+     * <br>         "filterId":  int,           // [1:4]
+     * <br>         "subFilter": int,
      * <br>         "Note":
      * <br>         {
      *                  "note":  "String",
@@ -141,7 +149,7 @@ public class PinController {
     @Operation(summary = "Create New Pin")
     @Transactional
     @PostMapping(path = "/pins")
-    Pin createPin(@RequestBody Pin pin) {
+    public Pin createPin(@RequestBody Pin pin) {
 
         if (pin == null) { return /*failureBodyEmpty*/ null; }
 
@@ -228,10 +236,13 @@ public class PinController {
         // https://www.w3schools.com/java/ref_keyword_instanceof.asp
         // If pin is actually a Dynamic Pin, make sure it goes to correct delete method
         if (pin instanceof DynamicPin) {
+            if (pin instanceof GamePin) {
+                return gamePinController.deleteGamePin(id); // Return String
+            }
+
             String dynamicPin = dynamicPinController.deleteDynamicPin(id);
             return dynamicPin;
         }
-
         // Get Note
         Note note = noteRepository.findById(pin.getNote().getId());
 

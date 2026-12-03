@@ -45,7 +45,7 @@ public class PollControls {
                 new Response.ErrorListener() {
                     @Override
                     public void onErrorResponse(VolleyError volleyError) {
-                        callback.onError(describe(volleyError));
+                        callback.OnError(describe(volleyError));
                     }
                 });
         VolleySingleton.getInstance(ctx.getApplicationContext()).addToRequestQueue(req);
@@ -75,7 +75,7 @@ public class PollControls {
                 new Response.ErrorListener(){
                     @Override
                     public void onErrorResponse(VolleyError error){
-                        callback.onError(describe(error));
+                        callback.OnError(describe(error));
                     }
                 }){
             @Override
@@ -105,7 +105,7 @@ public class PollControls {
                 new Response.ErrorListener(){
                     @Override
                     public void onErrorResponse(VolleyError error){
-                        callback.onError(describe(error));
+                        callback.OnError(describe(error));
                     }
                 }){
             @Override

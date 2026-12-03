@@ -162,7 +162,7 @@ public class ModeratorController {
 
     // Quick (inefficient) check to see who is a mod
     @Operation(summary = "Check if a user is a mod. Returns true if mod, else false.")
-    @GetMapping(path = "/moderator/isMod/{userId}")
+    @GetMapping(path = "/moderators/isMod/{userId}")
     Boolean checkIfMod(@PathVariable Integer userId) {
 
         // Check Input

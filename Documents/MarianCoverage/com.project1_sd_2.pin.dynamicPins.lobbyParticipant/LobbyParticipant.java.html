@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LobbyParticipant.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.pin.dynamicPins.lobbyParticipant</a> &gt; <span class="el_source">LobbyParticipant.java</span></div><h1>LobbyParticipant.java</h1><pre class="source lang-java linenums">package com.project1_sd_2.pin.dynamicPins.lobbyParticipant;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import java.time.LocalDateTime;
+
+import com.project1_sd_2.pin.dynamicPins.lobby.*;
+import com.project1_sd_2.user.*;
+import jakarta.persistence.*;
+
+import com.project1_sd_2.user.*;
+import com.project1_sd_2.notes.*;
+
+/**
+ * This Table tracks who is in what Lobby.
+ * This is needed to see who is in your lobby AND to get # users in a lobby.
+ * @author Isaiah Pridie
+ */
+
+@Entity
+<span class="fc" id="L21">public class LobbyParticipant {</span>
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    // Table Columns:
+    private int id;
+
+    @ManyToOne
+    @JoinColumn(name = &quot;lobby_id&quot;)
+    private Lobby lobby;
+
+    @ManyToOne
+    @JoinColumn(name = &quot;user_id&quot;)
+    @JsonIgnoreProperties({&quot;password&quot;, &quot;email&quot;, &quot;userType&quot;})    // On request, (hopefully) don't show these fields
+    private User user;
+
+    @Transient  // Don't make a table column for this variable
+    @JsonProperty(&quot;UserId&quot;)
+    private Integer userId;
+
+    @Transient
+    @JsonProperty(&quot;LobbyId&quot;)
+    private Integer lobbyId;
+
+    // Getters and Setters
+
+<span class="nc" id="L47">    public int getId() { return id; }</span>
+<span class="nc" id="L48">    public void setId(int id) { this.id = id; }</span>
+
+<span class="nc" id="L50">    public Lobby getLobby() { return lobby; }</span>
+<span class="nc" id="L51">    public void setLobby(Lobby lobby) { this.lobby = lobby; }</span>
+
+<span class="nc" id="L53">    public User getUser() { return user; }</span>
+<span class="nc" id="L54">    public void setUser(User user) { this.user = user; }</span>
+
+    public Integer getUserId() {
+<span class="nc bnc" id="L57" title="All 2 branches missed.">        if (user!= null) { return user.getId(); }</span>
+<span class="nc" id="L58">        return userId;</span>
+    }
+<span class="nc" id="L60">    public void setUserId(Integer userId) { this.userId = userId; }</span>
+
+    public Integer getLobbyId() {
+<span class="nc bnc" id="L63" title="All 2 branches missed.">        if (lobby != null) { return lobby.getId(); }</span>
+<span class="nc" id="L64">        return lobbyId;</span>
+    }
+<span class="nc" id="L66">    public void setLobbyId(Integer lobbyId) { this.lobbyId = lobbyId; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

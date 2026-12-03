@@ -20,8 +20,6 @@ public interface PinRepository extends JpaRepository<Pin, Integer> {
 
     Pin findByNote_Id(int noteId);
 
-    List<Pin> findByUserId(int userId);
-
     List<Pin> findByExpirationTimeAfter(LocalDateTime currentTime);
 
     @Transactional

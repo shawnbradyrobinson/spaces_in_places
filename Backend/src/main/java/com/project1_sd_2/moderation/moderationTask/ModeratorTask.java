@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 /**
  * This table will take the place of the moderation queue.
  * Each entry will be an object that needs to looked at by a moderator
+ * @author Isaiah Pridie
  */
 
 @Entity

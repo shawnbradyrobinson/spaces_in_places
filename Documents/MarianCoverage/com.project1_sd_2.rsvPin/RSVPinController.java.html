@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RSVPinController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.rsvPin</a> &gt; <span class="el_source">RSVPinController.java</span></div><h1>RSVPinController.java</h1><pre class="source lang-java linenums">
+package com.project1_sd_2.rsvPin;
+
+import com.project1_sd_2.pin.PinController;
+import com.project1_sd_2.user.UserRepository;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Handles requests involving RSVP pins.
+ */
+@RestController
+@RequestMapping(&quot;/rsvpins&quot;)
+<span class="fc" id="L21">public class RSVPinController {</span>
+
+    @Autowired
+    private RSVPinRepository rsvPinRepository;
+
+    @Autowired
+    private PinController pinController;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    // Get all RSVP pins
+    @GetMapping
+    public List&lt;RSVPin&gt; getAllRSVPins() {
+<span class="nc" id="L35">        return rsvPinRepository.findAll();</span>
+    }
+
+    // Get a specific RSVP pin
+    @GetMapping(&quot;/{id}&quot;)
+    public RSVPin getRSVPin(@PathVariable int id) {
+<span class="fc" id="L41">        return findRSVPin(id);</span>
+    }
+
+    // Get RSVP pins created by a user
+    @GetMapping(&quot;/creator/{userId}&quot;)
+    public List&lt;RSVPin&gt; getPinsByCreator(
+            @PathVariable int userId) {
+
+<span class="nc" id="L49">        return rsvPinRepository.findByUser_Id(userId);</span>
+    }
+
+    // Get RSVP pins that a user has joined
+    @GetMapping(&quot;/user/{userId}&quot;)
+    public List&lt;RSVPin&gt; getJoinedPins(
+            @PathVariable int userId) {
+
+<span class="nc" id="L57">        return rsvPinRepository.findByParticipantUserId(userId);</span>
+    }
+
+    // Create a new RSVP pin
+    @PostMapping
+    @Transactional
+    public RSVPin createRSVPin(@RequestBody RSVPin rsvPin) {
+
+<span class="pc bpc" id="L65" title="1 of 2 branches missed.">        if (rsvPin == null) {</span>
+<span class="nc" id="L66">            throw new ResponseStatusException(</span>
+                    HttpStatus.BAD_REQUEST,
+                    &quot;RSVP pin cannot be empty&quot;
+            );
+        }
+
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">        if (rsvPin.getMaxParticipants() &lt; 1) {</span>
+<span class="nc" id="L73">            throw new ResponseStatusException(</span>
+                    HttpStatus.BAD_REQUEST,
+                    &quot;Maximum participants must be at least 1&quot;
+            );
+        }
+
+        // Create the normal pin using PinController
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">        if (pinController.createPin(rsvPin) == null) {</span>
+<span class="nc" id="L81">            throw new ResponseStatusException(</span>
+                    HttpStatus.BAD_REQUEST,
+                    &quot;Could not create RSVP pin&quot;
+            );
+        }
+
+<span class="fc" id="L87">        return rsvPin;</span>
+    }
+
+    // Get the list of users who have joined
+    @GetMapping(&quot;/{pinId}/participants&quot;)
+    public Set&lt;Integer&gt; getParticipants(
+            @PathVariable int pinId) {
+
+<span class="fc" id="L95">        RSVPin pin = findRSVPin(pinId);</span>
+
+<span class="fc" id="L97">        return pin.getParticipantIds();</span>
+    }
+
+    // Get the number of available spots
+    @GetMapping(&quot;/{pinId}/available&quot;)
+    public int getAvailableSpots(
+            @PathVariable int pinId) {
+
+<span class="nc" id="L105">        RSVPin pin = findRSVPin(pinId);</span>
+
+<span class="nc" id="L107">        return pin.getAvailableSpots();</span>
+    }
+
+    // Check whether a user has RSVP'd
+    @GetMapping(&quot;/{pinId}/check/{userId}&quot;)
+    public boolean checkRSVP(
+            @PathVariable int pinId,
+            @PathVariable int userId) {
+
+<span class="fc" id="L116">        findRSVPin(pinId);</span>
+
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        return rsvPinRepository.countUserRSVP(</span>
+                pinId, userId) &gt; 0;
+    }
+
+    // Add a user to an RSVP pin
+    @PostMapping(&quot;/{pinId}/join/{userId}&quot;)
+    @Transactional
+    public RSVPin joinRSVPin(
+            @PathVariable int pinId,
+            @PathVariable int userId) {
+
+<span class="fc" id="L129">        RSVPin pin = findRSVPinForUpdate(pinId);</span>
+
+        // Make sure the user exists
+<span class="pc bpc" id="L132" title="1 of 2 branches missed.">        if (!userRepository.existsById(userId)) {</span>
+<span class="nc" id="L133">            throw new ResponseStatusException(</span>
+                    HttpStatus.NOT_FOUND,
+                    &quot;User not found&quot;
+            );
+        }
+
+        // Prevent duplicate RSVPs
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        if (pin.hasParticipant(userId)) {</span>
+<span class="fc" id="L141">            throw new ResponseStatusException(</span>
+                    HttpStatus.CONFLICT,
+                    &quot;User has already joined this RSVP pin&quot;
+            );
+        }
+
+        // Prevent joining a full RSVP list
+<span class="fc bfc" id="L148" title="All 2 branches covered.">        if (pin.isFull()) {</span>
+<span class="fc" id="L149">            throw new ResponseStatusException(</span>
+                    HttpStatus.CONFLICT,
+                    &quot;RSVP list is full&quot;
+            );
+        }
+
+<span class="fc" id="L155">        pin.addParticipant(userId);</span>
+
+<span class="fc" id="L157">        return rsvPinRepository.save(pin);</span>
+    }
+
+    // Remove a user from an RSVP pin
+    @DeleteMapping(&quot;/{pinId}/leave/{userId}&quot;)
+    @Transactional
+    public RSVPin leaveRSVPin(
+            @PathVariable int pinId,
+            @PathVariable int userId) {
+
+<span class="fc" id="L167">        RSVPin pin = findRSVPinForUpdate(pinId);</span>
+
+        // Check if the user is on the RSVP list
+<span class="pc bpc" id="L170" title="1 of 2 branches missed.">        if (!pin.hasParticipant(userId)) {</span>
+<span class="nc" id="L171">            throw new ResponseStatusException(</span>
+                    HttpStatus.NOT_FOUND,
+                    &quot;User is not on this RSVP list&quot;
+            );
+        }
+
+<span class="fc" id="L177">        pin.removeParticipant(userId);</span>
+
+<span class="fc" id="L179">        return rsvPinRepository.save(pin);</span>
+    }
+
+    // Change the maximum RSVP capacity
+    @PatchMapping(&quot;/{pinId}/capacity/{maxParticipants}&quot;)
+    @Transactional
+    public RSVPin updateCapacity(
+            @PathVariable int pinId,
+            @PathVariable int maxParticipants,
+            @RequestParam int requesterId) {
+
+<span class="fc" id="L190">        RSVPin pin = findRSVPinForUpdate(pinId);</span>
+
+        // Check if requester is the creator
+        // TODO: Replace requesterId with authenticated user
+<span class="pc bpc" id="L194" title="1 of 2 branches missed.">        if (pin.getUser() == null ||</span>
+<span class="pc bpc" id="L195" title="1 of 2 branches missed.">                pin.getUser().getId() != requesterId) {</span>
+
+<span class="nc" id="L197">            throw new ResponseStatusException(</span>
+                    HttpStatus.FORBIDDEN,
+                    &quot;Only the creator can change RSVP capacity&quot;
+            );
+        }
+
+        // Capacity cannot be lower than current signups
+<span class="pc bpc" id="L204" title="1 of 2 branches missed.">        if (!pin.changeCapacity(maxParticipants)) {</span>
+<span class="nc" id="L205">            throw new ResponseStatusException(</span>
+                    HttpStatus.BAD_REQUEST,
+                    &quot;Invalid capacity or too many current participants&quot;
+            );
+        }
+
+<span class="fc" id="L211">        return rsvPinRepository.save(pin);</span>
+    }
+
+    // Helper method to find an RSVP pin
+    private RSVPin findRSVPin(int id) {
+
+<span class="fc" id="L217">        return rsvPinRepository.findById(id)</span>
+<span class="fc" id="L218">                .orElseThrow(() -&gt;</span>
+<span class="nc" id="L219">                        new ResponseStatusException(</span>
+                                HttpStatus.NOT_FOUND,
+                                &quot;RSVP pin not found&quot;
+                        )
+                );
+    }
+
+    // Helper method that locks the RSVP pin
+    // while changing its participant information
+    private RSVPin findRSVPinForUpdate(int id) {
+
+<span class="fc" id="L230">        return rsvPinRepository.findByIdForUpdate(id)</span>
+<span class="fc" id="L231">                .orElseThrow(() -&gt;</span>
+<span class="nc" id="L232">                        new ResponseStatusException(</span>
+                                HttpStatus.NOT_FOUND,
+                                &quot;RSVP pin not found&quot;
+                        )
+                );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

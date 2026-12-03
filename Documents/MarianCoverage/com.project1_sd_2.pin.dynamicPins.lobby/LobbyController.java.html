@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LobbyController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.pin.dynamicPins.lobby</a> &gt; <span class="el_source">LobbyController.java</span></div><h1>LobbyController.java</h1><pre class="source lang-java linenums">package com.project1_sd_2.pin.dynamicPins.lobby;
+
+import java.util.List;
+import com.project1_sd_2.notes.*;
+import com.project1_sd_2.pin.dynamicPins.DynamicPin;
+import com.project1_sd_2.pin.dynamicPins.chat.ChatRepository;
+import com.project1_sd_2.pin.dynamicPins.lobbyParticipant.LobbyParticipantRepository;
+import com.project1_sd_2.user.*;
+
+import io.swagger.v3.oas.annotations.Operation;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+/**
+ * Lobby used for Dynamic Pins to hold chat features
+ *  - Tracks:
+ *    - Current number of participants
+ *    - Maximum Participant Count
+ *    - Holds if Lobby is Invite Only
+ * @author Isaiah Pridie
+ */
+
+@RestController
+<span class="fc" id="L27">public class LobbyController {</span>
+
+    @Autowired
+    LobbyRepository lobbyRepository;
+
+    @Autowired
+    LobbyParticipantRepository lobbyParticipantRepository;
+
+    @Autowired
+    private ChatRepository chatRepository;
+    //      (((; ఠ ਉ ఠ))        (◯Δ◯ ∥)
+
+
+    private static final String success = &quot;{\&quot;message\&quot;:\&quot;success\&quot;}&quot;;
+    private static final String failure = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;}&quot;;
+    private static final String failureLobbyDNE = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;reason:\&quot;:\&quot;Provided Lobby ID does not identify an existing Lobby.\&quot;}&quot;;
+    private static final String failureLobbyLobbyIdDNE = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;reason:\&quot;:\&quot; Tried to get Lobby Title. But Lobby ID does not exist.\&quot;}&quot;;
+    private static final String failureLobbyDNE_GET = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;reason:\&quot;:\&quot; Tried to get Lobby Title. But Lobby does not exist for entered Lobby ID.\&quot;}&quot;;
+
+    /**
+     * Create New Lobby
+     * &lt;br&gt; A Lobby is automatically created when a DynamicPin is created
+     * &lt;br&gt;Syntax of Body Response:
+     * &lt;br&gt; {           &lt;ul&gt;
+     *          &quot;Capacity&quot;:    &quot;int&quot;,
+     * &lt;br&gt;     &quot;Title&quot;:       &quot;String&quot;,
+     * &lt;br&gt;     &quot;PinId&quot;:       &quot;int&quot;,
+     * &lt;br&gt;     &quot;InviteOnly&quot;:  &quot;True/False&quot;
+     * &lt;/ul&gt; }
+     *
+     * @param lobby JSON Request body for a Lobby
+     * @return A new Lobby
+     */
+    @Operation(summary = &quot;Create New Lobby&quot;)
+    @Transactional
+    public String createLobby(@RequestBody Lobby lobby) {
+<span class="nc bnc" id="L63" title="All 2 branches missed.">        if (lobby == null) {</span>
+<span class="nc" id="L64">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to Create Lobby. No Lobby object was entered to createLobby() method. (was null) &quot;);</span>
+        }
+
+        // Handle a negative or null input for Capacity
+<span class="nc" id="L68">        int capacity = handleInvalidCapacity(lobby.getParticipantCap());   // Helper method. Ctrl + Left Click to see function</span>
+<span class="nc" id="L69">        lobby.setParticipantCap(capacity);</span>
+
+<span class="nc" id="L71">        lobby.setParticipantCount(0);   // Initialize Lobby as empty</span>
+        // booleans (inviteOnly) default to false if not set.
+
+<span class="nc" id="L74">        lobbyRepository.save(lobby);</span>
+<span class="nc" id="L75">        return success;</span>
+    }
+
+
+    /**
+     * Delete a Lobby
+     */
+    @Operation(summary = &quot;Delete a Lobby&quot;)
+    @Transactional
+    // @DeleteMapping(path = &quot;/lobby/{lobbyId}&quot;)
+    public String deleteLobby(@PathVariable Integer lobbyId) {
+
+<span class="nc bnc" id="L87" title="All 4 branches missed.">        if ( (lobbyId == null) || (lobbyId &lt;= 0) ) {</span>
+<span class="nc" id="L88">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to Delete Lobby. Lobby ID parameter missing. (lobbyId was null) &quot;);</span>
+        }
+
+<span class="nc" id="L91">        Lobby lobby = lobbyRepository.findById((int)lobbyId);</span>
+
+<span class="nc bnc" id="L93" title="All 2 branches missed.">        if (lobby == null) {</span>
+<span class="nc" id="L94">            throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Delete Lobby. No valid Lobby was found with entered Lobby Id. (Lobby was null) &quot;);</span>
+        }
+
+        // Remove all Chats from the chats table that exist in the lobby being deleted
+<span class="nc" id="L98">        chatRepository.deleteAllByLobbyId(lobbyId);</span>
+
+        // Remove all Users from Lobby in LobbyParticipant Table
+<span class="nc" id="L101">        lobbyParticipantRepository.deleteAllByLobby_id(lobbyId);</span>
+
+<span class="nc" id="L103">        lobbyRepository.deleteById(lobbyId);</span>
+
+<span class="nc" id="L105">        return success;</span>
+    }
+
+
+    /**
+     * Get A single Lobby
+     * @param lobbyId ID of the Lobby to get.
+     * @return A single Lobby
+     */
+    @Operation(summary = &quot;Get A single Lobby&quot;)
+    @GetMapping(path =&quot;/lobby/{lobbyId}&quot;)
+    Lobby getLobbyFromId(@PathVariable Integer lobbyId) {
+<span class="nc bnc" id="L117" title="All 4 branches missed.">        if ( (lobbyId == null) || (lobbyId &lt;= 0) ) {</span>
+<span class="nc" id="L118">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to Get a Single Lobby. Lobby ID parameter missing. (lobbyId was null) &quot;);</span>
+        }
+<span class="nc" id="L120">        Lobby lobby = lobbyRepository.findById((int)lobbyId);</span>
+<span class="nc bnc" id="L121" title="All 2 branches missed.">        if (lobby == null) {</span>
+<span class="nc" id="L122">            throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Get a Single Lobby. No valid Lobby was found with entered Lobby Id. (Lobby was null) &quot;);</span>
+        }
+
+<span class="nc" id="L125">        return lobby;</span>
+    }
+
+
+    /**
+     * Get ALL Lobbies
+     * @return All Lobbies in Database
+     */
+    @Operation(summary = &quot;Get ALL Lobbies&quot;)
+    @GetMapping(path = &quot;/lobby&quot;)
+<span class="nc" id="L135">    List&lt;Lobby&gt; getAllLobbies() { return lobbyRepository.findAll(); }</span>
+
+
+    /**
+     * Get Lobby User Count
+     * @param lobbyId ID of the Lobby to get the User Count from
+     * @return Integer giving the count of Users in the Lobby
+     */
+    @Operation(summary = &quot;Get Lobby User Count&quot;)
+    @GetMapping(path = &quot;/lobby/{lobbyId}/participantCount&quot;)
+    int getLobbyCount(@PathVariable Integer lobbyId) {
+<span class="nc bnc" id="L146" title="All 4 branches missed.">        if ( (lobbyId == null) || (lobbyId &lt;= 0) ) {</span>
+<span class="nc" id="L147">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to Get a Lobby User Count. Lobby ID parameter missing. (lobbyId was null) &quot;);</span>
+        }
+<span class="nc" id="L149">        Lobby lobby = lobbyRepository.findById((int)lobbyId);</span>
+<span class="nc bnc" id="L150" title="All 2 branches missed.">        if (lobby == null) {</span>
+<span class="nc" id="L151">            throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Get a Lobby User Count. No valid Lobby was found with entered Lobby Id. (Lobby was null) &quot;);</span>
+        }
+
+<span class="nc" id="L154">        return lobby.getParticipantCount();</span>
+    }
+
+
+    /**
+     * Get Lobby User Capacity
+     * @param lobbyId ID of the Lobby to get the User Capacity from
+     * @return Integer giving the capacity of User for the Lobby
+     */
+    @Operation(summary = &quot;Get Lobby User Capacity&quot;)
+    @GetMapping(path = &quot;/lobby/{lobbyId}/participantCap&quot;)
+    int getLobbyCapacity(@PathVariable Integer lobbyId) {
+<span class="nc bnc" id="L166" title="All 4 branches missed.">        if ( (lobbyId == null) || (lobbyId &lt;= 0) ) {</span>
+<span class="nc" id="L167">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to Get a Lobby User Capacity. Lobby ID parameter missing. (lobbyId was null) &quot;);</span>
+        }
+<span class="nc" id="L169">        Lobby lobby = lobbyRepository.findById((int) lobbyId);</span>
+<span class="nc bnc" id="L170" title="All 2 branches missed.">        if (lobby == null) {</span>
+<span class="nc" id="L171">            throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Get a Lobby User Capacity. No valid Lobby was found with entered Lobby Id. (Lobby was null) &quot;);</span>
+        }
+
+<span class="nc" id="L174">        return lobby.getParticipantCap();</span>
+    }
+
+
+    /**
+     * Get Lobby Title
+     * &lt;br&gt;Note: If something goes wrong, could set lobby title to an error message.
+     * &lt;br&gt;^^^ At least we will know there is a bug...
+     * @param lobbyId ID of the Lobby to get the Title from.
+     * @return Integer giving the capacity of User for the Lobby.
+     */
+    @Operation(summary = &quot;Get Lobby Title&quot;)
+    @GetMapping(path = &quot;/lobby/{lobbyId}/title&quot;)
+    String getLobbyTitle(@PathVariable Integer lobbyId) {
+<span class="nc bnc" id="L188" title="All 4 branches missed.">        if ( (lobbyId == null) || (lobbyId &lt;= 0) ) {</span>
+<span class="nc" id="L189">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to Get a Lobby Title. Lobby ID parameter missing. (lobbyId was null) &quot;);</span>
+        }
+<span class="nc" id="L191">        Lobby lobby = lobbyRepository.findById((int) lobbyId);</span>
+<span class="nc bnc" id="L192" title="All 2 branches missed.">        if (lobby == null) {</span>
+<span class="nc" id="L193">            throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Get a Lobby Title. No valid Lobby was found with entered Lobby Id. (Lobby was null) &quot;);</span>
+        }
+
+<span class="nc" id="L196">        return lobby.getTitle();</span>
+    }
+
+
+    /**
+     * Get Invite Only status
+     * @param lobbyId ID of the Lobby to get the Boolean InviteOnly from.
+     * @return A boolean true or false, or null (nothing) if input data or lobby is invalid.
+     */
+    @Operation(summary = &quot;Get Invite Only status&quot;)
+    @GetMapping(path = &quot;/lobby/{lobbyId}/inviteOnly&quot;)
+    Boolean getInviteOnly(@PathVariable Integer lobbyId) {
+<span class="nc bnc" id="L208" title="All 4 branches missed.">        if ( (lobbyId == null) || (lobbyId &lt;= 0) ) {</span>
+<span class="nc" id="L209">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to Get a Lobby Invite Only Status. Lobby ID parameter missing. (lobbyId was null) &quot;);</span>
+        }
+<span class="nc" id="L211">        Lobby lobby = lobbyRepository.findById((int) lobbyId);</span>
+<span class="nc bnc" id="L212" title="All 2 branches missed.">        if (lobby == null) {</span>
+<span class="nc" id="L213">            throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Get a Lobby Invite Only Status. No valid Lobby was found with entered Lobby Id. (Lobby was null) &quot;);</span>
+        }
+
+<span class="nc" id="L216">        return lobby.getInviteOnly();</span>
+    }
+
+
+    /**
+     * Get Dynamic Pin the Lobby is made from
+     * @param lobbyId ID of the Lobby to get the Dynamic Pin from.
+     * @return The DynamicPin responsible for this Lobby
+     */
+    @Operation(summary = &quot;Get Dynamic Pin the Lobby is made from&quot;)
+    @GetMapping(path = &quot;/lobby/{lobbyId}/dynamicPin&quot;)
+    DynamicPin getDynamicPin(@PathVariable Integer lobbyId) {
+<span class="nc bnc" id="L228" title="All 4 branches missed.">        if ( (lobbyId == null) || (lobbyId &lt;= 0) ) {</span>
+<span class="nc" id="L229">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to Get a Lobby's Chat Pin. Lobby ID parameter missing. (lobbyId was null) &quot;);</span>
+        }
+<span class="nc" id="L231">        Lobby lobby = lobbyRepository.findById((int) lobbyId);</span>
+<span class="nc bnc" id="L232" title="All 2 branches missed.">        if (lobby == null) {</span>
+<span class="nc" id="L233">            throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Get a Lobby's Chat Pin. No valid Lobby was found with entered Lobby Id. (Lobby was null) &quot;);</span>
+        }
+
+<span class="nc" id="L236">        return lobby.getDynamicPin();</span>
+    }
+
+
+    /**
+     * Patch Participant Capacity
+     * @param lobbyId ID of the lobby being changed
+     * @param newCap New Capacity for the Lobby
+     * @return Updated Lobby Object with new capacity
+     */
+    @Operation(summary = &quot;Patch Participant Capacity&quot;)
+    @PatchMapping(path = &quot;/lobby/{lobbyId}/capacity/{newCap}&quot;)
+    Lobby changeCapacity(@PathVariable Integer lobbyId, @PathVariable Integer newCap) {
+<span class="nc bnc" id="L249" title="All 4 branches missed.">        if ( (lobbyId == null) || (lobbyId &lt;= 0) ) {</span>
+<span class="nc" id="L250">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to Get a Lobby's Chat Pin. Lobby ID parameter missing. (lobbyId was null) &quot;);</span>
+        }
+
+<span class="nc" id="L253">        Lobby lobby = lobbyRepository.findById((int)lobbyId);</span>
+<span class="nc bnc" id="L254" title="All 2 branches missed.">        if (lobby == null) { return null; }</span>
+
+<span class="nc" id="L256">        int capacity = handleInvalidCapacity(newCap);</span>
+<span class="nc" id="L257">        lobby.setParticipantCap(capacity);</span>
+<span class="nc" id="L258">        lobbyRepository.save(lobby);</span>
+<span class="nc" id="L259">        return lobby;</span>
+    }
+
+
+    /**
+     * Patch Title
+     * @param lobbyId ID of the lobby being changed
+     * @param title Title of the Lobby
+     * @return Updated Lobby Object with new title
+     */
+    @Operation(summary = &quot;Patch Title&quot;)
+    @PatchMapping(path = &quot;/lobby/{lobbyId}/title/{title}&quot;)
+    Lobby changeTitle(@PathVariable Integer lobbyId, @PathVariable String title) {
+
+<span class="nc bnc" id="L273" title="All 4 branches missed.">        if ( (lobbyId == null) || (lobbyId &lt;= 0) ) {</span>
+<span class="nc" id="L274">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to Get a Lobby's Chat Pin. Lobby ID parameter missing. (lobbyId was null) &quot;);</span>
+        }
+
+<span class="nc" id="L277">        Lobby lobby = lobbyRepository.findById((int)lobbyId);</span>
+<span class="nc bnc" id="L278" title="All 2 branches missed.">        if (lobby == null) { return null; }</span>
+
+<span class="nc" id="L280">        lobby.setTitle(title);</span>
+<span class="nc" id="L281">        lobbyRepository.save(lobby);</span>
+<span class="nc" id="L282">        return lobby;</span>
+    }
+
+
+    /**
+     * Patch InviteOnly
+     * @param lobbyId   ID of the Lobby being changed
+     * @param InviteOnly Boolean that determines if only Users invited
+     * @return Updated Lobby Object with new InviteOnly status
+     */
+    @Operation(summary = &quot;Patch InviteOnly&quot;)
+    @PatchMapping(path = &quot;/lobby/{lobbyId}/inviteOnly/{InviteOnly}&quot;)
+    Lobby changeInviteOnly(@PathVariable Integer lobbyId, @PathVariable boolean InviteOnly) {
+
+<span class="nc bnc" id="L296" title="All 4 branches missed.">        if ( (lobbyId == null) || (lobbyId &lt;= 0) ) {</span>
+<span class="nc" id="L297">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to Get a Lobby's Chat Pin. Lobby ID parameter missing. (lobbyId was null) &quot;);</span>
+        }
+
+<span class="nc" id="L300">        Lobby lobby = lobbyRepository.findById((int)lobbyId);</span>
+<span class="nc bnc" id="L301" title="All 2 branches missed.">        if (lobby == null) { return null; }</span>
+
+<span class="nc" id="L303">        lobby.setInviteOnly(InviteOnly);</span>
+<span class="nc" id="L304">        lobbyRepository.save(lobby);</span>
+<span class="nc" id="L305">        return lobby;</span>
+    }
+
+
+    //region /***** ***** HELPER METHODS ***** *****\
+
+    /**
+     * Helper function to handle an Invalid Capacity.
+     * &lt;br&gt;Pass in new Capacity. This checks for null and negative values.
+     * @param newCap New Capacity to be assigned to a Lobby
+     */
+    @Operation(summary = &quot;Handles negative and/or overflow inputs for Lobby Capacity.&quot;)
+    private int handleInvalidCapacity(Integer newCap) {
+<span class="nc bnc" id="L318" title="All 2 branches missed.">        if (newCap != null) {   // If capacity is not null</span>
+<span class="nc bnc" id="L319" title="All 2 branches missed.">            if (newCap &lt; 0) {   // If capacity &lt; 0</span>
+<span class="nc" id="L320">                newCap *= -1;   // Make positive</span>
+<span class="nc" id="L321">                return newCap;</span>
+            }
+        } else {    // else it is null, cap = inf*
+<span class="nc" id="L324">            newCap = Integer.MAX_VALUE;</span>
+<span class="nc" id="L325">            return newCap;</span>
+        }
+<span class="nc" id="L327">        return newCap;  // If everything looks fine, just return</span>
+    }
+    //endregion
+
+}   // end class
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RSVPin.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.rsvPin</a> &gt; <span class="el_source">RSVPin.java</span></div><h1>RSVPin.java</h1><pre class="source lang-java linenums">
+package com.project1_sd_2.rsvPin;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.project1_sd_2.pin.Pin;
+import jakarta.persistence.*;
+
+import java.util.HashSet;
+import java.util.Set;
+
+/**
+ * Represents an RSVP pin placed on the map.
+ * Works like a normal Pin but allows users to join an RSVP list.
+ */
+@Entity
+@Table(name = &quot;rsv_pins&quot;)
+<span class="fc" id="L17">public class RSVPin extends Pin {</span>
+
+    // Maximum number of people allowed to RSVP
+    @Column(name = &quot;max_participants&quot;, nullable = false)
+    private int maxParticipants;
+
+    // Stores the IDs of users who have joined
+<span class="fc" id="L24">    @ElementCollection(fetch = FetchType.EAGER)</span>
+    @CollectionTable(
+            name = &quot;rsv_pin_users&quot;,
+            joinColumns = @JoinColumn(name = &quot;rsv_pin_id&quot;)
+    )
+    @Column(name = &quot;user_id&quot;, nullable = false)
+    private Set&lt;Integer&gt; participantIds = new HashSet&lt;&gt;();
+
+    // Getters and Setters
+
+    public int getMaxParticipants() {
+<span class="fc" id="L35">        return maxParticipants;</span>
+    }
+
+    public void setMaxParticipants(int maxParticipants) {
+<span class="fc" id="L39">        this.maxParticipants = maxParticipants;</span>
+<span class="fc" id="L40">    }</span>
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    public Set&lt;Integer&gt; getParticipantIds() {
+<span class="fc" id="L44">        return participantIds;</span>
+    }
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    public int getCurrentParticipants() {
+<span class="fc" id="L49">        return participantIds.size();</span>
+    }
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    public int getAvailableSpots() {
+<span class="fc" id="L54">        return Math.max(0, maxParticipants - participantIds.size());</span>
+    }
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    public boolean isFull() {
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        return participantIds.size() &gt;= maxParticipants;</span>
+    }
+
+    // Check if a user has already joined
+    public boolean hasParticipant(int userId) {
+<span class="fc" id="L64">        return participantIds.contains(userId);</span>
+    }
+
+    // Add a user to the RSVP list
+    public boolean addParticipant(int userId) {
+
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">        if (userId &lt;= 0) {</span>
+<span class="nc" id="L71">            return false;</span>
+        }
+
+<span class="pc bpc" id="L74" title="2 of 4 branches missed.">        if (hasParticipant(userId) || isFull()) {</span>
+<span class="nc" id="L75">            return false;</span>
+        }
+
+<span class="fc" id="L78">        return participantIds.add(userId);</span>
+    }
+
+    // Remove a user from the RSVP list
+    public boolean removeParticipant(int userId) {
+<span class="fc" id="L83">        return participantIds.remove(userId);</span>
+    }
+
+    // Check if the capacity can be updated
+    public boolean canChangeCapacity(int newCapacity) {
+<span class="pc bpc" id="L88" title="1 of 2 branches missed.">        return newCapacity &gt; 0</span>
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">                &amp;&amp; newCapacity &gt;= getCurrentParticipants();</span>
+    }
+
+    // Update the maximum number of participants
+    public boolean changeCapacity(int newCapacity) {
+
+<span class="pc bpc" id="L95" title="1 of 2 branches missed.">        if (!canChangeCapacity(newCapacity)) {</span>
+<span class="nc" id="L96">            return false;</span>
+        }
+
+<span class="fc" id="L99">        setMaxParticipants(newCapacity);</span>
+<span class="fc" id="L100">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

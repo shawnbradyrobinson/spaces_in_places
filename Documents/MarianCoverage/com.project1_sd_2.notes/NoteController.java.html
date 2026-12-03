@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>NoteController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.notes</a> &gt; <span class="el_source">NoteController.java</span></div><h1>NoteController.java</h1><pre class="source lang-java linenums">
+package com.project1_sd_2.notes;
+
+import com.project1_sd_2.moderation.Moderator;
+import com.project1_sd_2.moderation.moderationTask.ModeratorTask;
+import com.project1_sd_2.moderation.moderationTask.ModeratorTaskRepository;
+import com.project1_sd_2.moderation.moderationTask.ModeratorTaskService;
+import com.project1_sd_2.user.User;
+import io.swagger.v3.oas.annotations.Operation;
+import org.springframework.beans.factory.annotation.Autowired;
+// import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import com.project1_sd_2.user.UserRepository;
+//import jakarta.servlet.http.HttpSession;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.project1_sd_2.pin.Pin;
+import com.project1_sd_2.pin.PinRepository;
+import com.project1_sd_2.savedPins.SavedPinNotificationService;
+import org.springframework.web.server.ResponseStatusException;
+
+// For some reason this file has 23 errors even though it doesn't. Sometimes it has 0. It has 0. It is supposed to have 0. TODO: get this shit figured out
+
+/**
+ * General Notes Controller
+ * @author Isaiah Pridie
+ * For some reason this file has 23 errors even though it doesn't. Sometimes it has 0. It has 0. It is supposed to have 0. TODO: get this shit figured out
+ */
+
+@RestController
+<span class="fc" id="L35">public class NoteController {</span>
+
+    @Autowired
+    private NoteRepository noteRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PinRepository pinRepository;
+
+    @Autowired
+    private ModeratorTaskRepository modTaskRepository;
+
+    @Autowired
+    private ModeratorTaskService modTaskService;
+
+    @Autowired
+    private SavedPinNotificationService savedPinNotificationService;
+
+    private static final String success = &quot;{\&quot;message\&quot;:\&quot;success\&quot;}&quot;;
+    private static final String failure = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;}&quot;;
+    private static final String failureUserId = &quot;{\&quot;message\&quot;:\&quot;failure1\&quot;,\&quot;reason\&quot;:\&quot;userId_is_null\&quot;}&quot;;
+
+    private static final String failureUserIdNote1 = &quot;{\&quot;message\&quot;:\&quot;failure2\&quot;,\&quot;reason\&quot;:\&quot;Note ID not found\&quot;}&quot;;
+    private static final String failureUserIdNote2 = &quot;{\&quot;message\&quot;:\&quot;failure2\&quot;,\&quot;reason\&quot;:\&quot;Note not found\&quot;}&quot;;
+
+
+    // @RequestParam and other request information:
+    // https://blog.masteringbackend.com/mastering-path-variable-in-spring-boot
+
+
+    /*
+        Create a new note
+
+        For a root note:
+        {
+        &quot;user&quot;: { &quot;id&quot;: x },
+        &quot;note&quot;: &quot;Enter note here&quot;
+        }
+
+        For responding note:
+        {
+        &quot;user&quot;: { &quot;id&quot;: x },
+        &quot;parentId&quot;: &lt;integer&gt;,
+        &quot;note&quot;: &quot;Enter note here&quot;
+        }
+     */
+    @Operation(summary = &quot;Create a new note&quot;)
+    @PostMapping(path = {&quot;/notes&quot;})
+    public String createNote(@RequestBody Note note/*, HttpSession userSession*/) {     // Public so dynamicPin Class can see it
+
+        // Get user from login. Also ensure a user is using their account
+//        Integer userId = (Integer) userSession.getAttribute(&quot;keepUserId&quot;);      // Yells at me until I make and cast it to Integer
+//        if (userId == null) { return failureUserSession; }     // Make sure userSession is still valid
+//        User user = userRepository.findById(userId).orElse(null);    // Had to &quot;.orElse(null)&quot; to get error to go again. User cannot be null
+//        if (user == null) { return failure2; }
+
+        User user;
+<span class="fc" id="L94">        Integer userId = (Integer)note.getUser().getId();    // Pull user out of the sent note objects</span>
+<span class="pc bpc" id="L95" title="1 of 2 branches missed.">        if (userId &gt; 0) { user = userRepository.findById((int)userId); } else { return failureUserId; }</span>
+
+
+        // Check if parent note exists
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">        if (note.getParentId() != null) { // If a non-null noteId was passed in</span>
+<span class="nc bnc" id="L100" title="All 2 branches missed.">            if (noteRepository.findById(note.getParentId()).isEmpty()) {   // If noteId does not exist in database</span>
+<span class="nc" id="L101">                return failure;</span>
+            }
+        }
+
+        // Set remaining fields
+<span class="fc" id="L106">        note.setUser(user);         // Note wants a user, not just an id</span>
+<span class="fc" id="L107">        note.setLikeCount(0);       // Initialize like count to 0</span>
+<span class="fc" id="L108">        note.setDislikeCount(0);    // Initialize dislike count to 0</span>
+<span class="fc" id="L109">        note.setIsFlagged(false);   // Initialize as no action needed by mod or admin</span>
+
+        // Saved Pins: find which pin this reply belongs to
+<span class="fc" id="L112">        Integer pinId = findPinIdForReply(note.getParentId());</span>
+
+<span class="fc" id="L114">        noteRepository.save(note);  // Save note to database</span>
+
+        // Saved Pins: notify users who saved the pin
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">        if (pinId != null) {</span>
+<span class="nc" id="L118">            savedPinNotificationService.notifyReply(pinId, note.getId());</span>
+        }
+
+<span class="fc" id="L121">        return success;</span>
+    }
+
+
+    // Get number of replies (child notes)
+    // Returns the number of child notes a note has
+    @Operation(summary = &quot;Get number of replies (child notes)&quot;)
+    @GetMapping(path = &quot;/notes/numReplies/{id}&quot;)
+    int getNumReplies(@PathVariable int id) {
+<span class="nc" id="L130">        return noteRepository.countByParentId(id);</span>
+    }
+
+
+    // Get a note by its id
+    // Returns a single note
+    @Operation(summary = &quot;Get a note by its id&quot;)
+    @GetMapping(path = &quot;/notes/{id}&quot;)
+    Note getNote(@PathVariable int id) {
+<span class="nc" id="L139">        return noteRepository.findById(id);</span>
+    }
+
+
+    // Get all notes
+    // Returns ALL notes
+    @Operation(summary = &quot;Get all notes&quot;)
+    @GetMapping(path = &quot;/notes/all&quot;)
+    List&lt;Note&gt; getAllNotes() {
+<span class="nc" id="L148">        return noteRepository.findAll();</span>
+    }
+
+
+    // Get a specific number of child notes
+    // FRONTEND: The correct url is &quot;/notes/&lt;id&gt;/many?numWanted=&lt;Num&gt;&quot;
+    @Operation(summary = &quot;Get a specific number of child notes&quot;)
+    @GetMapping(path = &quot;/notes/{parentId}/many&quot;)
+    List&lt;Note&gt; getNumberOfNotes(@PathVariable Integer parentId, @RequestParam(&quot;numWanted&quot;) int numWanted) {
+<span class="nc bnc" id="L157" title="All 2 branches missed.">        if(parentId == null) { return null; }</span>
+<span class="nc" id="L158">        List&lt;Note&gt; childNotes = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L159">        int i = 0;</span>
+<span class="nc bnc" id="L160" title="All 2 branches missed.">        for (Note note : getAllNotes()) {</span>
+<span class="nc bnc" id="L161" title="All 2 branches missed.">            if (note.getParentId() == parentId) {    // If this note is a child of the input note</span>
+<span class="nc" id="L162">                i++;</span>
+<span class="nc bnc" id="L163" title="All 2 branches missed.">                if (i &gt; numWanted) { break; }   // If List has desired number of objects, break out of loop</span>
+<span class="nc" id="L164">                childNotes.add(note);            // Add child note to list of notes to return</span>
+            }   // Executes in this order to account for if numWanted = 0
+<span class="nc" id="L166">        } // end for</span>
+<span class="nc" id="L167">        return childNotes;</span>
+    }
+
+
+    // Delete a note by ID
+    // (for now) When a note is deleted, all responding notes are also deleted
+    @Operation(summary = &quot;Delete a note by ID&quot;)
+    @DeleteMapping(path = &quot;/notes/{id}&quot;)
+    public String deleteNote(@PathVariable int id) {
+<span class="fc" id="L176">        Note note = noteRepository.findById(id);</span>
+<span class="pc bpc" id="L177" title="1 of 2 branches missed.">        if (note == null) { return failure; }</span>
+
+        // Check if note is a moderator task. If yes then delete the task
+<span class="fc" id="L180">        ModeratorTask task = modTaskRepository.findByObjectTypeAndObjectId(ModeratorTask.ObjectType.NOTE, id);</span>
+<span class="pc bpc" id="L181" title="1 of 2 branches missed.">        if (task != null) { modTaskService.deleteTask(task.getId()); }</span>
+//
+        // Delete child notes
+<span class="pc bpc" id="L184" title="1 of 2 branches missed.">        while (noteRepository.findFirstByParentId(id) != null) { // After deleting a child, come back and check for other children</span>
+<span class="nc" id="L185">            Note childNote = noteRepository.findFirstByParentId(id); // Returns child of note being deleted</span>
+<span class="nc bnc" id="L186" title="All 2 branches missed.">            if (childNote != null) {    // If child note(s) exists, recursively check and delete child notes</span>
+<span class="nc" id="L187">                deleteNote(childNote.getId());</span>
+            }
+<span class="nc" id="L189">        }</span>
+<span class="fc" id="L190">        noteRepository.deleteById(id);  // Delete note from database</span>
+<span class="fc" id="L191">        return success;</span>
+    }
+
+
+    // Flag a note
+    @Operation(summary = &quot;Flag a note to be moderated. Flagged object will be added to moderation queue.&quot;)
+    @PatchMapping(path = &quot;/notes/flag/{id}&quot;)
+    String flagNote(@PathVariable int id) {
+<span class="nc bnc" id="L199" title="All 2 branches missed.">        if (id &lt;= 0) {</span>
+<span class="nc" id="L200">            throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Flagging a Note Failed. Note ID does not exist. (was 0 or negative) &quot;);</span>
+        }
+
+<span class="nc" id="L203">        Note note = noteRepository.findById(id);</span>
+<span class="nc bnc" id="L204" title="All 2 branches missed.">        if (note == null) {</span>
+            /*return failure;*/
+<span class="nc" id="L206">            throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Flagging a Note Failed. Note for the entered Note ID does not exist. (was null) &quot;);</span>
+        }
+
+<span class="nc" id="L209">        note.setIsFlagged(true);    // Flag for Mod to view/act</span>
+<span class="nc" id="L210">        noteRepository.save(note);  // Save flagged status</span>
+
+        // Check if a moderator task already exists for this object
+        ModeratorTask taskCheck;
+<span class="nc" id="L214">        taskCheck = modTaskRepository.findByObjectTypeAndObjectId(ModeratorTask.ObjectType.NOTE, id);</span>
+<span class="nc bnc" id="L215" title="All 2 branches missed.">        if (taskCheck != null) { return success; }  // A task for this object already exists</span>
+
+        // Make post to Moderator Task Table
+<span class="nc" id="L218">        ModeratorTask task = new ModeratorTask();   // Create a task object to past to post method</span>
+
+            // Set filter ID
+                // Recursively find root note
+<span class="nc" id="L222">                int rootNoteId = getRootNoteId(id);</span>
+
+                // Get Pin By Note ID
+<span class="nc" id="L225">                Pin pin = pinRepository.findByNote_Id(rootNoteId);</span>
+<span class="nc bnc" id="L226" title="All 2 branches missed.">                if (pin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Flagging a Note Failed. Pin of Note does not exist. (was null). Root Note ID: &quot; + rootNoteId); }</span>
+
+                // Get Pin FilterID
+<span class="nc" id="L229">                int filterId = pin.getFilterId();</span>
+<span class="nc bnc" id="L230" title="All 2 branches missed.">                if (filterId &lt;= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Flagging a Note Failed. FilterID of Pin of Note does not exist. (was 0 or negative). Filter ID: &quot; + filterId); }</span>
+
+                // Set filterId
+<span class="nc" id="L233">                task.setFilterId(filterId);</span>
+
+            // Set Object Type  (note)
+<span class="nc" id="L236">            task.setObjectType(ModeratorTask.ObjectType.NOTE);</span>
+
+            // Set Object ID
+<span class="nc" id="L239">            task.setObjectId(id);</span>
+
+            // Set default fields and save to task repository
+<span class="nc" id="L242">            modTaskService.postMethod(task);</span>
+
+        // Reset note flag back to false
+<span class="nc" id="L245">        note.setIsFlagged(false);    // Flag for Mod to view/act</span>
+<span class="nc" id="L246">        noteRepository.save(note);  // Save flagged status</span>
+
+        // Do not need to return flag status to front end
+<span class="nc" id="L249">        return success;</span>
+    }
+
+
+    // Like a note
+    @Operation(summary = &quot;Like a note&quot;)
+    @PatchMapping(path = &quot;/notes/like/{id}&quot;)
+    Note likeNote(@PathVariable int id) {
+<span class="nc" id="L257">        Note note = noteRepository.findById(id);</span>
+<span class="nc bnc" id="L258" title="All 2 branches missed.">        if (note == null) { return null; }</span>
+
+<span class="nc" id="L260">        note.setLikeCount( (note.getLikeCount() + 1) ); // increment</span>
+<span class="nc" id="L261">        noteRepository.save(note);  // Save to database</span>
+<span class="nc" id="L262">        return note;    // Make sure to update like count on the frontend</span>
+    }
+
+
+    // Dislike a note
+    @Operation(summary = &quot;Dislike a note&quot;)
+    @PatchMapping(path = &quot;/notes/dislike/{id}&quot;)
+    Note dislikeNote(@PathVariable int id) {
+<span class="nc" id="L270">        Note note = noteRepository.findById(id);</span>
+<span class="nc bnc" id="L271" title="All 2 branches missed.">        if (note == null) { return null; }</span>
+
+<span class="nc" id="L273">        note.setDislikeCount((note.getDislikeCount() + 1)); // increment</span>
+<span class="nc" id="L274">        noteRepository.save(note);  // Save to database</span>
+<span class="nc" id="L275">        return note;    // Make sure to update dislike count on the frontend</span>
+    }
+
+
+    // Update (edit) a note
+    @Operation(summary = &quot;Update (edit) a note&quot;)
+    @PatchMapping(path = &quot;/notes/edit_note/{id}&quot;)
+    Note updateNote(@PathVariable int id, @RequestBody String message) {
+<span class="nc" id="L283">        Note note = noteRepository.findById(id);</span>
+<span class="nc bnc" id="L284" title="All 2 branches missed.">        if (note == null) {return null; }</span>
+
+<span class="nc" id="L286">        note.setNote(message);      // Update Note</span>
+<span class="nc" id="L287">        noteRepository.save(note);  // Save to database</span>
+<span class="nc" id="L288">        return note;    // Return note to frontend to reflect change</span>
+    }
+
+
+    // Saved Pins: find the pin associated with a reply
+    private Integer findPinIdForReply(Integer parentId) {
+
+<span class="pc bpc" id="L295" title="1 of 2 branches missed.">        if (parentId == null) {</span>
+<span class="fc" id="L296">            return null;</span>
+        }
+
+        // Get the note being replied to
+<span class="nc" id="L300">        Note current = noteRepository.findById(parentId).orElse(null);</span>
+
+        // Follow parent notes until we reach the original note
+<span class="nc" id="L303">        int depth = 0;</span>
+
+<span class="nc bnc" id="L305" title="All 6 branches missed.">        while (current != null &amp;&amp; current.getParentId() != null &amp;&amp; depth++ &lt; 100) {</span>
+<span class="nc" id="L306">            current = noteRepository.findById(current.getParentId()).orElse(null);</span>
+        }
+
+<span class="nc bnc" id="L309" title="All 4 branches missed.">        if (current == null || current.getParentId() != null) {</span>
+<span class="nc" id="L310">            return null;</span>
+        }
+
+        // Find the pin connected to the original note
+<span class="nc bnc" id="L314" title="All 2 branches missed.">        for (Pin pin : pinRepository.findAll()) {</span>
+<span class="nc bnc" id="L315" title="All 2 branches missed.">            if (pin.getNote() != null &amp;&amp;</span>
+<span class="nc bnc" id="L316" title="All 2 branches missed.">                    pin.getNote().getId() == current.getId()) {</span>
+<span class="nc" id="L317">                return pin.getId();</span>
+            }
+<span class="nc" id="L319">        }</span>
+
+<span class="nc" id="L321">        return null;</span>
+    }
+
+
+    // Helper Methods //
+
+    /**
+     *      Enter a note ID. Grab the Note Object. Grab the Notes' Parent ID.
+     * &lt;br&gt; Do this recursively until the root note is reached
+     *
+     * @param currentNoteId ID of the current note in the method call
+     * @return The Root Note ID of a note tree
+     */
+    int getRootNoteId(Integer currentNoteId) {
+<span class="nc bnc" id="L335" title="All 4 branches missed.">        if ( (currentNoteId == null ) || (currentNoteId &lt;= 0) ) {</span>
+<span class="nc" id="L336">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to Report Note. Current Note ID is not recognized. (was 0, negative, or null) &quot; );</span>
+        }
+
+<span class="nc" id="L339">        Note currentNote = getNote(currentNoteId);</span>
+<span class="nc bnc" id="L340" title="All 2 branches missed.">        if (currentNote == null) {</span>
+<span class="nc" id="L341">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to Report Note. Current Note is not recognized. (was null) &quot; );</span>
+        }
+
+<span class="nc" id="L344">        Integer nextNoteId = currentNote.getParentId(); // Type integer because Parent ID of root note WILL be null</span>
+<span class="nc bnc" id="L345" title="All 2 branches missed.">        if (nextNoteId == null) {   // If Current Notes' parent Note ID is null, then Current Note is the Root Note</span>
+<span class="nc" id="L346">            return currentNoteId;</span>
+        } else {
+            // Recursively travel up the note tree (and move down the call stack) until the root note is reached
+<span class="nc" id="L349">            return getRootNoteId(nextNoteId);</span>
+        }
+    }   // End Find Root Note Helper Method
+
+
+}   // end class
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

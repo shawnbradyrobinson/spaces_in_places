@@ -56,13 +56,14 @@ public class ModeratorTaskController {
         return taskService.getAll(modId);
     }
 
+
     /**
      * Get Next Task in Queue for a specific filter ID
      * @param filterId The ID of the filter the moderator is open to moderating
      * @return The next task in the moderation queue of a specific filter ID that needs to be moderated
      */
     @Operation(summary = "Get Next Task in Queue for a specific filter ID")
-    @GetMapping(path = "/moderatorTasks/nextTask/filterId/{filterId}")
+    @GetMapping(path = "/moderatorTasks/nextTask/{filterId}")
     ModeratorTask getNextTask(@PathVariable int filterId) {
         return taskService.getNextTask(filterId);
     }
@@ -74,7 +75,7 @@ public class ModeratorTaskController {
      * @return The task of the entered ID
      */
     @Operation(summary = "Get a task by its Task ID")
-    @GetMapping(path = "/moderationTasks/taskId/{id}")
+    @GetMapping(path = "/moderatorTasks/taskId/{id}")
     ModeratorTask getTask(@PathVariable int id) {
         return taskService.getTaskById(id);
     }

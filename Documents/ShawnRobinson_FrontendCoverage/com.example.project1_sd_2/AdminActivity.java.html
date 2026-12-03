@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AdminActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.project1_sd_2</a> &gt; <span class="el_source">AdminActivity.java</span></div><h1>AdminActivity.java</h1><pre class="source lang-java linenums">package com.example.project1_sd_2;
+
+import android.content.DialogInterface;
+import android.os.Bundle;
+import android.text.InputFilter;
+import android.text.InputType;
+import android.util.Log;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonArrayRequest;
+import com.android.volley.toolbox.StringRequest;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.tabs.TabLayout;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.Function;
+
+<span class="nc" id="L42">public class AdminActivity extends AppCompatActivity {</span>
+
+    private static final String USER_JSON_URL = ApiConfig.BASE_URL + &quot;/users&quot;;
+    private static final String PIN_JSON_URL = ApiConfig.BASE_URL + &quot;/pins&quot;;
+
+    private static final String SUBFILTER_JSON_URL = ApiConfig.BASE_URL + &quot;/subFilter&quot;;
+
+    private static final int TAB_USERS = 0;
+    private static final int TAB_PINS = 1;
+    private static final int TAB_SUBFILTERS = 2;
+
+<span class="nc" id="L53">    private static final String[] BASE_FILTERS = {&quot;Sports&quot;, &quot;School&quot;, &quot;Hobbies&quot;, &quot;Social&quot;};</span>
+    private AdminListAdapter adapter;
+    private TextView statusView;
+<span class="nc" id="L56">    private int currentTab = TAB_USERS;</span>
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L60">        super.onCreate(savedInstanceState);</span>
+<span class="nc" id="L61">        EdgeToEdge.enable(this);</span>
+<span class="nc" id="L62">        setContentView(R.layout.activity_admin);</span>
+
+<span class="nc" id="L64">        statusView = findViewById(R.id.admin_status);</span>
+<span class="nc" id="L65">        RecyclerView list = findViewById(R.id.admin_list);</span>
+<span class="nc" id="L66">        TabLayout tabs = findViewById(R.id.admin_tabs);</span>
+<span class="nc" id="L67">        Button goBack = findViewById(R.id.admin_goback_button);</span>
+
+<span class="nc" id="L69">        AdminListAdapter.OnItemClickListener deleteClickListener = new AdminListAdapter.OnItemClickListener() {</span>
+            @Override
+            public void onItemClick(JSONObject item) {
+<span class="nc" id="L72">                confirmDelete(item);</span>
+<span class="nc" id="L73">            }</span>
+        };
+<span class="nc" id="L75">        AdminListAdapter.OnItemClickListener editClickListener = new AdminListAdapter.OnItemClickListener() {</span>
+            @Override
+            public void onItemClick(JSONObject item) {
+<span class="nc" id="L78">                editSubfilter(item);</span>
+<span class="nc" id="L79">            }</span>
+        };
+
+        // The adapter has to be created before anything calls adapter.setItems(...)
+<span class="nc" id="L83">        adapter = new AdminListAdapter(deleteClickListener, editClickListener);</span>
+<span class="nc" id="L84">        list.setLayoutManager(new LinearLayoutManager(this));</span>
+<span class="nc" id="L85">        list.setAdapter(adapter);</span>
+
+<span class="nc" id="L87">        goBack.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="nc" id="L90">                finish();</span>
+<span class="nc" id="L91">            }</span>
+        });
+
+<span class="nc" id="L94">        tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {</span>
+            @Override
+            public void onTabSelected(TabLayout.Tab tab) {
+<span class="nc" id="L97">                currentTab = tab.getPosition();</span>
+<span class="nc" id="L98">                loadCurrentTab();</span>
+<span class="nc" id="L99">            }</span>
+
+            @Override
+<span class="nc" id="L102">            public void onTabUnselected(TabLayout.Tab tab) { }</span>
+
+            @Override
+            public void onTabReselected(TabLayout.Tab tab) {
+<span class="nc" id="L106">                loadCurrentTab();   // tapping the active tab = refresh</span>
+<span class="nc" id="L107">            }</span>
+        });
+
+<span class="nc" id="L110">        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -&gt; {</span>
+<span class="nc" id="L111">            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());</span>
+<span class="nc" id="L112">            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);</span>
+<span class="nc" id="L113">            return insets;</span>
+        });
+
+<span class="nc" id="L116">        loadCurrentTab();</span>
+<span class="nc" id="L117">    }</span>
+
+    private String urlForTab(int tab) {
+<span class="nc bnc" id="L120" title="All 2 branches missed.">        if (tab == TAB_USERS) {</span>
+<span class="nc" id="L121">            return USER_JSON_URL;</span>
+<span class="nc bnc" id="L122" title="All 2 branches missed.">        } else if (tab == TAB_PINS) {</span>
+<span class="nc" id="L123">            return PIN_JSON_URL;</span>
+<span class="nc bnc" id="L124" title="All 2 branches missed.">        } else if (tab == TAB_SUBFILTERS) {</span>
+<span class="nc" id="L125">            return SUBFILTER_JSON_URL;</span>
+        } else {
+<span class="nc" id="L127">            return USER_JSON_URL;</span>
+        }
+    }
+
+    private String listUrlForTab(int tab){
+<span class="nc bnc" id="L132" title="All 2 branches missed.">        if (tab == TAB_SUBFILTERS){</span>
+<span class="nc" id="L133">            return SUBFILTER_JSON_URL + &quot;/all&quot;;</span>
+        }else {
+<span class="nc" id="L135">            return urlForTab(tab);</span>
+        }
+    }
+
+
+    private String nameKeyForTab(int tab) {
+<span class="nc bnc" id="L141" title="All 2 branches missed.">        if (tab == TAB_PINS) {</span>
+<span class="nc" id="L142">            return &quot;PinName&quot;;</span>
+        } else {
+<span class="nc" id="L144">            return &quot;name&quot;;</span>
+        }
+    }
+
+    private String nounForTab(int tab) {
+<span class="nc bnc" id="L149" title="All 2 branches missed.">        if (tab == TAB_USERS) {</span>
+<span class="nc" id="L150">            return &quot;user&quot;;</span>
+<span class="nc bnc" id="L151" title="All 2 branches missed.">        } else if (tab == TAB_PINS) {</span>
+<span class="nc" id="L152">            return &quot;pin&quot;;</span>
+<span class="nc bnc" id="L153" title="All 2 branches missed.">        } else if (tab == TAB_SUBFILTERS) {</span>
+<span class="nc" id="L154">            return &quot;Sub Filter&quot;;</span>
+        } else {
+<span class="nc" id="L156">            return &quot;huh?&quot;;</span>
+        }
+    }
+
+    /** How each row's text is built for a tab. */
+    private Function&lt;JSONObject, String&gt; labelerForTab(int tab) {
+<span class="nc bnc" id="L162" title="All 2 branches missed.">        if (tab == TAB_USERS) {</span>
+<span class="nc" id="L163">            return new Function&lt;JSONObject, String&gt;() {</span>
+                @Override
+                public String apply(JSONObject object) {
+<span class="nc" id="L166">                    return object.optString(&quot;name&quot;, &quot;fallbacknoname&quot;);</span>
+                }
+            };
+<span class="nc bnc" id="L169" title="All 2 branches missed.">        } else if (tab == TAB_PINS) {</span>
+<span class="nc" id="L170">            return new Function&lt;JSONObject, String&gt;() {</span>
+                @Override
+                public String apply(JSONObject object) {
+<span class="nc" id="L173">                    String label = object.optString(&quot;PinName&quot;, &quot;fallback_noname&quot;);</span>
+                    //only dynamicPins have the lobby object
+<span class="nc bnc" id="L175" title="All 2 branches missed.">                    if (object.optJSONObject(&quot;Lobby&quot;) != null) {</span>
+<span class="nc" id="L176">                        label = label + &quot; !!DYNAMIC&quot;;</span>
+                    }
+<span class="nc" id="L178">                    return label;</span>
+                }
+            };
+        } else {
+            //if we add more tabs, this else will get changed to an else if for subfilters
+<span class="nc" id="L183">            return new Function&lt;JSONObject, String&gt;() {</span>
+                @Override
+                public String apply(JSONObject object) {
+<span class="nc" id="L186">                    String label = object.optString(&quot;name&quot;, &quot;fallback_noname_&quot;);</span>
+<span class="nc" id="L187">                    int basenum = object.optInt(&quot;baseId&quot;, -1);</span>
+<span class="nc bnc" id="L188" title="All 4 branches missed.">                    if (basenum &gt;= 0 &amp;&amp; basenum &lt; BASE_FILTERS.length) {</span>
+<span class="nc" id="L189">                        label = label + &quot; &gt;&gt; &quot; + BASE_FILTERS[basenum];</span>
+                    }
+<span class="nc" id="L191">                    return label;</span>
+                }
+            };
+        }
+    }
+
+    /** GETs the list for whichever tab is selected and shows it. */
+    private void loadCurrentTab() {
+<span class="nc" id="L199">        final int requestedTab = currentTab;</span>
+<span class="nc" id="L200">        final String url = listUrlForTab(requestedTab);</span>
+<span class="nc" id="L201">        final Function&lt;JSONObject, String&gt; labeler = labelerForTab(requestedTab);</span>
+<span class="nc bnc" id="L202" title="All 2 branches missed.">        final boolean editable = requestedTab == TAB_SUBFILTERS;</span>
+
+<span class="nc" id="L204">        statusView.setVisibility(View.VISIBLE);</span>
+<span class="nc" id="L205">        statusView.setText(&quot;Loading...&quot;);</span>
+<span class="nc" id="L206">        adapter.setItems(new ArrayList&lt;JSONObject&gt;(), labeler, editable);   // clear the previous tab's rows</span>
+
+<span class="nc" id="L208">        JsonArrayRequest req = new JsonArrayRequest(</span>
+                url,
+<span class="nc" id="L210">                new Response.Listener&lt;JSONArray&gt;() {</span>
+                    @Override
+                    public void onResponse(JSONArray response) {
+<span class="nc bnc" id="L213" title="All 2 branches missed.">                        if (requestedTab != currentTab) {</span>
+                            //this probably means the user switched tabs while it was still loading
+<span class="nc" id="L215">                            return;</span>
+                        }
+
+<span class="nc" id="L218">                        List&lt;JSONObject&gt; items = new ArrayList&lt;JSONObject&gt;();</span>
+<span class="nc bnc" id="L219" title="All 2 branches missed.">                        for (int i = 0; i &lt; response.length(); i++) {</span>
+<span class="nc" id="L220">                            JSONObject object = response.optJSONObject(i);</span>
+<span class="nc bnc" id="L221" title="All 2 branches missed.">                            if (object != null) {</span>
+<span class="nc" id="L222">                                items.add(object);</span>
+                            }
+                        }
+
+                        //Sort rows by id -- lowest to highest
+<span class="nc" id="L227">                        Collections.sort(items, new Comparator&lt;JSONObject&gt;() {</span>
+                            @Override
+                            public int compare(JSONObject a, JSONObject b) {
+<span class="nc" id="L230">                                return Integer.compare(a.optInt(&quot;id&quot;), b.optInt(&quot;id&quot;));</span>
+                            }
+                        });
+
+<span class="nc" id="L234">                        adapter.setItems(items, labeler, editable);</span>
+
+<span class="nc bnc" id="L236" title="All 2 branches missed.">                        if (items.isEmpty()) {</span>
+<span class="nc" id="L237">                            statusView.setText(&quot;Nothing here ... total ghost town.&quot;);</span>
+                        } else {
+<span class="nc" id="L239">                            statusView.setVisibility(View.GONE);</span>
+                        }
+<span class="nc" id="L241">                    }</span>
+                },
+<span class="nc" id="L243">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+<span class="nc" id="L246">                        Log.e(&quot;Admin load&quot;, url + &quot; -&gt; &quot; + error);</span>
+<span class="nc bnc" id="L247" title="All 2 branches missed.">                        if (requestedTab == currentTab) {</span>
+<span class="nc" id="L248">                            statusView.setText(&quot;Couldn't load: &quot; + error);</span>
+                        }
+<span class="nc" id="L250">                    }</span>
+                });
+
+<span class="nc" id="L253">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(req);</span>
+<span class="nc" id="L254">    }</span>
+
+    private void confirmDelete(JSONObject item) {
+<span class="nc" id="L257">        final int id = item.optInt(&quot;id&quot;, -1);</span>
+<span class="nc bnc" id="L258" title="All 2 branches missed.">        if (id == -1) {</span>
+<span class="nc" id="L259">            return;</span>
+        }
+
+<span class="nc" id="L262">        final int tab = currentTab;</span>
+
+<span class="nc" id="L264">        String name = item.optString(nameKeyForTab(tab), &quot;#&quot; + id);</span>
+<span class="nc" id="L265">        final String baseUrl = urlForTab(tab);</span>
+
+<span class="nc" id="L267">        new MaterialAlertDialogBuilder(this)</span>
+<span class="nc" id="L268">                .setTitle(&quot;HEY!!!&quot;)</span>
+<span class="nc" id="L269">                .setMessage(&quot;Really delete &quot; + nounForTab(tab) + &quot; \&quot;&quot; + name + &quot;\&quot; (id &quot; + id</span>
+                        + &quot;)? This can't be undone.&quot;)
+<span class="nc" id="L271">                .setPositiveButton(&quot;oh yeah, I'm sure&quot;, new DialogInterface.OnClickListener() {</span>
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+<span class="nc" id="L274">                        deleteItem(baseUrl, id);</span>
+<span class="nc" id="L275">                    }</span>
+                })
+<span class="nc" id="L277">                .setNegativeButton(&quot;Cancel&quot;, null)</span>
+<span class="nc" id="L278">                .show();</span>
+<span class="nc" id="L279">    }</span>
+
+    private void deleteItem(String baserUrl, int id) {
+<span class="nc" id="L282">        String url = baserUrl + &quot;/&quot; + id;</span>
+<span class="nc" id="L283">        Log.d(&quot;ADMIN DELETE URL _______ &quot;, url);</span>
+
+<span class="nc" id="L285">        StringRequest req = new StringRequest(</span>
+                Request.Method.DELETE,
+                url,
+<span class="nc" id="L288">                new Response.Listener&lt;String&gt;() {</span>
+                    @Override
+                    public void onResponse(String s) {
+<span class="nc" id="L291">                        Log.d(&quot;admin delete response&quot;, String.valueOf(s));</span>
+                        // Some backend controllers answer &quot;failure&quot; with a normal 200 status
+<span class="nc bnc" id="L293" title="All 4 branches missed.">                        if (s != null &amp;&amp; s.contains(&quot;failure&quot;)) {</span>
+<span class="nc" id="L294">                            Toast.makeText(AdminActivity.this, &quot;Server refused: &quot; + s, Toast.LENGTH_LONG).show();</span>
+                        }
+<span class="nc" id="L296">                        loadCurrentTab();</span>
+<span class="nc" id="L297">                    }</span>
+                },
+<span class="nc" id="L299">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+<span class="nc" id="L302">                        int status = -1;</span>
+<span class="nc bnc" id="L303" title="All 2 branches missed.">                        if (volleyError.networkResponse != null) {</span>
+<span class="nc" id="L304">                            status = volleyError.networkResponse.statusCode;</span>
+                        }
+<span class="nc" id="L306">                        Log.e(&quot;admin delete error&quot;, &quot;status=&quot; + status + &quot; &quot; + volleyError);</span>
+<span class="nc" id="L307">                        Toast.makeText(AdminActivity.this, &quot;Delete failed (&quot; + status + &quot;)&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L308">                    }</span>
+                });
+<span class="nc" id="L310">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(req);</span>
+<span class="nc" id="L311">    }</span>
+
+    private void editSubfilter(final JSONObject item) {
+<span class="nc" id="L314">        final int id = item.optInt(&quot;id&quot;, -1);</span>
+<span class="nc bnc" id="L315" title="All 2 branches missed.">        if (id == -1) {</span>
+<span class="nc" id="L316">            return;</span>
+        }
+
+<span class="nc" id="L319">        final EditText input = new EditText(this);</span>
+<span class="nc" id="L320">        input.setText(item.optString(&quot;name&quot;, &quot;&quot;));</span>
+<span class="nc" id="L321">        input.setSelection(input.getText().length());</span>
+<span class="nc" id="L322">        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);</span>
+<span class="nc" id="L323">        input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(30)});</span>
+
+<span class="nc" id="L325">        int pad = (int) (20 * getResources().getDisplayMetrics().density);</span>
+<span class="nc" id="L326">        FrameLayout container = new FrameLayout(this);</span>
+<span class="nc" id="L327">        container.setPadding(pad, pad / 2, pad, 0);</span>
+<span class="nc" id="L328">        container.addView(input);</span>
+
+<span class="nc" id="L330">        new MaterialAlertDialogBuilder(this)</span>
+<span class="nc" id="L331">                .setTitle(&quot;Rename subfilter&quot;)</span>
+<span class="nc" id="L332">                .setView(container)</span>
+<span class="nc" id="L333">                .setPositiveButton(&quot;Save&quot;, new DialogInterface.OnClickListener() {</span>
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+<span class="nc" id="L336">                        String newName = input.getText().toString().trim();</span>
+<span class="nc bnc" id="L337" title="All 4 branches missed.">                        if (newName.isEmpty() || newName.equals(item.optString(&quot;name&quot;, &quot;&quot;))) {</span>
+<span class="nc" id="L338">                            return;     // nothing to change</span>
+                        }
+<span class="nc" id="L340">                        putSubfilterName(item, id, newName);</span>
+<span class="nc" id="L341">                    }</span>
+                })
+<span class="nc" id="L343">                .setNegativeButton(&quot;Cancel&quot;, null)</span>
+<span class="nc" id="L344">                .show();</span>
+<span class="nc" id="L345">    }</span>
+
+    private void putSubfilterName(JSONObject item, int id, String newName) {
+        // Start from the full object so a full-replace PUT can't blank baseId or anything else
+        JSONObject builtBody;
+        try {
+<span class="nc" id="L351">            builtBody = new JSONObject(item.toString());</span>
+<span class="nc" id="L352">            builtBody.put(&quot;name&quot;, newName);</span>
+<span class="nc" id="L353">        } catch (JSONException e) {</span>
+<span class="nc" id="L354">            Log.e(&quot;Admin edit&quot;, e.toString());</span>
+<span class="nc" id="L355">            return;</span>
+<span class="nc" id="L356">        }</span>
+<span class="nc" id="L357">        final JSONObject body = builtBody;</span>
+
+<span class="nc" id="L359">        String url = SUBFILTER_JSON_URL + &quot;/&quot; + id;</span>
+<span class="nc" id="L360">        Log.d(&quot;Admin edit&quot;, url + &quot; body=&quot; + body);</span>
+
+        // StringRequest so an empty response body isn't treated as a parse error
+<span class="nc" id="L363">        StringRequest req = new StringRequest(</span>
+                Request.Method.PUT,
+                url,
+<span class="nc" id="L366">                new Response.Listener&lt;String&gt;() {</span>
+                    @Override
+                    public void onResponse(String response) {
+<span class="nc" id="L369">                        Log.d(&quot;Admin edit response&quot;, String.valueOf(response));</span>
+<span class="nc bnc" id="L370" title="All 4 branches missed.">                        if (response != null &amp;&amp; response.contains(&quot;failure&quot;)) {</span>
+<span class="nc" id="L371">                            Toast.makeText(AdminActivity.this, &quot;Server refused: &quot; + response, Toast.LENGTH_LONG).show();</span>
+                        }
+<span class="nc" id="L373">                        loadCurrentTab();</span>
+<span class="nc" id="L374">                    }</span>
+                },
+<span class="nc" id="L376">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+<span class="nc" id="L379">                        int status = -1;</span>
+<span class="nc bnc" id="L380" title="All 2 branches missed.">                        if (error.networkResponse != null) {</span>
+<span class="nc" id="L381">                            status = error.networkResponse.statusCode;</span>
+                        }
+<span class="nc" id="L383">                        Log.e(&quot;Admin edit error&quot;, &quot;status=&quot; + status + &quot; &quot; + error);</span>
+<span class="nc" id="L384">                        Toast.makeText(AdminActivity.this, &quot;Rename failed (&quot; + status + &quot;)&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L385">                    }</span>
+<span class="nc" id="L386">                }) {</span>
+
+            // These two overrides make the request carry our JSON as its body
+            @Override
+            public byte[] getBody() {
+<span class="nc" id="L391">                return body.toString().getBytes(StandardCharsets.UTF_8);</span>
+            }
+
+            @Override
+            public String getBodyContentType() {
+<span class="nc" id="L396">                return &quot;application/json; charset=utf-8&quot;;</span>
+            }
+        };
+
+<span class="nc" id="L400">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(req);</span>
+<span class="nc" id="L401">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

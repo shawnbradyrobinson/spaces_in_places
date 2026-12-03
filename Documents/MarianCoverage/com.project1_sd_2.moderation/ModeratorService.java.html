@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ModeratorService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.moderation</a> &gt; <span class="el_source">ModeratorService.java</span></div><h1>ModeratorService.java</h1><pre class="source lang-java linenums">package com.project1_sd_2.moderation;
+
+import com.project1_sd_2.moderation.moderationTask.ModeratorTask;
+import com.project1_sd_2.moderation.moderationTask.ModeratorTaskController;
+import com.project1_sd_2.moderation.moderationTask.ModeratorTaskRepository;
+import com.project1_sd_2.moderation.moderationTask.ModeratorTaskService;
+import com.project1_sd_2.notes.NoteRepository;
+import com.project1_sd_2.pin.dynamicPins.chat.ChatRepository;
+import com.project1_sd_2.user.User;
+import com.project1_sd_2.user.UserController;
+import com.project1_sd_2.user.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+
+@Service
+<span class="fc" id="L23">public class ModeratorService {</span>
+
+    @Autowired
+    private ModeratorRepository moderatorRepository;
+
+    @Autowired
+    private NoteRepository noteRepository;
+
+    @Autowired
+    private ChatRepository chatRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private ModeratorTaskService modTaskService;
+
+    @Autowired
+    private ModeratorTaskController modTaskController;
+
+    @Autowired
+    private ModeratorTaskRepository modTaskRepository;
+
+
+    /**
+     * Create a new Moderator
+     * Pull in a User from the User Table
+     * @param mod Moderator request body as an input for creating a new mod
+     * @param modId Moderator ID input to confirm a Moderator called the method
+     * @return The new Moderator object
+     */
+    public Moderator createMod(Moderator mod, Integer modId) {
+
+        // Check inputs
+<span class="nc" id="L57">        checkModId(modId);</span>
+
+        // Check request body
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Create Mod Failed. Empty or incorrect request body for Mod Post. (was null) &quot;); }</span>
+<span class="nc bnc" id="L61" title="All 2 branches missed.">        if (mod.getUserId() &lt; 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Create Mod Failed. Empty or incorrect User ID field entered. (was 0) &quot;); }</span>
+
+        // Check user
+<span class="nc" id="L64">        User user = userRepository.findById(mod.getUserId());</span>
+<span class="nc bnc" id="L65" title="All 2 branches missed.">        if (user == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Create Mod Failed. A User does not exist for entered User ID. (User was null) &quot;); }</span>
+
+        // Check filter
+<span class="nc bnc" id="L68" title="All 2 branches missed.">        if (mod.getModFilter() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Create Mod Failed. Empty or incorrect ModFilter ID field entered. (was 0) &quot;); }</span>
+        // TODO: check if filter actually exists
+
+<span class="nc" id="L71">        mod.setTask(null);  // No task assigned</span>
+<span class="nc" id="L72">        mod.setUser(user);  // Lock in user</span>
+
+        // Update and save user type status
+<span class="nc" id="L75">        user.setUserType('M');</span>
+<span class="nc" id="L76">        userRepository.save(user);</span>
+
+<span class="nc" id="L78">        moderatorRepository.save(mod);</span>
+<span class="nc" id="L79">        return mod;</span>
+    }
+
+
+    /**
+     * Get a list of all current Moderators
+     * @return A list of all Moderators
+     */
+    public List&lt;Moderator&gt; listAllMods(Integer modId) {
+<span class="nc" id="L88">        checkModId(modId);  // Check input</span>
+<span class="nc" id="L89">        return moderatorRepository.findAll();</span>
+    }
+
+
+    /**
+     * Find and return a Moderator by a modId
+     * @param id ID of the Moderator object wanting to get
+     * @param modId ID of the Moderator calling this method
+     * @return A Moderator object with the entered ID
+     */
+    public Moderator getModById(Integer id, Integer modId) {
+
+        // Check inputs
+<span class="nc" id="L102">        checkModId(modId);</span>
+<span class="nc" id="L103">        checkModId(id);</span>
+
+        // Get Moderator
+<span class="nc" id="L106">        Moderator mod = moderatorRepository.findById((int)id);</span>
+<span class="nc bnc" id="L107" title="All 2 branches missed.">        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;A Moderator does not exist for entered Mod ID (Mod was null) &quot;); }</span>
+
+<span class="nc" id="L109">        return mod;</span>
+    }
+
+
+    /**
+     * Find and return a Moderator by a userId
+     * @param userId ID of the User object inside the Moderator object
+     * @param modId ID of the Moderator calling this method
+     * @return A Moderator object with the entered userId
+     */
+    public Moderator getModByUserId(Integer userId, Integer modId) {
+
+        // Check inputs
+<span class="nc" id="L122">        checkModId(modId);</span>
+<span class="nc bnc" id="L123" title="All 4 branches missed.">        if ( (userId == null) || (userId &lt; 0) ) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Empty or incorrect User ID field entered (was 0) &quot;); }</span>
+
+        // Get mod
+<span class="nc" id="L126">        Moderator mod = moderatorRepository.findByUser_id(userId);</span>
+<span class="nc bnc" id="L127" title="All 2 branches missed.">        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;A Moderator does not exist for entered User ID (User was null) &quot;); }</span>
+
+<span class="nc" id="L129">        return mod;</span>
+    }
+
+
+    /**
+     * Change the assigned filter of a Moderator
+     * @param body Request Body holding necessary fields to change filter of a Moderator
+     * @param modId ID of the Moderator calling this method
+     */
+    public void changeFilter(Moderator body, Integer modId) {
+
+        // Check inputs
+<span class="nc" id="L141">        checkModId(modId);</span>
+<span class="nc bnc" id="L142" title="All 2 branches missed.">        if (body == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Empty or incorrect request body (was null) &quot;); }</span>
+<span class="nc bnc" id="L143" title="All 2 branches missed.">        if (body.getModFilter() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Empty or incorrect ModFilter ID field entered (was 0) &quot;); }</span>
+<span class="nc bnc" id="L144" title="All 2 branches missed.">        if (body.getId() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Empty or incorrect Mod ID field entered (was 0) &quot;); }</span>
+
+        // Find and Check if Mod exists
+<span class="nc" id="L147">        Moderator mod = moderatorRepository.findById(body.getId());</span>
+<span class="nc bnc" id="L148" title="All 2 branches missed.">        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;A Moderator does not exist for entered Mod ID (Mod was null) &quot;); }</span>
+
+<span class="nc bnc" id="L150" title="All 2 branches missed.">        if (mod.getModFilter() == body.getModFilter()) { return; }  // If changing it to the same filter, prevent an extra DB access and return</span>
+
+<span class="nc" id="L152">        mod.setModFilter(body.getModFilter());  // assign new filter</span>
+<span class="nc" id="L153">        moderatorRepository.save(mod);</span>
+<span class="nc" id="L154">    }</span>
+
+
+    /**
+     *
+     * @param modId ID of the moderator calling this method and being assigned a task
+     * @return New Moderator object after assigning a task
+     */
+    public Moderator assignTask(Integer modId) {
+
+        // Check inputs
+<span class="nc" id="L165">        checkModId(modId);</span>
+
+        // Grab mod from Database
+<span class="nc" id="L168">        Moderator mod = moderatorRepository.findById((int)modId);</span>
+<span class="nc bnc" id="L169" title="All 2 branches missed.">        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Assign Moderator a Task Failed. Moderator Does Not Exist for Entered Mod ID (Mod object from database was null) &quot;); }</span>
+
+        // Check if mod already has a task
+<span class="nc bnc" id="L172" title="All 2 branches missed.">        if (mod.getTask() != null) { throw new ResponseStatusException(HttpStatus.CONFLICT, &quot;Assign Moderator a Task Failed. Moderator is Already Assigned a Task. &quot;); }</span>
+
+        // Grab oldest queued task with mod's filterId
+<span class="nc" id="L175">        ModeratorTask task = modTaskService.getNextTask(mod.getModFilter());</span>
+<span class="nc bnc" id="L176" title="All 2 branches missed.">        if (task == null) { return mod; }   // If no task exist, return mod without assignment</span>
+
+        // Change Task Status to ASSIGNED
+<span class="nc" id="L179">        task.setTaskStatus(ModeratorTask.TaskStatus.ASSIGNED);</span>
+<span class="nc" id="L180">        modTaskRepository.save(task);</span>
+
+        // Assign the task to the moderator
+<span class="nc" id="L183">        mod.setTask(task);</span>
+<span class="nc" id="L184">        moderatorRepository.save(mod);</span>
+
+<span class="nc" id="L186">        return mod;</span>
+    }
+
+
+    // Delete task from ModeratorTask Table
+    @Transactional
+    public void deleteTask(Integer modId) {
+
+        // Check Inputs
+<span class="nc" id="L195">        checkModId(modId);</span>
+
+        // Get Mod
+<span class="nc" id="L198">        Moderator mod = moderatorRepository.findById((int)modId);</span>
+<span class="nc bnc" id="L199" title="All 2 branches missed.">        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Complete Task. Moderator does not exist for the Mod ID entered. (was null) &quot;); }</span>
+
+        // Get Task
+<span class="nc" id="L202">        ModeratorTask task = mod.getTask();</span>
+<span class="nc bnc" id="L203" title="All 2 branches missed.">        if (task == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Complete Task. Moderator does not have an assigned task. (was null) &quot;); }</span>
+<span class="nc" id="L204">        int taskId = task.getId();</span>
+<span class="nc bnc" id="L205" title="All 2 branches missed.">        if (taskId &lt;= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Complete Task. Task of Moderator has an invalid Task ID. (was 0 or negative) &quot; ); }</span>
+
+        // Remove Relationship      Not doing so causes SpringBoot/Hibernate to bitch and moan in the form of exceptions
+<span class="nc" id="L208">        mod.setTask(null);</span>
+<span class="nc" id="L209">        moderatorRepository.save(mod);</span>
+
+        // Delete Task
+<span class="nc" id="L212">        modTaskService.deleteTask(taskId);</span>
+
+<span class="nc" id="L214">        mod.setTask(null);  // Unassign task from moderator</span>
+<span class="nc" id="L215">        moderatorRepository.save(mod);</span>
+<span class="nc" id="L216">    }</span>
+
+
+    // Remove a Moderator from the Moderator Table
+    @Transactional
+    public void removeModerator(Integer id, Integer modId) {
+
+        // Check inputs
+<span class="nc" id="L224">        checkModId(modId);</span>
+<span class="nc bnc" id="L225" title="All 4 branches missed.">        if ( (id == null) || (id &lt;= 0) ) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Remove Moderator. ID of Moderator to be removed is invalid. (was 0 or negative) &quot;); }</span>
+
+<span class="nc" id="L227">        Moderator mod = moderatorRepository.findById((int)id);</span>
+<span class="nc bnc" id="L228" title="All 2 branches missed.">        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Remove Moderator. Moderator does not exist for the Mod ID entered. (was null) &quot;); }</span>
+
+<span class="nc" id="L230">        User user = mod.getUser();</span>
+<span class="nc bnc" id="L231" title="All 2 branches missed.">        if (user == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Remove Moderator. User does not exist for the Moderator entered. (was null) &quot;); }</span>
+
+        // Remove relationship with User Table
+<span class="nc" id="L234">        mod.setUser(null);</span>
+
+        // Check if moderator is assigned to a task
+<span class="nc" id="L237">        ModeratorTask task = mod.getTask();</span>
+<span class="nc bnc" id="L238" title="All 2 branches missed.">        if (task != null) {</span>
+            // Unassign and requeue task
+<span class="nc" id="L240">            task.setTaskStatus(ModeratorTask.TaskStatus.QUEUED);</span>
+<span class="nc" id="L241">            modTaskRepository.save(task);</span>
+        }
+
+<span class="nc" id="L244">        moderatorRepository.deleteById(id); // Delete moderator</span>
+
+        // Change user back to a normal user
+<span class="nc" id="L247">        user.setUserType('U');</span>
+<span class="nc" id="L248">        userRepository.save(user);</span>
+<span class="nc" id="L249">    }</span>
+
+//    // Extremely unsafe method. Comment out after done.
+//    // Use for putting first mod into moderator table (for testing)
+//    Moderator createOriginalMod(Moderator mod) {
+//
+//        // Check request body
+//        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Empty or incorrect request body for Mod Post (was null) &quot;); }
+//        if (mod.getUserId() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Empty or incorrect User ID field entered (was 0) &quot;); }
+//
+//        // Check user
+//        User user = userRepository.findById(mod.getUserId());
+//        if (user == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;A User does not exist for entered User ID (User was null) &quot;); }
+//
+//        // Check filter
+//        if (mod.getModFilter() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Empty or incorrect ModFilter ID field entered (was 0) &quot;); }
+//        // TODO: check if filter actually exists
+//
+//        mod.setTask(null);  // No task assigned
+//        mod.setUser(user);  // Lock in user
+//
+//        // Update and save user type status
+//        user.setUserType('M');
+//        userRepository.save(user);
+//
+//        moderatorRepository.save(mod);
+//        return mod;
+//    }
+
+
+
+
+
+
+
+    // Helper Methods
+
+    // Check if entered moderator ID exists inside the Moderator Table
+    private void checkModId(Integer modId) {
+<span class="nc bnc" id="L288" title="All 4 branches missed.">        if ((modId == null) || (modId &lt; 0)) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;CheckModId Failed. Empty Moderator ID field. (was null or negative) &quot;); }</span>
+<span class="nc" id="L289">        boolean modExists = moderatorRepository.existsById((int)modId);  // True if mod exists, else false</span>
+<span class="nc bnc" id="L290" title="All 2 branches missed.">        if (modExists) {</span>
+<span class="nc" id="L291">            return;</span>
+        } else {
+<span class="nc" id="L293">            throw new ResponseStatusException(HttpStatus.FORBIDDEN, &quot;ACCESS DENIED\nREASON: Entered ID Does Not Have Moderator Privileges&quot;);</span>
+        }
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

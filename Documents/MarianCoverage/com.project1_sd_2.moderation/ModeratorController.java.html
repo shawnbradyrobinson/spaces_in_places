@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ModeratorController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.moderation</a> &gt; <span class="el_source">ModeratorController.java</span></div><h1>ModeratorController.java</h1><pre class="source lang-java linenums">package com.project1_sd_2.moderation;
+
+import com.project1_sd_2.moderation.Moderator;
+import com.project1_sd_2.user.User;
+import io.swagger.v3.oas.annotations.Operation;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import com.project1_sd_2.user.UserRepository;
+import org.springframework.web.server.ResponseStatusException;
+//import jakarta.servlet.http.HttpSession;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * General Moderator Controller
+ * @author Isaiah Pridie
+ */
+
+@RestController
+<span class="fc" id="L24">public class ModeratorController {</span>
+
+    @Autowired
+    ModeratorService modService;
+
+    @Autowired
+    private ModeratorRepository moderatorRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    private static final String success = &quot;{\&quot;message\&quot;:\&quot;success\&quot;}&quot;;
+    private static final String failure = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;}&quot;;
+
+    /*
+    What is the point of this class?
+        - To contain and store a list of moderators
+            - i.e. who is a moderator and who is not
+            - Is that moderator online/open to work (websocket --&gt; for now ignore in this class)
+            - What filter is that moderator assigned to?
+            - What task is that moderator handling?
+
+
+    - C (create)
+        - Add a user from the user table to the moderator table
+        - Update status inside of User table
+        - Set default fields to what they need to be for the very start of a moderator
+        - Maybe functionality for each mod to have a second password
+            - Extend a method off of login, override method, sign in?
+                - Too much work. nvm. lol.
+
+    - R (read)
+        - Get information of what task they have (Lots of gets)
+            - Choose what they want to see.
+            - Implement from ModeratorTask classes
+
+    - U (update)
+        - Moderator can choose their own filter (PATCH)
+        - Assign a task (PATCH)
+
+
+    - D (delete)
+        - Remove a moderator from the moderator table. Update User table
+            - Admin can remove moderator. Moderator can remove themselves.
+
+    - L (list)
+        - View how many tasks there are in each filter of moderation queue?
+            - Might choose to switch over to help
+            - Still cannot choose which item to moderate specifically
+                - Don't want mods to pick and choose easy tasks
+
+    - Separate controller and service class for actual moderation
+        - Editing notes
+        - Removing notes
+        - Editing chats
+        - Removing chats
+        - Removing users
+     */
+
+
+    /**
+     * Get a list of all moderators
+     * @param modId ID of the Moderator calling this method
+     * @return A list of all moderators
+     */
+    @Operation(summary = &quot;Get a list of all moderators&quot;)
+    @GetMapping(path = &quot;/moderators/modCheck&quot;)
+    List&lt;Moderator&gt; getAllModerators(@RequestParam Integer modId) {
+<span class="nc" id="L92">        return modService.listAllMods(modId);</span>
+    }
+
+
+    /**
+     * Find and return a moderator by a moderator ID
+     * @param id ID of the Moderator object wanting to be gotten
+     * @param modId ID of the Moderator calling this method
+     * @return A moderator object with the entered ID
+     */
+    @Operation(summary = &quot;Find and return a moderator by a moderator ID&quot;)
+    @GetMapping(path = &quot;/moderators/modId/{id}/modCheck&quot;)
+<span class="nc" id="L104">    Moderator getModeratorById(@PathVariable int id, @RequestParam Integer modId) { return modService.getModById(id, modId); }</span>
+
+
+    /**
+     * Find and return a Moderator by a userId
+     * @param userId ID of the user object inside the moderator object
+     * @return A Moderator object with the entered userId
+     */
+    @Operation(summary = &quot;Find and return a Moderator by a userId&quot;)
+    @GetMapping(path = &quot;/moderators/userId/{userId}/modCheck&quot;)
+<span class="nc" id="L114">    Moderator getModeratorByUserId(@PathVariable int userId, @RequestParam Integer modId) { return modService.getModByUserId(userId, modId); }</span>
+
+
+    /**
+     * URL: /moderators/access?modId=int
+     * Body:
+     * {
+     *      &quot;UserId&quot;: &quot;int&quot;,
+     *      &quot;ModFilterId&quot;: &quot;int&quot;
+     * }
+     * Create a new moderator
+     * @param mod Moderator Request Body from frontend
+     * @return A Moderator object
+     */
+    @Operation(summary = &quot;Create a new moderator&quot;)
+    @PostMapping(path = &quot;/moderators/modCheck&quot;)
+<span class="nc" id="L130">    Moderator createMod(@RequestBody Moderator mod, @RequestParam Integer modId) { return modService.createMod(mod, modId); }</span>
+
+
+    // Change a Moderator's Assigned Filter
+    @PatchMapping(path = &quot;/moderators/patch/modFilter/modCheck&quot;)
+    void patchFilter(@RequestBody Moderator body, @RequestParam Integer modId) {
+<span class="nc" id="L136">        modService.changeFilter(body, modId);</span>
+<span class="nc" id="L137">    }</span>
+
+
+    // Change a Moderators Task
+    @PatchMapping(path = &quot;/moderators/assignTask/mod/{modId}&quot;)
+<span class="nc" id="L142">    Moderator changeTask(@PathVariable Integer modId) { return modService.assignTask(modId); }</span>
+
+
+    // Mark a Moderators task as completed/finished/resolved (delete/resolve task)
+    @DeleteMapping(path = &quot;/moderators/resolveTask/mod/{modId}&quot;)
+<span class="nc" id="L147">    void finishTask(@PathVariable Integer modId) { modService.deleteTask(modId); }</span>
+
+
+    // Remove a moderator
+    @DeleteMapping(path = &quot;/moderators/mod/{id}/modCheck&quot;)
+<span class="nc" id="L152">    void deleteModerator(@PathVariable Integer id, @RequestParam Integer modId) { modService.removeModerator(id, modId); }</span>
+
+
+//    // Extremely unsafe method. Comment out after done
+//    // Used for putting first Moderator into Moderator Table (initially for testing)
+//    @PostMapping(path = &quot;/moderators/post&quot;)
+//    Moderator createOriginalMod(@RequestBody Moderator mod) {
+//        return modService.createOriginalMod(mod);
+//    }
+
+
+    // Quick (inefficient) check to see who is a mod
+    @Operation(summary = &quot;Check if a user is a mod. Returns true if mod, else false.&quot;)
+    @GetMapping(path = &quot;/moderator/isMod/{userId}&quot;)
+    Boolean checkIfMod(@PathVariable Integer userId) {
+
+        // Check Input
+<span class="nc bnc" id="L169" title="All 4 branches missed.">        if( (userId == null) || (userId &lt; 0) ) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to check if User is a Mod. Empty User ID field. (was null or negative) &quot;); }</span>
+
+        // Grab Mod
+<span class="nc" id="L172">        Moderator mod = moderatorRepository.findByUser_id(userId);</span>
+<span class="nc bnc" id="L173" title="All 2 branches missed.">        if (mod == null) { return false; }</span>
+
+<span class="nc" id="L175">        return true;</span>
+    }
+
+
+}   // end class
+
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

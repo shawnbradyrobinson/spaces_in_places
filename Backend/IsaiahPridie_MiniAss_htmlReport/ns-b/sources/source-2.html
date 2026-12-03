@@ -1,0 +1,362 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > LobbyParticipantController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.project1_sd_2.pin.dynamicPins.lobbyParticipant</a>
+</div>
+
+<h1>Coverage Summary for Class: LobbyParticipantController (com.project1_sd_2.pin.dynamicPins.lobbyParticipant)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">LobbyParticipantController</td>
+<td class="coverageStat">
+  <span class="percent">
+    14.3%
+  </span>
+  <span class="absValue">
+    (1/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/38)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    1.9%
+  </span>
+  <span class="absValue">
+    (1/53)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">LobbyParticipantController$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    14.3%
+  </span>
+  <span class="absValue">
+    (1/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/38)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    1.9%
+  </span>
+  <span class="absValue">
+    (1/53)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.project1_sd_2.pin.dynamicPins.lobbyParticipant;
+&nbsp;
+&nbsp;import com.project1_sd_2.pin.dynamicPins.lobby.Lobby;
+&nbsp;import com.project1_sd_2.pin.dynamicPins.lobby.LobbyRepository;
+&nbsp;import com.project1_sd_2.user.User;
+&nbsp;import com.project1_sd_2.user.UserRepository;
+&nbsp;import io.swagger.v3.oas.annotations.Operation;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.transaction.annotation.Transactional;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;/**
+&nbsp;I need to:
+&nbsp;    Make a way for LobbyController to easily get #Users in a Lobby
+&nbsp;
+&nbsp;What this controller needs to do:
+&nbsp;  - Add a user to the table
+&nbsp;    - Do checks here for capacity?
+&nbsp;      - But also count on frontend doing checks - that will be cleanest
+&nbsp;  - Remove a user to the table
+&nbsp;  - Interact with lobby to change the number of users in the table
+&nbsp;
+&nbsp;  - What does post need?
+&nbsp;    - Need userId to get user
+&nbsp;    - Need LobbyId that user is a part of
+&nbsp;
+&nbsp;    @author Isaiah Pridie
+&nbsp; */
+&nbsp;
+&nbsp;@RestController
+<b class="fc">&nbsp;public class LobbyParticipantController {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private LobbyParticipantRepository lobbyParticipantRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private LobbyRepository lobbyRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private UserRepository userRepository;
+&nbsp;
+&nbsp;    // Success and Failure strings
+&nbsp;
+&nbsp;    private static final String success = &quot;{\&quot;message\&quot;:\&quot;success\&quot;}&quot;;
+&nbsp;    private static final String failureLobbyId_Null = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;reason\&quot;:\&quot;Tried to Add User to Lobby. But Lobby ID does not exist.\&quot;}&quot;;
+&nbsp;    private static final String failureLobbyFull = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;reason\&quot;:\&quot;Tried to Add User to Lobby. But Lobby is full.\&quot;}&quot;;
+&nbsp;    private static final String failureUserId_Null = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;reason\&quot;:\&quot;Tried to Add User to Lobby. But User ID does not exist.\&quot;}&quot;;
+&nbsp;    private static final String failureUserId_Null_Participant = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;reason:\&quot;:\&quot;Tried to Remove User from Lobby. But User ID does not exist.\&quot;}&quot;;
+&nbsp;    private static final String failureParticipantDNE = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;reason\&quot;:\&quot;Tried to Remove User from Lobby. But User does not exist in LobbyParticipant Table.\&quot;}&quot;;
+&nbsp;    private static final String failureLobbyDNE = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;reason\&quot;:\&quot;Tried to add User to Lobby. But the Lobby does not exist.\&quot;}&quot;;
+&nbsp;    private static final String failureUserDNE = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;reason\&quot;:\&quot;Tried to add User to Lobby. But the User does not exist.\&quot;}&quot;;
+&nbsp;    private static final String failureDuplicateUserInSomeLobby = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;reason\&quot;:\&quot;Tried to add User to a Lobby. But the User already exists in a Lobby.\&quot;}&quot;;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Create a Lobby participant.
+&nbsp;     * &lt;br&gt;This is how a User ENTERS and is SAVED to a LOBBY
+&nbsp;     * &lt;br&gt;Syntax of Request Body:
+&nbsp;     *&lt;br&gt;  {       &lt;ul&gt;
+&nbsp;     *          &quot;LobbyId&quot;: Integer,
+&nbsp;     *&lt;br&gt;      &quot;UserId&quot;:  Integer
+&nbsp;     *&lt;/ul&gt; }
+&nbsp;     * @param lobbyUser The User of a Lobby being stored
+&nbsp;     * @return A String saying if there was a success or failure when adding a User to a Lobby
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Create a Lobby participant.&quot;)
+&nbsp;    @Transactional
+&nbsp;    @PostMapping(path = &quot;/lobbyParticipants&quot;)
+&nbsp;    String addUserToLobby(@RequestBody LobbyParticipant lobbyUser) {
+&nbsp;
+&nbsp;        // TODO: Get something like a mutex lock when websockets come into the picture??
+&nbsp;
+&nbsp;        // Pull out and check Lobby ID
+<b class="nc">&nbsp;        Integer lobbyId = lobbyUser.getLobbyId();</b>
+<b class="nc">&nbsp;        if (lobbyId == null) { return failureLobbyId_Null; }</b>
+&nbsp;
+&nbsp;        // Get and Check Lobby
+<b class="nc">&nbsp;        Lobby lobby = lobbyRepository.findById((int)lobbyId);</b>
+<b class="nc">&nbsp;        if (lobby == null) { return failureLobbyDNE;}</b>
+&nbsp;
+&nbsp;        // If participant Count &gt;= participant Max, return failure
+<b class="nc">&nbsp;        int lobbyCount = getCountByLobbyId(lobbyId);</b>
+<b class="nc">&nbsp;        int lobbyCapacity = lobby.getParticipantCap();</b>
+<b class="nc">&nbsp;        if (lobbyCount &gt;= lobbyCapacity) { return failureLobbyFull; }</b>
+&nbsp;
+&nbsp;        // Pull out and check User ID
+<b class="nc">&nbsp;        Integer userId = lobbyUser.getUserId();</b>
+<b class="nc">&nbsp;        if (userId == null) { return failureUserId_Null; }</b>
+&nbsp;
+&nbsp;        // Get and Check User
+<b class="nc">&nbsp;        User user = userRepository.findById((int)userId);</b>
+<b class="nc">&nbsp;        if (user == null) { return failureUserDNE; }</b>
+&nbsp;
+&nbsp;        // Check if User already exists in table
+&nbsp;        // If so, instead of returning an error, move them to that lobby instead
+<b class="nc">&nbsp;        if (lobbyParticipantRepository.findFirstByUser_Id(userId) != null) {</b>
+<b class="nc">&nbsp;            patchMoveUser(userId, lobbyId);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Ignoring InviteOnly() functionality for right now
+&nbsp;        // TODO: InviteOnly() Functionality
+&nbsp;
+&nbsp;        // Set Lobby and User objects in LobbyParticipant Object
+<b class="nc">&nbsp;        lobbyUser.setLobby(lobby);</b>
+<b class="nc">&nbsp;        lobbyUser.setUser(user);</b>
+&nbsp;
+<b class="nc">&nbsp;        lobbyParticipantRepository.save(lobbyUser);</b>
+<b class="nc">&nbsp;        lobby.setParticipantCount(lobby.getParticipantCount() + 1);</b>
+<b class="nc">&nbsp;        return success;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Remove/Delete User from Lobby Participant Table
+&nbsp;     * &lt;br&gt;
+&nbsp;     * @param userId ID of the user to delete from lobbyParticipant Table
+&nbsp;     * @return A String of success or failure
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Remove/Delete User from Lobby Participant Table&quot;)
+&nbsp;    @Transactional
+&nbsp;    @DeleteMapping(path = &quot;/lobbyParticipants/users/{userId}&quot;)
+&nbsp;    String deleteUserFromLobby(@PathVariable Integer userId) {
+&nbsp;
+<b class="nc">&nbsp;        if (userId == null) { return failureUserId_Null_Participant; }</b>
+<b class="nc">&nbsp;        LobbyParticipant participant = lobbyParticipantRepository.findFirstByUser_Id(userId);</b>
+<b class="nc">&nbsp;        if (participant == null) { return failureParticipantDNE; }</b>
+&nbsp;
+&nbsp;        // TODO: Remove or reassign connection to Chat
+&nbsp;
+<b class="nc">&nbsp;        lobbyParticipantRepository.deleteById(participant.getId());</b>
+<b class="nc">&nbsp;        Lobby lobby = participant.getLobby();</b>
+<b class="nc">&nbsp;        lobby.setParticipantCount(lobby.getParticipantCount() - 1);</b>
+<b class="nc">&nbsp;        return success;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get the number of Users in a lobby
+&nbsp;     * @param lobbyId The ID of the lobby to get the number of participants from
+&nbsp;     * @return A number of current participants, or a magic number if an error is present.
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Get the number of Users in a lobby&quot;)
+&nbsp;    @GetMapping(path = &quot;/lobbyParticipants/count/lobby/{lobbyId}&quot;)
+&nbsp;    int getCountByLobbyId(@PathVariable Integer lobbyId) {
+&nbsp;
+<b class="nc">&nbsp;        if (lobbyId == null) { return -1; } // Make sure ID is not null</b>
+<b class="nc">&nbsp;        Lobby lobby = lobbyRepository.findById((int)lobbyId);</b>
+<b class="nc">&nbsp;        if (lobby == null) { return -10; }  // Make sure Lobby exists</b>
+&nbsp;
+<b class="nc">&nbsp;        return lobbyParticipantRepository.countByLobby_Id(lobbyId);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get ALL users in a lobby
+&nbsp;     * @param lobbyId ID of the Lobby to search for Users in
+&nbsp;     * @return List of Users in the specified Lobby
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Get ALL users in a lobby&quot;)
+&nbsp;    @GetMapping(path = &quot;/lobbyParticipants/users/lobby/{lobbyId}&quot;)
+&nbsp;    List&lt;LobbyParticipant&gt; getAllUsersInLobby(@PathVariable Integer lobbyId) {
+&nbsp;
+<b class="nc">&nbsp;        if (lobbyId == null) { return null; } // Make sure ID is not null</b>
+<b class="nc">&nbsp;        Lobby lobby = lobbyRepository.findById((int)lobbyId);</b>
+<b class="nc">&nbsp;        if (lobby == null) { return null; }  // Make sure Lobby exists</b>
+&nbsp;
+<b class="nc">&nbsp;        return lobbyParticipantRepository.findByLobby_Id(lobbyId);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get ALL Users from ALL Lobbies
+&nbsp;     * @return A list of all users in all lobbies
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Get ALL Users from ALL Lobbies&quot;)
+&nbsp;    @GetMapping(path = &quot;/lobbyParticipants/users&quot;)
+&nbsp;    List&lt;LobbyParticipant&gt; getAllUsersInLobbies() {
+<b class="nc">&nbsp;        return lobbyParticipantRepository.findAll();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Move a User from one Lobby to another Lobby
+&nbsp;     * &lt;br&gt;TBH mainly just have this here to knock out the PUT/PATCH requirement
+&nbsp;     * &lt;br&gt;May have future uses i.e. broadcasting events, allowing users to click and join a relevant lobby.
+&nbsp;     * @param userId  ID of the User being moved
+&nbsp;     * @param lobbyId ID of the NEW Lobby i.e. Where the User is being moved to
+&nbsp;     * @return LobbyParticipant object
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Move a User from one Lobby to another Lobby&quot;)
+&nbsp;    @Transactional
+&nbsp;    @PatchMapping(path = &quot;/lobbyParticipants/{userId}/lobby/{lobbyId}&quot;)
+&nbsp;    LobbyParticipant patchMoveUser(@PathVariable Integer userId, @PathVariable Integer lobbyId) {
+&nbsp;
+&nbsp;        // Check inputs for null
+<b class="nc">&nbsp;        if (userId == null) { return null; }</b>
+<b class="nc">&nbsp;        if (lobbyId == null) { return null; }</b>
+&nbsp;
+&nbsp;        // Check if newLobby, User, and oldLobby all exist
+<b class="nc">&nbsp;        Lobby newLobby = lobbyRepository.findById((int)lobbyId);</b>
+<b class="nc">&nbsp;        if (newLobby == null) { return null; }</b>
+<b class="nc">&nbsp;        LobbyParticipant lobbyUser = lobbyParticipantRepository.findFirstByUser_Id(userId);</b>
+<b class="nc">&nbsp;        if (lobbyUser == null) { return null; }</b>
+<b class="nc">&nbsp;        Lobby oldLobby = lobbyUser.getLobby();</b>
+<b class="nc">&nbsp;        if (oldLobby == null) { return null; }</b>
+&nbsp;
+&nbsp;        // Check if New Lobby has capacity available
+<b class="nc">&nbsp;        if (newLobby.getParticipantCount() &gt;= newLobby.getParticipantCap()) { return null; }</b>
+&nbsp;
+&nbsp;        // If trying to move user from current lobby to current lobby, just return the user
+<b class="nc">&nbsp;        if (oldLobby.getId() == newLobby.getId()) { return lobbyUser; }</b>
+&nbsp;
+&nbsp;        // Change participation counts
+<b class="nc">&nbsp;        newLobby.setParticipantCount(newLobby.getParticipantCount() + 1);</b>
+<b class="nc">&nbsp;        oldLobby.setParticipantCount(oldLobby.getParticipantCount() - 1);</b>
+&nbsp;
+&nbsp;        // Remove User from old Lobby
+<b class="nc">&nbsp;        deleteUserFromLobby((int)userId);</b>
+<b class="nc">&nbsp;        lobbyUser.setLobby(newLobby);</b>
+&nbsp;
+<b class="nc">&nbsp;        lobbyParticipantRepository.save(lobbyUser);</b>
+<b class="nc">&nbsp;        lobbyRepository.save(oldLobby);</b>
+<b class="nc">&nbsp;        lobbyRepository.save(newLobby);</b>
+<b class="nc">&nbsp;        return lobbyUser;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-02 23:53</div>
+</div>
+</body>
+</html>

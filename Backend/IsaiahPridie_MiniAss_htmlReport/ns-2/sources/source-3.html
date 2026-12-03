@@ -1,0 +1,431 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > ModeratorService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.project1_sd_2.moderation</a>
+</div>
+
+<h1>Coverage Summary for Class: ModeratorService (com.project1_sd_2.moderation)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">ModeratorService</td>
+<td class="coverageStat">
+  <span class="percent">
+    10%
+  </span>
+  <span class="absValue">
+    (1/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/54)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    1.3%
+  </span>
+  <span class="absValue">
+    (1/75)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">ModeratorService$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    10%
+  </span>
+  <span class="absValue">
+    (1/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/54)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    1.3%
+  </span>
+  <span class="absValue">
+    (1/75)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.project1_sd_2.moderation;
+&nbsp;
+&nbsp;import com.project1_sd_2.moderation.moderationTask.ModeratorTask;
+&nbsp;import com.project1_sd_2.moderation.moderationTask.ModeratorTaskController;
+&nbsp;import com.project1_sd_2.moderation.moderationTask.ModeratorTaskRepository;
+&nbsp;import com.project1_sd_2.moderation.moderationTask.ModeratorTaskService;
+&nbsp;import com.project1_sd_2.notes.NoteRepository;
+&nbsp;import com.project1_sd_2.pin.dynamicPins.chat.ChatRepository;
+&nbsp;import com.project1_sd_2.user.User;
+&nbsp;import com.project1_sd_2.user.UserController;
+&nbsp;import com.project1_sd_2.user.UserRepository;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;import org.springframework.transaction.annotation.Transactional;
+&nbsp;import org.springframework.web.bind.annotation.PostMapping;
+&nbsp;import org.springframework.web.bind.annotation.RequestBody;
+&nbsp;import org.springframework.web.server.ResponseStatusException;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@Service
+<b class="fc">&nbsp;public class ModeratorService {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private ModeratorRepository moderatorRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private NoteRepository noteRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private ChatRepository chatRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private UserRepository userRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private ModeratorTaskService modTaskService;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private ModeratorTaskController modTaskController;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private ModeratorTaskRepository modTaskRepository;
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Create a new Moderator
+&nbsp;     * Pull in a User from the User Table
+&nbsp;     * @param mod Moderator request body as an input for creating a new mod
+&nbsp;     * @param modId Moderator ID input to confirm a Moderator called the method
+&nbsp;     * @return The new Moderator object
+&nbsp;     */
+&nbsp;    public Moderator createMod(Moderator mod, Integer modId) {
+&nbsp;
+&nbsp;        // Check inputs
+<b class="nc">&nbsp;        checkModId(modId);</b>
+&nbsp;
+&nbsp;        // Check request body
+<b class="nc">&nbsp;        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Create Mod Failed. Empty or incorrect request body for Mod Post. (was null) &quot;); }</b>
+<b class="nc">&nbsp;        if (mod.getUserId() &lt; 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Create Mod Failed. Empty or incorrect User ID field entered. (was 0) &quot;); }</b>
+&nbsp;
+&nbsp;        // Check user
+<b class="nc">&nbsp;        User user = userRepository.findById(mod.getUserId());</b>
+<b class="nc">&nbsp;        if (user == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Create Mod Failed. A User does not exist for entered User ID. (User was null) &quot;); }</b>
+&nbsp;
+&nbsp;        // Check filter
+<b class="nc">&nbsp;        if (mod.getModFilter() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Create Mod Failed. Empty or incorrect ModFilter ID field entered. (was 0) &quot;); }</b>
+&nbsp;        // TODO: check if filter actually exists
+&nbsp;
+<b class="nc">&nbsp;        mod.setTask(null);  // No task assigned</b>
+<b class="nc">&nbsp;        mod.setUser(user);  // Lock in user</b>
+&nbsp;
+&nbsp;        // Update and save user type status
+<b class="nc">&nbsp;        user.setUserType(&#39;M&#39;);</b>
+<b class="nc">&nbsp;        userRepository.save(user);</b>
+&nbsp;
+<b class="nc">&nbsp;        moderatorRepository.save(mod);</b>
+<b class="nc">&nbsp;        return mod;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get a list of all current Moderators
+&nbsp;     * @return A list of all Moderators
+&nbsp;     */
+&nbsp;    public List&lt;Moderator&gt; listAllMods(Integer modId) {
+<b class="nc">&nbsp;        checkModId(modId);  // Check input</b>
+<b class="nc">&nbsp;        return moderatorRepository.findAll();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Find and return a Moderator by a modId
+&nbsp;     * @param id ID of the Moderator object wanting to get
+&nbsp;     * @param modId ID of the Moderator calling this method
+&nbsp;     * @return A Moderator object with the entered ID
+&nbsp;     */
+&nbsp;    public Moderator getModById(Integer id, Integer modId) {
+&nbsp;
+&nbsp;        // Check inputs
+<b class="nc">&nbsp;        checkModId(modId);</b>
+<b class="nc">&nbsp;        checkModId(id);</b>
+&nbsp;
+&nbsp;        // Get Moderator
+<b class="nc">&nbsp;        Moderator mod = moderatorRepository.findById((int)id);</b>
+<b class="nc">&nbsp;        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;A Moderator does not exist for entered Mod ID (Mod was null) &quot;); }</b>
+&nbsp;
+<b class="nc">&nbsp;        return mod;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Find and return a Moderator by a userId
+&nbsp;     * @param userId ID of the User object inside the Moderator object
+&nbsp;     * @param modId ID of the Moderator calling this method
+&nbsp;     * @return A Moderator object with the entered userId
+&nbsp;     */
+&nbsp;    public Moderator getModByUserId(Integer userId, Integer modId) {
+&nbsp;
+&nbsp;        // Check inputs
+<b class="nc">&nbsp;        checkModId(modId);</b>
+<b class="nc">&nbsp;        if ( (userId == null) || (userId &lt; 0) ) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Empty or incorrect User ID field entered (was 0) &quot;); }</b>
+&nbsp;
+&nbsp;        // Get mod
+<b class="nc">&nbsp;        Moderator mod = moderatorRepository.findByUser_id(userId);</b>
+<b class="nc">&nbsp;        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;A Moderator does not exist for entered User ID (User was null) &quot;); }</b>
+&nbsp;
+<b class="nc">&nbsp;        return mod;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Change the assigned filter of a Moderator
+&nbsp;     * @param body Request Body holding necessary fields to change filter of a Moderator
+&nbsp;     * @param modId ID of the Moderator calling this method
+&nbsp;     */
+&nbsp;    public void changeFilter(Moderator body, Integer modId) {
+&nbsp;
+&nbsp;        // Check inputs
+<b class="nc">&nbsp;        checkModId(modId);</b>
+<b class="nc">&nbsp;        if (body == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Empty or incorrect request body (was null) &quot;); }</b>
+<b class="nc">&nbsp;        if (body.getModFilter() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Empty or incorrect ModFilter ID field entered (was 0) &quot;); }</b>
+<b class="nc">&nbsp;        if (body.getId() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Empty or incorrect Mod ID field entered (was 0) &quot;); }</b>
+&nbsp;
+&nbsp;        // Find and Check if Mod exists
+<b class="nc">&nbsp;        Moderator mod = moderatorRepository.findById(body.getId());</b>
+<b class="nc">&nbsp;        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;A Moderator does not exist for entered Mod ID (Mod was null) &quot;); }</b>
+&nbsp;
+<b class="nc">&nbsp;        if (mod.getModFilter() == body.getModFilter()) { return; }  // If changing it to the same filter, prevent an extra DB access and return</b>
+&nbsp;
+<b class="nc">&nbsp;        mod.setModFilter(body.getModFilter());  // assign new filter</b>
+<b class="nc">&nbsp;        moderatorRepository.save(mod);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     *
+&nbsp;     * @param modId ID of the moderator calling this method and being assigned a task
+&nbsp;     * @return New Moderator object after assigning a task
+&nbsp;     */
+&nbsp;    public Moderator assignTask(Integer modId) {
+&nbsp;
+&nbsp;        // Check inputs
+<b class="nc">&nbsp;        checkModId(modId);</b>
+&nbsp;
+&nbsp;        // Grab mod from Database
+<b class="nc">&nbsp;        Moderator mod = moderatorRepository.findById((int)modId);</b>
+<b class="nc">&nbsp;        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Assign Moderator a Task Failed. Moderator Does Not Exist for Entered Mod ID (Mod object from database was null) &quot;); }</b>
+&nbsp;
+&nbsp;        // Check if mod already has a task
+<b class="nc">&nbsp;        if (mod.getTask() != null) { throw new ResponseStatusException(HttpStatus.CONFLICT, &quot;Assign Moderator a Task Failed. Moderator is Already Assigned a Task. &quot;); }</b>
+&nbsp;
+&nbsp;        // Grab oldest queued task with mod&#39;s filterId
+<b class="nc">&nbsp;        ModeratorTask task = modTaskService.getNextTask(mod.getModFilter());</b>
+<b class="nc">&nbsp;        if (task == null) { return mod; }   // If no task exist, return mod without assignment</b>
+&nbsp;
+&nbsp;        // Change Task Status to ASSIGNED
+<b class="nc">&nbsp;        task.setTaskStatus(ModeratorTask.TaskStatus.ASSIGNED);</b>
+<b class="nc">&nbsp;        modTaskRepository.save(task);</b>
+&nbsp;
+&nbsp;        // Assign the task to the moderator
+<b class="nc">&nbsp;        mod.setTask(task);</b>
+<b class="nc">&nbsp;        moderatorRepository.save(mod);</b>
+&nbsp;
+<b class="nc">&nbsp;        return mod;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    // Delete task from ModeratorTask Table
+&nbsp;    @Transactional
+&nbsp;    public void deleteTask(Integer modId) {
+&nbsp;
+&nbsp;        // Check Inputs
+<b class="nc">&nbsp;        checkModId(modId);</b>
+&nbsp;
+&nbsp;        // Get Mod
+<b class="nc">&nbsp;        Moderator mod = moderatorRepository.findById((int)modId);</b>
+<b class="nc">&nbsp;        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Complete Task. Moderator does not exist for the Mod ID entered. (was null) &quot;); }</b>
+&nbsp;
+&nbsp;        // Get Task
+<b class="nc">&nbsp;        ModeratorTask task = mod.getTask();</b>
+<b class="nc">&nbsp;        if (task == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Complete Task. Moderator does not have an assigned task. (was null) &quot;); }</b>
+<b class="nc">&nbsp;        int taskId = task.getId();</b>
+<b class="nc">&nbsp;        if (taskId &lt;= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Complete Task. Task of Moderator has an invalid Task ID. (was 0 or negative) &quot; ); }</b>
+&nbsp;
+&nbsp;        // Remove Relationship      Not doing so causes SpringBoot/Hibernate to bitch and moan in the form of exceptions
+<b class="nc">&nbsp;        mod.setTask(null);</b>
+<b class="nc">&nbsp;        moderatorRepository.save(mod);</b>
+&nbsp;
+&nbsp;        // Delete Task
+<b class="nc">&nbsp;        modTaskService.deleteTask(taskId);</b>
+&nbsp;
+<b class="nc">&nbsp;        mod.setTask(null);  // Unassign task from moderator</b>
+<b class="nc">&nbsp;        moderatorRepository.save(mod);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    // Remove a Moderator from the Moderator Table
+&nbsp;    @Transactional
+&nbsp;    public void removeModerator(Integer id, Integer modId) {
+&nbsp;
+&nbsp;        // Check inputs
+<b class="nc">&nbsp;        checkModId(modId);</b>
+<b class="nc">&nbsp;        if ( (id == null) || (id &lt;= 0) ) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Remove Moderator. ID of Moderator to be removed is invalid. (was 0 or negative) &quot;); }</b>
+&nbsp;
+<b class="nc">&nbsp;        Moderator mod = moderatorRepository.findById((int)id);</b>
+<b class="nc">&nbsp;        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Remove Moderator. Moderator does not exist for the Mod ID entered. (was null) &quot;); }</b>
+&nbsp;
+<b class="nc">&nbsp;        User user = mod.getUser();</b>
+<b class="nc">&nbsp;        if (user == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Remove Moderator. User does not exist for the Moderator entered. (was null) &quot;); }</b>
+&nbsp;
+&nbsp;        // Remove relationship with User Table
+<b class="nc">&nbsp;        mod.setUser(null);</b>
+&nbsp;
+&nbsp;        // Check if moderator is assigned to a task
+<b class="nc">&nbsp;        ModeratorTask task = mod.getTask();</b>
+<b class="nc">&nbsp;        if (task != null) {</b>
+&nbsp;            // Unassign and requeue task
+<b class="nc">&nbsp;            task.setTaskStatus(ModeratorTask.TaskStatus.QUEUED);</b>
+<b class="nc">&nbsp;            modTaskRepository.save(task);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        moderatorRepository.deleteById(id); // Delete moderator</b>
+&nbsp;
+&nbsp;        // Change user back to a normal user
+<b class="nc">&nbsp;        user.setUserType(&#39;U&#39;);</b>
+<b class="nc">&nbsp;        userRepository.save(user);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;//    // Extremely unsafe method. Comment out after done.
+&nbsp;//    // Use for putting first mod into moderator table (for testing)
+&nbsp;//    Moderator createOriginalMod(Moderator mod) {
+&nbsp;//
+&nbsp;//        // Check request body
+&nbsp;//        if (mod == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Empty or incorrect request body for Mod Post (was null) &quot;); }
+&nbsp;//        if (mod.getUserId() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Empty or incorrect User ID field entered (was 0) &quot;); }
+&nbsp;//
+&nbsp;//        // Check user
+&nbsp;//        User user = userRepository.findById(mod.getUserId());
+&nbsp;//        if (user == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;A User does not exist for entered User ID (User was null) &quot;); }
+&nbsp;//
+&nbsp;//        // Check filter
+&nbsp;//        if (mod.getModFilter() == 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Empty or incorrect ModFilter ID field entered (was 0) &quot;); }
+&nbsp;//        // TODO: check if filter actually exists
+&nbsp;//
+&nbsp;//        mod.setTask(null);  // No task assigned
+&nbsp;//        mod.setUser(user);  // Lock in user
+&nbsp;//
+&nbsp;//        // Update and save user type status
+&nbsp;//        user.setUserType(&#39;M&#39;);
+&nbsp;//        userRepository.save(user);
+&nbsp;//
+&nbsp;//        moderatorRepository.save(mod);
+&nbsp;//        return mod;
+&nbsp;//    }
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;    // Helper Methods
+&nbsp;
+&nbsp;    // Check if entered moderator ID exists inside the Moderator Table
+&nbsp;    private void checkModId(Integer modId) {
+<b class="nc">&nbsp;        if ((modId == null) || (modId &lt; 0)) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;CheckModId Failed. Empty Moderator ID field. (was null or negative) &quot;); }</b>
+<b class="nc">&nbsp;        boolean modExists = moderatorRepository.existsById((int)modId);  // True if mod exists, else false</b>
+<b class="nc">&nbsp;        if (modExists) {</b>
+&nbsp;            return;
+&nbsp;        } else {
+<b class="nc">&nbsp;            throw new ResponseStatusException(HttpStatus.FORBIDDEN, &quot;ACCESS DENIED\nREASON: Entered ID Does Not Have Moderator Privileges&quot;);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-02 23:53</div>
+</div>
+</body>
+</html>

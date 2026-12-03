@@ -1,0 +1,378 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > SubFilterController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.project1_sd_2.subfilter</a>
+</div>
+
+<h1>Coverage Summary for Class: SubFilterController (com.project1_sd_2.subfilter)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">SubFilterController</td>
+<td class="coverageStat">
+  <span class="percent">
+    8.3%
+  </span>
+  <span class="absValue">
+    (1/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/30)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    1.9%
+  </span>
+  <span class="absValue">
+    (1/52)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">SubFilterController$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    8.3%
+  </span>
+  <span class="absValue">
+    (1/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/30)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    1.9%
+  </span>
+  <span class="absValue">
+    (1/52)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;
+&nbsp;package com.project1_sd_2.subfilter;
+&nbsp;
+&nbsp;import com.project1_sd_2.pin.PinRepository;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Map;
+&nbsp;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.transaction.annotation.Transactional;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;import org.springframework.web.server.ResponseStatusException;
+&nbsp;
+&nbsp;/**
+&nbsp; * Handles requests involving subfilters.
+&nbsp; */
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/subFilter&quot;)
+<b class="fc">&nbsp;public class SubFilterController {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private SubFilterRepository subFilterRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private PinRepository pinRepository;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get ALL subfilters.
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/all&quot;)
+&nbsp;    public List&lt;SubFilter&gt; getAllSubFilters() {
+<b class="nc">&nbsp;        return subFilterRepository.findAll();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get a specific subfilter by its ID.
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/id/{id}&quot;)
+&nbsp;    public SubFilter getSubFilterById(@PathVariable int id) {
+<b class="nc">&nbsp;        return requireSubFilter(id);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get all subfilters belonging to one main filter.
+&nbsp;     * This endpoint is used by the frontend.
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/{baseId}&quot;)
+&nbsp;    public List&lt;SubFilter&gt; getSubFiltersByBaseId(
+&nbsp;            @PathVariable int baseId) {
+&nbsp;
+<b class="nc">&nbsp;        validateBaseId(baseId);</b>
+&nbsp;
+<b class="nc">&nbsp;        return subFilterRepository</b>
+<b class="nc">&nbsp;                .findByBaseIdOrderByIdAsc(baseId);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Create a new subfilter.
+&nbsp;     *
+&nbsp;     * Example:
+&nbsp;     * {
+&nbsp;     *   &quot;name&quot;: &quot;Basketball&quot;,
+&nbsp;     *   &quot;baseId&quot;: 0
+&nbsp;     * }
+&nbsp;     */
+&nbsp;    @PostMapping
+&nbsp;    @ResponseStatus(HttpStatus.CREATED)
+&nbsp;    public SubFilter createSubFilter(
+&nbsp;            @RequestBody SubFilter request) {
+&nbsp;
+<b class="nc">&nbsp;        validate(request);</b>
+&nbsp;
+<b class="nc">&nbsp;        SubFilter subFilter = new SubFilter();</b>
+&nbsp;
+<b class="nc">&nbsp;        subFilter.setName(request.getName().trim());</b>
+<b class="nc">&nbsp;        subFilter.setBaseId(request.getBaseId());</b>
+&nbsp;
+<b class="nc">&nbsp;        return subFilterRepository.save(subFilter);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Update an existing subfilter.
+&nbsp;     * Updates both the name and baseId.
+&nbsp;     */
+&nbsp;    @PutMapping(&quot;/{id}&quot;)
+&nbsp;    @Transactional
+&nbsp;    public SubFilter updateSubFilter(
+&nbsp;            @PathVariable int id,
+&nbsp;            @RequestBody SubFilter request) {
+&nbsp;
+<b class="nc">&nbsp;        validate(request);</b>
+&nbsp;
+<b class="nc">&nbsp;        SubFilter existing = requireSubFilter(id);</b>
+&nbsp;
+&nbsp;        // Prevent breaking existing pin relationships
+<b class="nc">&nbsp;        if (existing.getBaseId() != request.getBaseId()</b>
+<b class="nc">&nbsp;                &amp;&amp; pinRepository.existsBySubFilter_Id(id)) {</b>
+&nbsp;
+<b class="nc">&nbsp;            throw new ResponseStatusException(</b>
+&nbsp;                    HttpStatus.CONFLICT,
+&nbsp;                    &quot;Cannot change main filter while pins use this subfilter&quot;
+&nbsp;            );
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        existing.setName(request.getName().trim());</b>
+<b class="nc">&nbsp;        existing.setBaseId(request.getBaseId());</b>
+&nbsp;
+<b class="nc">&nbsp;        return subFilterRepository.save(existing);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Partially update a subfilter.
+&nbsp;     * Only changes the fields provided.
+&nbsp;     */
+&nbsp;    @PatchMapping(&quot;/{id}&quot;)
+&nbsp;    @Transactional
+&nbsp;    public SubFilter patchSubFilter(
+&nbsp;            @PathVariable int id,
+&nbsp;            @RequestBody Map&lt;String, Object&gt; changes) {
+&nbsp;
+<b class="nc">&nbsp;        SubFilter existing = requireSubFilter(id);</b>
+&nbsp;
+&nbsp;        // Update name if provided
+<b class="nc">&nbsp;        if (changes.containsKey(&quot;name&quot;)) {</b>
+&nbsp;
+<b class="nc">&nbsp;            Object value = changes.get(&quot;name&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (!(value instanceof String)</b>
+<b class="nc">&nbsp;                    || ((String) value).trim().isEmpty()) {</b>
+&nbsp;
+<b class="nc">&nbsp;                throw new ResponseStatusException(</b>
+&nbsp;                        HttpStatus.BAD_REQUEST,
+&nbsp;                        &quot;Name must not be empty&quot;
+&nbsp;                );
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            existing.setName(((String) value).trim());</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Update baseId if provided
+<b class="nc">&nbsp;        if (changes.containsKey(&quot;baseId&quot;)) {</b>
+&nbsp;
+<b class="nc">&nbsp;            Object value = changes.get(&quot;baseId&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (!(value instanceof Integer)) {</b>
+&nbsp;
+<b class="nc">&nbsp;                throw new ResponseStatusException(</b>
+&nbsp;                        HttpStatus.BAD_REQUEST,
+&nbsp;                        &quot;baseId must be an integer&quot;
+&nbsp;                );
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            int baseId = (Integer) value;</b>
+&nbsp;
+<b class="nc">&nbsp;            validateBaseId(baseId);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (existing.getBaseId() != baseId</b>
+<b class="nc">&nbsp;                    &amp;&amp; pinRepository.existsBySubFilter_Id(id)) {</b>
+&nbsp;
+<b class="nc">&nbsp;                throw new ResponseStatusException(</b>
+&nbsp;                        HttpStatus.CONFLICT,
+&nbsp;                        &quot;Cannot change main filter while pins use this subfilter&quot;
+&nbsp;                );
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            existing.setBaseId(baseId);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return subFilterRepository.save(existing);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Delete a subfilter.
+&nbsp;     * Does not delete pins associated with it.
+&nbsp;     */
+&nbsp;    @DeleteMapping(&quot;/{id}&quot;)
+&nbsp;    @Transactional
+&nbsp;    public ResponseEntity&lt;Void&gt; deleteSubFilter(
+&nbsp;            @PathVariable int id) {
+&nbsp;
+<b class="nc">&nbsp;        requireSubFilter(id);</b>
+&nbsp;
+&nbsp;        // Do not delete subfilters currently used by pins
+<b class="nc">&nbsp;        if (pinRepository.existsBySubFilter_Id(id)) {</b>
+&nbsp;
+<b class="nc">&nbsp;            throw new ResponseStatusException(</b>
+&nbsp;                    HttpStatus.CONFLICT,
+&nbsp;                    &quot;Subfilter is assigned to one or more pins&quot;
+&nbsp;            );
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        subFilterRepository.deleteById(id);</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.noContent().build();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Helper method to find a subfilter or return 404.
+&nbsp;     */
+&nbsp;    private SubFilter requireSubFilter(int id) {
+&nbsp;
+<b class="nc">&nbsp;        return subFilterRepository.findById(id)</b>
+<b class="nc">&nbsp;                .orElseThrow(() -&gt;</b>
+<b class="nc">&nbsp;                        new ResponseStatusException(</b>
+&nbsp;                                HttpStatus.NOT_FOUND,
+&nbsp;                                &quot;Subfilter not found: &quot; + id
+&nbsp;                        )
+&nbsp;                );
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Validate the request body.
+&nbsp;     */
+&nbsp;    private void validate(SubFilter request) {
+&nbsp;
+<b class="nc">&nbsp;        if (request == null</b>
+<b class="nc">&nbsp;                || request.getName() == null</b>
+<b class="nc">&nbsp;                || request.getName().trim().isEmpty()) {</b>
+&nbsp;
+<b class="nc">&nbsp;            throw new ResponseStatusException(</b>
+&nbsp;                    HttpStatus.BAD_REQUEST,
+&nbsp;                    &quot;Subfilter name is required&quot;
+&nbsp;            );
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        validateBaseId(request.getBaseId());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Main filters are currently indexed from 0 to 3.
+&nbsp;     */
+&nbsp;    private void validateBaseId(int baseId) {
+&nbsp;
+<b class="nc">&nbsp;        if (baseId &lt; 0 || baseId &gt; 3) {</b>
+&nbsp;
+<b class="nc">&nbsp;            throw new ResponseStatusException(</b>
+&nbsp;                    HttpStatus.BAD_REQUEST,
+&nbsp;                    &quot;baseId must be 0, 1, 2, or 3&quot;
+&nbsp;            );
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-02 23:53</div>
+</div>
+</body>
+</html>

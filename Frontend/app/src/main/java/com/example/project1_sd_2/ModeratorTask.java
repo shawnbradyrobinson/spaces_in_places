@@ -5,4 +5,41 @@ package com.example.project1_sd_2;
  */
 
 public class ModeratorTask {
+    //the id of the ModeratorTask
+    private int taskId;
+    //the id of the filter the object is under
+    private int filterId;
+    //whether it's a note or chat
+    private ObjectType type;
+    //the id of the reported note/chat
+    private int objectId;
+    //the time the object was reported
+    private String timeStamp;
+    //the reason for reporting, logged by the user
+    private String reason;
+
+    public enum ObjectType {
+        NOTE,
+        CHAT
+    }
+
+    public void setTaskId(int taskId){ this.taskId = taskId; }
+    public int getTaskId() { return taskId; }
+
+    public void setFilterId(int filterId){ this.filterId = filterId; }
+    public int getFilterId() { return filterId; }
+
+    public void setObjectType(ObjectType objectType) { this.type = objectType; }
+    public ObjectType getObjectType() {return type;}
+
+    public void setObjectId(int objectId) {this.objectId = objectId;}
+    public int getObjectId() {return objectId;}
+
+    //might want to find a DateTime object of some sort
+    public void setTimeStamp(String timeStamp) {this.timeStamp = timeStamp; }
+    public String getTimeStamp() {return timeStamp;}
+
+    public void setReason(String reason) {this.reason = reason;}
+    public String getReason() {return reason;}
+
 }

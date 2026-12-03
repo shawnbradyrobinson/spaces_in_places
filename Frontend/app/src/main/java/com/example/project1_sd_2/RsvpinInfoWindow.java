@@ -42,7 +42,7 @@ public class RsvpinInfoWindow extends InfoWindow {
     private Button declineButton;
 
     public RsvpinInfoWindow(MapView map_view, int userId){
-        super(R.layout.rsvpin, map_view);rs
+        super(R.layout.rsvpin, map_view);
         this.userId = userId;
 
     }

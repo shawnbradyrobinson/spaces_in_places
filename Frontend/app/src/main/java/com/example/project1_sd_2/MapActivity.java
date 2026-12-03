@@ -100,7 +100,7 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
      */
     private boolean button_submenu_open = false;
 
-    private final boolean[] filterVisible = {true, true, true, true};
+    private final boolean[] filterVisible = {true, true, true, true, true};
 
     private static final float SUBMENU_RADIUS_DP = 90f;
 
@@ -327,7 +327,8 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
                 findViewById(R.id.filter_checkbox_sports),
                 findViewById(R.id.filter_checkbox_school),
                 findViewById(R.id.filter_checkbox_hobbies),
-                findViewById(R.id.filter_checkbox_social)
+                findViewById(R.id.filter_checkbox_social),
+                findViewById(R.id.filter_checkbox_games)
         };
 
         for (int i = 0; i < filterBoxes.length; i++){

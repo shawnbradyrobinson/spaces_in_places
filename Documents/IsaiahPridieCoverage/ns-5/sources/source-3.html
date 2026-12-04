@@ -1,0 +1,99 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > NoteRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.project1_sd_2.notes</a>
+</div>
+
+<h1>Coverage Summary for Class: NoteRepository (com.project1_sd_2.notes)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">NoteRepository</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.project1_sd_2.notes;
+&nbsp;
+&nbsp;import org.springframework.data.jpa.repository.JpaRepository;
+&nbsp;import org.springframework.transaction.annotation.Transactional;
+&nbsp;
+&nbsp;
+&nbsp;public interface NoteRepository extends JpaRepository&lt;Note, Integer&gt; {
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    Note findById(int id);
+&nbsp;
+&nbsp;    // return note who is responding to this note (child note(s))
+&nbsp;      // Example:   (Convince myself this will work)
+&nbsp;        // Note A --&gt; ID = 1, PID = NULL
+&nbsp;        // Note B --&gt; ID = 2, PID = 1
+&nbsp;        // Note B is a response to Note A
+&nbsp;        // findByParentId(1) returns notes who have &quot;1&quot; set as PID, i.e. Note B
+&nbsp;    // WARNING: IF MULTIPLE CHILD NOTES EXIST, THIS WILL RETURN A LIST CONTAINING ALL CHILD NOTES
+&nbsp;    Note findByParentId(Integer parentId);
+&nbsp;
+&nbsp;    // Same as the method directly above, but returns one child note at a time
+&nbsp;    Note findFirstByParentId(Integer parentId);
+&nbsp;
+&nbsp;    Note findFirstByOrderByIdDesc();
+&nbsp;
+&nbsp;    // Return number of replies (child notes) a note has
+&nbsp;    Integer countByParentId(Integer parentId);
+&nbsp;
+&nbsp;    void deleteById(int id);
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-04 14:13</div>
+</div>
+</body>
+</html>

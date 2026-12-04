@@ -1,0 +1,372 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > RSVPinController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.project1_sd_2.rsvPin</a>
+</div>
+
+<h1>Coverage Summary for Class: RSVPinController (com.project1_sd_2.rsvPin)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">RSVPinController</td>
+<td class="coverageStat">
+  <span class="percent">
+    6.2%
+  </span>
+  <span class="absValue">
+    (1/16)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/22)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    2.2%
+  </span>
+  <span class="absValue">
+    (1/45)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">RSVPinController$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    6.2%
+  </span>
+  <span class="absValue">
+    (1/16)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/22)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    2.2%
+  </span>
+  <span class="absValue">
+    (1/45)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;
+&nbsp;package com.project1_sd_2.rsvPin;
+&nbsp;
+&nbsp;import com.project1_sd_2.pin.PinController;
+&nbsp;import com.project1_sd_2.user.UserRepository;
+&nbsp;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.transaction.annotation.Transactional;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;import org.springframework.web.server.ResponseStatusException;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Set;
+&nbsp;
+&nbsp;/**
+&nbsp; * Handles requests involving RSVP pins.
+&nbsp; */
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/rsvpins&quot;)
+<b class="fc">&nbsp;public class RSVPinController {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private RSVPinRepository rsvPinRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private PinController pinController;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private UserRepository userRepository;
+&nbsp;
+&nbsp;    // Get all RSVP pins
+&nbsp;    @GetMapping
+&nbsp;    public List&lt;RSVPin&gt; getAllRSVPins() {
+<b class="nc">&nbsp;        return rsvPinRepository.findAll();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Get a specific RSVP pin
+&nbsp;    @GetMapping(&quot;/{id}&quot;)
+&nbsp;    public RSVPin getRSVPin(@PathVariable int id) {
+<b class="nc">&nbsp;        return findRSVPin(id);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Get RSVP pins created by a user
+&nbsp;    @GetMapping(&quot;/creator/{userId}&quot;)
+&nbsp;    public List&lt;RSVPin&gt; getPinsByCreator(
+&nbsp;            @PathVariable int userId) {
+&nbsp;
+<b class="nc">&nbsp;        return rsvPinRepository.findByUser_Id(userId);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Get RSVP pins that a user has joined
+&nbsp;    @GetMapping(&quot;/user/{userId}&quot;)
+&nbsp;    public List&lt;RSVPin&gt; getJoinedPins(
+&nbsp;            @PathVariable int userId) {
+&nbsp;
+<b class="nc">&nbsp;        return rsvPinRepository.findByParticipantUserId(userId);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Create a new RSVP pin
+&nbsp;    @PostMapping
+&nbsp;    @Transactional
+&nbsp;    public RSVPin createRSVPin(@RequestBody RSVPin rsvPin) {
+&nbsp;
+<b class="nc">&nbsp;        if (rsvPin == null) {</b>
+<b class="nc">&nbsp;            throw new ResponseStatusException(</b>
+&nbsp;                    HttpStatus.BAD_REQUEST,
+&nbsp;                    &quot;RSVP pin cannot be empty&quot;
+&nbsp;            );
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (rsvPin.getMaxParticipants() &lt; 1) {</b>
+<b class="nc">&nbsp;            throw new ResponseStatusException(</b>
+&nbsp;                    HttpStatus.BAD_REQUEST,
+&nbsp;                    &quot;Maximum participants must be at least 1&quot;
+&nbsp;            );
+&nbsp;        }
+&nbsp;
+&nbsp;        // Create the normal pin using PinController
+<b class="nc">&nbsp;        if (pinController.createPin(rsvPin) == null) {</b>
+<b class="nc">&nbsp;            throw new ResponseStatusException(</b>
+&nbsp;                    HttpStatus.BAD_REQUEST,
+&nbsp;                    &quot;Could not create RSVP pin&quot;
+&nbsp;            );
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return rsvPin;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Get the list of users who have joined
+&nbsp;    @GetMapping(&quot;/{pinId}/participants&quot;)
+&nbsp;    public Set&lt;Integer&gt; getParticipants(
+&nbsp;            @PathVariable int pinId) {
+&nbsp;
+<b class="nc">&nbsp;        RSVPin pin = findRSVPin(pinId);</b>
+&nbsp;
+<b class="nc">&nbsp;        return pin.getParticipantIds();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Get the number of available spots
+&nbsp;    @GetMapping(&quot;/{pinId}/available&quot;)
+&nbsp;    public int getAvailableSpots(
+&nbsp;            @PathVariable int pinId) {
+&nbsp;
+<b class="nc">&nbsp;        RSVPin pin = findRSVPin(pinId);</b>
+&nbsp;
+<b class="nc">&nbsp;        return pin.getAvailableSpots();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Check whether a user has RSVP&#39;d
+&nbsp;    @GetMapping(&quot;/{pinId}/check/{userId}&quot;)
+&nbsp;    public boolean checkRSVP(
+&nbsp;            @PathVariable int pinId,
+&nbsp;            @PathVariable int userId) {
+&nbsp;
+<b class="nc">&nbsp;        findRSVPin(pinId);</b>
+&nbsp;
+<b class="nc">&nbsp;        return rsvPinRepository.countUserRSVP(</b>
+&nbsp;                pinId, userId) &gt; 0;
+&nbsp;    }
+&nbsp;
+&nbsp;    // Add a user to an RSVP pin
+&nbsp;    @PostMapping(&quot;/{pinId}/join/{userId}&quot;)
+&nbsp;    @Transactional
+&nbsp;    public RSVPin joinRSVPin(
+&nbsp;            @PathVariable int pinId,
+&nbsp;            @PathVariable int userId) {
+&nbsp;
+<b class="nc">&nbsp;        RSVPin pin = findRSVPinForUpdate(pinId);</b>
+&nbsp;
+&nbsp;        // Make sure the user exists
+<b class="nc">&nbsp;        if (!userRepository.existsById(userId)) {</b>
+<b class="nc">&nbsp;            throw new ResponseStatusException(</b>
+&nbsp;                    HttpStatus.NOT_FOUND,
+&nbsp;                    &quot;User not found&quot;
+&nbsp;            );
+&nbsp;        }
+&nbsp;
+&nbsp;        // Prevent duplicate RSVPs
+<b class="nc">&nbsp;        if (pin.hasParticipant(userId)) {</b>
+<b class="nc">&nbsp;            throw new ResponseStatusException(</b>
+&nbsp;                    HttpStatus.CONFLICT,
+&nbsp;                    &quot;User has already joined this RSVP pin&quot;
+&nbsp;            );
+&nbsp;        }
+&nbsp;
+&nbsp;        // Prevent joining a full RSVP list
+<b class="nc">&nbsp;        if (pin.isFull()) {</b>
+<b class="nc">&nbsp;            throw new ResponseStatusException(</b>
+&nbsp;                    HttpStatus.CONFLICT,
+&nbsp;                    &quot;RSVP list is full&quot;
+&nbsp;            );
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        pin.addParticipant(userId);</b>
+&nbsp;
+<b class="nc">&nbsp;        return rsvPinRepository.save(pin);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Remove a user from an RSVP pin
+&nbsp;    @DeleteMapping(&quot;/{pinId}/leave/{userId}&quot;)
+&nbsp;    @Transactional
+&nbsp;    public RSVPin leaveRSVPin(
+&nbsp;            @PathVariable int pinId,
+&nbsp;            @PathVariable int userId) {
+&nbsp;
+<b class="nc">&nbsp;        RSVPin pin = findRSVPinForUpdate(pinId);</b>
+&nbsp;
+&nbsp;        // Check if the user is on the RSVP list
+<b class="nc">&nbsp;        if (!pin.hasParticipant(userId)) {</b>
+<b class="nc">&nbsp;            throw new ResponseStatusException(</b>
+&nbsp;                    HttpStatus.NOT_FOUND,
+&nbsp;                    &quot;User is not on this RSVP list&quot;
+&nbsp;            );
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        pin.removeParticipant(userId);</b>
+&nbsp;
+<b class="nc">&nbsp;        return rsvPinRepository.save(pin);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Change the maximum RSVP capacity
+&nbsp;    @PatchMapping(&quot;/{pinId}/capacity/{maxParticipants}&quot;)
+&nbsp;    @Transactional
+&nbsp;    public RSVPin updateCapacity(
+&nbsp;            @PathVariable int pinId,
+&nbsp;            @PathVariable int maxParticipants,
+&nbsp;            @RequestParam int requesterId) {
+&nbsp;
+<b class="nc">&nbsp;        RSVPin pin = findRSVPinForUpdate(pinId);</b>
+&nbsp;
+&nbsp;        // Check if requester is the creator
+&nbsp;        // TODO: Replace requesterId with authenticated user
+<b class="nc">&nbsp;        if (pin.getUser() == null ||</b>
+<b class="nc">&nbsp;                pin.getUser().getId() != requesterId) {</b>
+&nbsp;
+<b class="nc">&nbsp;            throw new ResponseStatusException(</b>
+&nbsp;                    HttpStatus.FORBIDDEN,
+&nbsp;                    &quot;Only the creator can change RSVP capacity&quot;
+&nbsp;            );
+&nbsp;        }
+&nbsp;
+&nbsp;        // Capacity cannot be lower than current signups
+<b class="nc">&nbsp;        if (!pin.changeCapacity(maxParticipants)) {</b>
+<b class="nc">&nbsp;            throw new ResponseStatusException(</b>
+&nbsp;                    HttpStatus.BAD_REQUEST,
+&nbsp;                    &quot;Invalid capacity or too many current participants&quot;
+&nbsp;            );
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return rsvPinRepository.save(pin);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Helper method to find an RSVP pin
+&nbsp;    private RSVPin findRSVPin(int id) {
+&nbsp;
+<b class="nc">&nbsp;        return rsvPinRepository.findById(id)</b>
+<b class="nc">&nbsp;                .orElseThrow(() -&gt;</b>
+<b class="nc">&nbsp;                        new ResponseStatusException(</b>
+&nbsp;                                HttpStatus.NOT_FOUND,
+&nbsp;                                &quot;RSVP pin not found&quot;
+&nbsp;                        )
+&nbsp;                );
+&nbsp;    }
+&nbsp;
+&nbsp;    // Helper method that locks the RSVP pin
+&nbsp;    // while changing its participant information
+&nbsp;    private RSVPin findRSVPinForUpdate(int id) {
+&nbsp;
+<b class="nc">&nbsp;        return rsvPinRepository.findByIdForUpdate(id)</b>
+<b class="nc">&nbsp;                .orElseThrow(() -&gt;</b>
+<b class="nc">&nbsp;                        new ResponseStatusException(</b>
+&nbsp;                                HttpStatus.NOT_FOUND,
+&nbsp;                                &quot;RSVP pin not found&quot;
+&nbsp;                        )
+&nbsp;                );
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-04 14:13</div>
+</div>
+</body>
+</html>

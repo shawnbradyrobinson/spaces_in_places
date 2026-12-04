@@ -1,0 +1,115 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > RSVPinRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.project1_sd_2.rsvPin</a>
+</div>
+
+<h1>Coverage Summary for Class: RSVPinRepository (com.project1_sd_2.rsvPin)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">RSVPinRepository</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;
+&nbsp;package com.project1_sd_2.rsvPin;
+&nbsp;
+&nbsp;import org.springframework.data.jpa.repository.JpaRepository;
+&nbsp;import org.springframework.data.jpa.repository.Lock;
+&nbsp;import org.springframework.data.jpa.repository.Query;
+&nbsp;import org.springframework.data.repository.query.Param;
+&nbsp;
+&nbsp;import jakarta.persistence.LockModeType;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;/**
+&nbsp; * Gives RSVP pins access to the database.
+&nbsp; */
+&nbsp;public interface RSVPinRepository
+&nbsp;        extends JpaRepository&lt;RSVPin, Integer&gt; {
+&nbsp;
+&nbsp;    // Get RSVP pins made by a specific user
+&nbsp;    List&lt;RSVPin&gt; findByUser_Id(int userId);
+&nbsp;
+&nbsp;    // Get RSVP pins that a user has joined
+&nbsp;    @Query(&quot;SELECT DISTINCT p FROM RSVPin p &quot; +
+&nbsp;           &quot;JOIN p.participantIds participantId &quot; +
+&nbsp;           &quot;WHERE participantId = :userId&quot;)
+&nbsp;    List&lt;RSVPin&gt; findByParticipantUserId(
+&nbsp;            @Param(&quot;userId&quot;) int userId
+&nbsp;    );
+&nbsp;
+&nbsp;    // Check if a user has joined an RSVP pin
+&nbsp;    @Query(&quot;SELECT COUNT(p) FROM RSVPin p &quot; +
+&nbsp;           &quot;JOIN p.participantIds participantId &quot; +
+&nbsp;           &quot;WHERE p.id = :pinId AND participantId = :userId&quot;)
+&nbsp;    long countUserRSVP(
+&nbsp;            @Param(&quot;pinId&quot;) int pinId,
+&nbsp;            @Param(&quot;userId&quot;) int userId
+&nbsp;    );
+&nbsp;
+&nbsp;    // Lock the pin while changing its RSVP list
+&nbsp;    // Helps prevent multiple users taking the last spot
+&nbsp;    @Lock(LockModeType.PESSIMISTIC_WRITE)
+&nbsp;    @Query(&quot;SELECT p FROM RSVPin p WHERE p.id = :id&quot;)
+&nbsp;    Optional&lt;RSVPin&gt; findByIdForUpdate(
+&nbsp;            @Param(&quot;id&quot;) int id
+&nbsp;    );
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-04 14:13</div>
+</div>
+</body>
+</html>

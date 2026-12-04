@@ -153,6 +153,7 @@ public class RSVPinController {
         }
 
         pin.addParticipant(userId);
+        pin.setPhoto(null);     // Keep
 
         return rsvPinRepository.save(pin);
     }

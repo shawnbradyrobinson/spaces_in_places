@@ -13,16 +13,13 @@ import com.project1_sd_2.pin.dynamicPins.DynamicPinController;
 import com.project1_sd_2.pin.dynamicPins.gamePin.GamePin;
 import com.project1_sd_2.pin.dynamicPins.gamePin.GamePinController;
 import com.project1_sd_2.user.User;
-import com.project1_sd_2.notes.Note;
-import com.project1_sd_2.notes.NoteController;
-import com.project1_sd_2.notes.NoteRepository;
-//import com.project1_sd_2.pin.dynamicPins.DynamicPin;
-import com.project1_sd_2.user.User;
 
 // Subfilter imports
 import com.project1_sd_2.subfilter.SubFilter;
 import com.project1_sd_2.subfilter.SubFilterRepository;
 
+import com.project1_sd_2.user.photos.Photo;
+import com.project1_sd_2.user.photos.PhotoRepository;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,7 +27,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -60,25 +56,13 @@ public class PinController {
     @Autowired
     private SubFilterRepository subFilterRepository;
 
-
-    //  private static final String success = "{\"message\":\"success\"}";
-    //  private static final String failureBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"DynamicPin Post Body is empty (null)\"}";
-    //  private static final String failureExpirationTimePastCurrent = "{\"message\":\"failure\", \"Reason\":\"Expiration time is already past current time\"}";
-    //  private static final String failureNoteBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"Note Body is empty (null)\"}";
-    //  private static final String failureUserBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"User Body is empty (null)\"}";
-    //  private static final String failureLobbyBodyEmpty = "{\"message\":\"failure\", \"Reason\":\"Lobby Body is empty (null)\"}";
-    //  private static final String failureFromNotePost = "{\"message\":\"failure\", \"Reason\":\"Note Post Request returned failure\"}";
-    //  private static final String failureFromLobbyPost = "{\"message\":\"failure\", \"Reason\":\"Lobby Post Request returned failure\"}";
-    //  private static final String failureFromNoteDelete = "{\"message\":\"failure\", \"Reason\":\"Note Delete returned failure\"}";
-    //  private static final String failure = "{\"message\":\"failure\"}";
-    //  private static final String failure = "{\"message\":\"failure\"}";
-
     private static final String failureFromPinDelete = "{\"message\":\"failure\", \"Reason\":\"The entered pin ID does not belong to a pin\"}";
     private static final String success = "{\"message\":\"success\"}";
-    private static final String failure = "{\"message\":\"failure\"}";
 
 
     private static final LocalDateTime MAX_TIME = LocalDateTime.of(9999, 12, 31, 23, 59, 59);
+    @Autowired
+    private PhotoRepository photoRepository;
 
     /**
      * Get ALL pins.
@@ -130,7 +114,7 @@ public class PinController {
     /**
      * <br>Create New Pin
      * <br>Syntax of Body Response:
-     * <br>     {
+     * <br>     {                               <ul>
      *              "PinName":   "String",
      * <br>         "Pin_Long":  Double,
      * <br>         "Pin_Lat":   Double,
@@ -141,8 +125,9 @@ public class PinController {
      * <br>         {
      *                  "note":  "String",
      * <br>             "user": { "id": int }
-     *              }
-     *          }
+     * <br>         },                          </ul>
+     *              "Photo": { "photoData": byteArray }
+     * <br>     }                               </ul>
      * @param pin JSON Request body for a Pin
      * @return A new Pin
      */
@@ -225,9 +210,8 @@ public class PinController {
      * @return Success or Failure string
      */
     @Transactional
-    // @Operation(summary = "Delete Pin")
+    @Operation(summary = "Delete Pin")
     @DeleteMapping(path = "/pins/{id}")
-    // @Transactional
     String deletePin(@PathVariable int id) {
 
         Pin pin = pinRepository.findById(id);
@@ -238,10 +222,9 @@ public class PinController {
         if (pin instanceof DynamicPin) {
             if (pin instanceof GamePin) {
                 return gamePinController.deleteGamePin(id); // Return String
+            } else {
+                return dynamicPinController.deleteDynamicPin(id);
             }
-
-            String dynamicPin = dynamicPinController.deleteDynamicPin(id);
-            return dynamicPin;
         }
         // Get Note
         Note note = noteRepository.findById(pin.getNote().getId());
@@ -353,6 +336,41 @@ public class PinController {
         pinRepository.save(pin);
         return pin;
     }
+
+    /**
+     * Patch/Change Photo on a Pin
+     * Can also be used to remove the photo
+     * @param pinId ID of the Pin to change the Photo of.
+     * @param photoId ID of the new Photo
+     * @return Updated Pin
+     */
+    @Operation(summary = "Change Photo on a Static Pin")
+    @PatchMapping(path = {"/pins/{pinId}/photo/{photoId}", "/pins/{pinId}/photo"})
+    Pin patchPinPhoto(@PathVariable int pinId, @PathVariable(required = false) Integer photoId) {
+
+        // check inputs
+        if (pinId <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed To Patch Static Pin Photo. Pin ID invalid (was negative or 0). "); }
+        Pin pin = pinRepository.findById(pinId);
+        if (pin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Patch Static Pin Photo. Pin Not Found in Database (pin was null). "); }
+        if (pin.getClass() != Pin.class) {  // Alternative to instanceof. Need this because all other pins extend off of Pin.
+            throw new ResponseStatusException(HttpStatus.METHOD_NOT_ALLOWED, "Failed to Patch Statuc Pin Photo. Only Static Pins can have Photos (Pin was not Static Pin). ");
+        }
+
+        // If user is removing Photo from Pin
+        if (photoId == null) {
+            pin.setPhoto(null);
+        } else { // If user is changing Photo on Pin
+            if (photoId <= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Patch Static Pin Photo. Photo ID invalid (was negative or 0). "); }
+            Photo photo = photoRepository.findById((int)photoId);
+            if (photo == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Patch Static Pin Photo. Photo Not Found in Database (photo was null). "); }
+
+            pin.setPhoto(photo);
+        }
+
+        pinRepository.save(pin);
+        return pin;
+    }
+
 
     // Helper method for finding and validating subfilters
     private SubFilter findSubFilter(Integer subFilterId, int filterId) {

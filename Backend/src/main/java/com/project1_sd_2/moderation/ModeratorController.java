@@ -115,7 +115,7 @@ public class ModeratorController {
 
 
     /**
-     * URL: /moderators/access?modId=int
+     * URL: /moderators/modCheck?modId=int
      * Body:
      * {
      *      "UserId": "int",
@@ -170,8 +170,10 @@ public class ModeratorController {
 
         // Grab Mod
         Moderator mod = moderatorRepository.findByUser_id(userId);
+        User user = userRepository.findById((int)userId);
+        if (user == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Check if a User is a Mod. User for provided User ID was null. "); }
         if (mod == null) { return false; }
-
+        if (user.getUserType() != 'M') { return false; }
         return true;
     }
 

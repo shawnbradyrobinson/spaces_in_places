@@ -345,7 +345,7 @@ public class PinController {
      * @return Updated Pin
      */
     @Operation(summary = "Change Photo on a Static Pin")
-    @PatchMapping(path = "/pins/{pinId}/photo/{photoId}")
+    @PatchMapping(path = {"/pins/{pinId}/photo/{photoId}", "/pins/{pinId}/photo"})
     Pin patchPinPhoto(@PathVariable int pinId, @PathVariable(required = false) Integer photoId) {
 
         // check inputs

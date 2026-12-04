@@ -1,0 +1,489 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > NoteController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.project1_sd_2.notes</a>
+</div>
+
+<h1>Coverage Summary for Class: NoteController (com.project1_sd_2.notes)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">NoteController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (13/13)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    63.8%
+  </span>
+  <span class="absValue">
+    (51/80)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    91.3%
+  </span>
+  <span class="absValue">
+    (95/104)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">NoteController$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (13/13)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    63.8%
+  </span>
+  <span class="absValue">
+    (51/80)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    91.3%
+  </span>
+  <span class="absValue">
+    (95/104)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;
+&nbsp;package com.project1_sd_2.notes;
+&nbsp;
+&nbsp;import com.project1_sd_2.moderation.Moderator;
+&nbsp;import com.project1_sd_2.moderation.moderationTask.ModeratorTask;
+&nbsp;import com.project1_sd_2.moderation.moderationTask.ModeratorTaskRepository;
+&nbsp;import com.project1_sd_2.moderation.moderationTask.ModeratorTaskService;
+&nbsp;import com.project1_sd_2.user.User;
+&nbsp;import io.swagger.v3.oas.annotations.Operation;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;// import org.springframework.transaction.annotation.Transactional;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.transaction.annotation.Transactional;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import com.project1_sd_2.user.UserRepository;
+&nbsp;//import jakarta.servlet.http.HttpSession;
+&nbsp;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;import com.project1_sd_2.pin.Pin;
+&nbsp;import com.project1_sd_2.pin.PinRepository;
+&nbsp;import com.project1_sd_2.savedPins.SavedPinNotificationService;
+&nbsp;import org.springframework.web.server.ResponseStatusException;
+&nbsp;
+&nbsp;// For some reason this file has 23 errors even though it doesn&#39;t. Sometimes it has 0. It has 0. It is supposed to have 0. TODO: get this shit figured out
+&nbsp;
+&nbsp;/**
+&nbsp; * General Notes Controller
+&nbsp; * @author Isaiah Pridie
+&nbsp; * For some reason this file has 23 errors even though it doesn&#39;t. Sometimes it has 0. It has 0. It is supposed to have 0. TODO: get this shit figured out
+&nbsp; */
+&nbsp;
+&nbsp;@RestController
+<b class="fc">&nbsp;public class NoteController {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private NoteRepository noteRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private UserRepository userRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private PinRepository pinRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private ModeratorTaskRepository modTaskRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private ModeratorTaskService modTaskService;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private SavedPinNotificationService savedPinNotificationService;
+&nbsp;
+&nbsp;    private static final String success = &quot;{\&quot;message\&quot;:\&quot;success\&quot;}&quot;;
+&nbsp;    private static final String failure = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;}&quot;;
+&nbsp;
+&nbsp;
+&nbsp;    // @RequestParam and other request information:
+&nbsp;    // https://blog.masteringbackend.com/mastering-path-variable-in-spring-boot
+&nbsp;
+&nbsp;
+&nbsp;    /*
+&nbsp;        Create a new note
+&nbsp;
+&nbsp;        For a root note:
+&nbsp;        {
+&nbsp;        &quot;user&quot;: { &quot;id&quot;: x },
+&nbsp;        &quot;note&quot;: &quot;Enter note here&quot;
+&nbsp;        }
+&nbsp;
+&nbsp;        For responding note:
+&nbsp;        {
+&nbsp;        &quot;user&quot;: { &quot;id&quot;: x },
+&nbsp;        &quot;parentId&quot;: &lt;integer&gt;,
+&nbsp;        &quot;note&quot;: &quot;Enter note here&quot;
+&nbsp;        }
+&nbsp;     */
+&nbsp;    @Transactional
+&nbsp;    @Operation(summary = &quot;Create a new note&quot;)
+&nbsp;    @PostMapping(path = {&quot;/notes&quot;})
+&nbsp;    public String createNote(@RequestBody Note note) {     // Public so dynamicPin Class can see it
+&nbsp;
+<b class="pc">&nbsp;        if (note == null) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to Create New Note. Note Input Field is Empty (was null). &quot; ); }</b>
+&nbsp;
+&nbsp;        User user;
+<b class="fc">&nbsp;        int userId = (Integer)note.getUser().getId();    // Pull User out of Note</b>
+<b class="pc">&nbsp;        if (userId &lt; 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Create New Note. User Id is not valid (was null or 0). &quot; ); }</b>
+<b class="fc">&nbsp;        user = userRepository.findById(userId);</b>
+&nbsp;
+&nbsp;        // Check if parent note exists  --&gt; Ensure Note Tree Structure does not become broken
+<b class="fc">&nbsp;        if (note.getParentId() != null) { // If not a Root Note, check if Parent Note exists  (Check if parent ID is null)</b>
+<b class="fc">&nbsp;            Note parentNote = noteRepository.findById((int)note.getParentId());</b>
+<b class="pc">&nbsp;            if (parentNote == null) {   // If noteId does not exist in database</b>
+<b class="nc">&nbsp;                throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Create New Note. Parent Note does not exist for the found Parent Note ID. (AKA the note that is being responded to is not in the Database). (Parent Note was null). &quot; );</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        // Set remaining fields
+<b class="fc">&nbsp;        note.setUser(user);         // Note wants a user, not just an id</b>
+<b class="fc">&nbsp;        note.setLikeCount(0);       // Initialize like count to 0</b>
+<b class="fc">&nbsp;        note.setDislikeCount(0);    // Initialize dislike count to 0</b>
+<b class="fc">&nbsp;        note.setIsFlagged(false);   // Initialize as no action needed by mod or admin</b>
+&nbsp;
+&nbsp;        // Saved Pins: find which pin this reply belongs to
+<b class="fc">&nbsp;        Integer pinId = findPinIdForReply(note.getParentId());</b>
+&nbsp;
+<b class="fc">&nbsp;        noteRepository.save(note);  // Save note to database</b>
+&nbsp;
+&nbsp;        // Saved Pins: notify users who saved the pin
+<b class="fc">&nbsp;        if (pinId != null) {</b>
+<b class="fc">&nbsp;            savedPinNotificationService.notifyReply(pinId, note.getId());</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return success;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    // Get number of replies (child notes)
+&nbsp;    // Returns the number of child notes a note has
+&nbsp;    @Operation(summary = &quot;Get number of replies (child notes)&quot;)
+&nbsp;    @GetMapping(path = &quot;/notes/numReplies/{id}&quot;)
+&nbsp;    int getNumReplies(@PathVariable int id) {
+<b class="fc">&nbsp;        return noteRepository.countByParentId(id);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    // Get a note by its id
+&nbsp;    // Returns a single note
+&nbsp;    @Operation(summary = &quot;Get a note by its id&quot;)
+&nbsp;    @GetMapping(path = &quot;/notes/{id}&quot;)
+&nbsp;    Note getNote(@PathVariable int id) {
+<b class="fc">&nbsp;        return noteRepository.findById(id);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    // Get all notes
+&nbsp;    // Returns ALL notes
+&nbsp;    @Operation(summary = &quot;Get all notes&quot;)
+&nbsp;    @GetMapping(path = &quot;/notes/all&quot;)
+&nbsp;    List&lt;Note&gt; getAllNotes() {
+<b class="fc">&nbsp;        return noteRepository.findAll();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    // Get a specific number of child notes
+&nbsp;    // FRONTEND: The correct url is &quot;/notes/&lt;id&gt;/many?numWanted=&lt;Num&gt;&quot;
+&nbsp;    @Operation(summary = &quot;Get a specific number of child notes&quot;)
+&nbsp;    @GetMapping(path = &quot;/notes/{parentId}/many&quot;)
+&nbsp;    List&lt;Note&gt; getNumberOfNotes(@PathVariable Integer parentId, @RequestParam(&quot;numWanted&quot;) int numWanted) {
+<b class="pc">&nbsp;        if( (parentId == null) || (parentId &lt;= 0) ) {</b>
+<b class="nc">&nbsp;            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to get a specific number of child notes. Entered Note ID not valid (was null, 0, or negative). &quot;);</b>
+&nbsp;        }
+<b class="fc">&nbsp;        List&lt;Note&gt; childNotes = new ArrayList&lt;&gt;();</b>
+<b class="fc">&nbsp;        int i = 0;</b>
+<b class="fc">&nbsp;        for (Note note : getAllNotes()) {</b>
+<b class="fc">&nbsp;            if (parentId.equals(note.getParentId())) {    // If this note is a child of the input note</b>
+<b class="fc">&nbsp;                i++;</b>
+<b class="fc">&nbsp;                if (i &gt; numWanted) { break; }   // If List has desired number of objects, break out of loop</b>
+<b class="fc">&nbsp;                childNotes.add(note);            // Add child note to list of notes to return</b>
+&nbsp;            }   // Executes in this order to account for if numWanted = 0
+&nbsp;        } // end for
+<b class="fc">&nbsp;        return childNotes;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    // Delete a note by ID
+&nbsp;    // (for now) When a note is deleted, all responding notes are also deleted
+&nbsp;    @Operation(summary = &quot;Delete a note by ID&quot;)
+&nbsp;    @DeleteMapping(path = &quot;/notes/{id}&quot;)
+&nbsp;    public String deleteNote(@PathVariable int id) {
+<b class="fc">&nbsp;        Note note = noteRepository.findById(id);</b>
+<b class="pc">&nbsp;        if (note == null) { return failure; }</b>
+&nbsp;
+&nbsp;        // Check if note is a moderator task. If yes then delete the task
+<b class="fc">&nbsp;        ModeratorTask task = modTaskRepository.findByObjectTypeAndObjectId(ModeratorTask.ObjectType.NOTE, id);</b>
+<b class="fc">&nbsp;        if (task != null) { modTaskService.deleteTask(task.getId()); }</b>
+&nbsp;//
+&nbsp;        // Delete child notes
+<b class="fc">&nbsp;        while (noteRepository.findFirstByParentId(id) != null) { // After deleting a child, come back and check for other children</b>
+<b class="fc">&nbsp;            Note childNote = noteRepository.findFirstByParentId(id); // Returns child of note being deleted</b>
+<b class="pc">&nbsp;            if (childNote != null) {    // If child note(s) exists, recursively check and delete child notes</b>
+<b class="fc">&nbsp;                deleteNote(childNote.getId());</b>
+&nbsp;            }
+&nbsp;        }
+<b class="fc">&nbsp;        noteRepository.deleteById(id);  // Delete note from database</b>
+<b class="fc">&nbsp;        return success;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    // Flag a note
+&nbsp;    @Operation(summary = &quot;Flag a note to be moderated. Flagged object will be added to moderation queue.&quot;)
+&nbsp;    @PatchMapping(path = &quot;/notes/flag/{id}&quot;)
+&nbsp;    String flagNote(@PathVariable int id) {
+<b class="pc">&nbsp;        if (id &lt;= 0) {</b>
+<b class="nc">&nbsp;            throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Flagging a Note Failed. Note ID does not exist. (was 0 or negative) &quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        Note note = noteRepository.findById(id);</b>
+<b class="pc">&nbsp;        if (note == null) {</b>
+&nbsp;            /*return failure;*/
+<b class="nc">&nbsp;            throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Flagging a Note Failed. Note for the entered Note ID does not exist. (was null) &quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        note.setIsFlagged(true);    // Flag for Mod to view/act</b>
+<b class="fc">&nbsp;        noteRepository.save(note);  // Save flagged status</b>
+&nbsp;
+&nbsp;        // Check if a moderator task already exists for this object
+&nbsp;        ModeratorTask taskCheck;
+<b class="fc">&nbsp;        taskCheck = modTaskRepository.findByObjectTypeAndObjectId(ModeratorTask.ObjectType.NOTE, id);</b>
+<b class="fc">&nbsp;        if (taskCheck != null) { return success; }  // A task for this object already exists</b>
+&nbsp;
+&nbsp;        // Make post to Moderator Task Table
+<b class="fc">&nbsp;        ModeratorTask task = new ModeratorTask();   // Create a task object to past to post method</b>
+&nbsp;
+&nbsp;            // Set filter ID
+&nbsp;                // Recursively find root note
+<b class="fc">&nbsp;                int rootNoteId = getRootNoteId(id);</b>
+&nbsp;
+&nbsp;                // Get Pin By Note ID
+<b class="fc">&nbsp;                Pin pin = pinRepository.findByNote_Id(rootNoteId);</b>
+<b class="pc">&nbsp;                if (pin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Flagging a Note Failed. Pin of Note does not exist. (was null). Root Note ID: &quot; + rootNoteId); }</b>
+&nbsp;
+&nbsp;                // Get Pin FilterID
+<b class="fc">&nbsp;                int filterId = pin.getFilterId();</b>
+<b class="pc">&nbsp;                if (filterId &lt;= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Flagging a Note Failed. FilterID of Pin of Note does not exist. (was 0 or negative). Filter ID: &quot; + filterId); }</b>
+&nbsp;
+&nbsp;                // Set filterId
+<b class="fc">&nbsp;                task.setFilterId(filterId);</b>
+&nbsp;
+&nbsp;            // Set Object Type  (note)
+<b class="fc">&nbsp;            task.setObjectType(ModeratorTask.ObjectType.NOTE);</b>
+&nbsp;
+&nbsp;            // Set Object ID
+<b class="fc">&nbsp;            task.setObjectId(id);</b>
+&nbsp;
+&nbsp;            // Set default fields and save to task repository
+<b class="fc">&nbsp;            modTaskService.postMethod(task);</b>
+&nbsp;
+&nbsp;        // Reset note flag back to false
+<b class="fc">&nbsp;        note.setIsFlagged(false);    // Flag for Mod to view/act</b>
+<b class="fc">&nbsp;        noteRepository.save(note);  // Save flagged status</b>
+&nbsp;
+&nbsp;        // Do not need to return flag status to front end
+<b class="fc">&nbsp;        return success;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    // Like a note
+&nbsp;    @Operation(summary = &quot;Like a note&quot;)
+&nbsp;    @PatchMapping(path = &quot;/notes/like/{id}&quot;)
+&nbsp;    Note likeNote(@PathVariable int id) {
+<b class="pc">&nbsp;        if (id &lt;= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to Like a Note. Invalid Note ID (was 0 or negative). &quot;); }</b>
+<b class="fc">&nbsp;        Note note = noteRepository.findById(id);</b>
+<b class="pc">&nbsp;        if (note == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Like a Note. Note of Note ID does not exist (was null). &quot;); }</b>
+&nbsp;
+<b class="fc">&nbsp;        note.setLikeCount( (note.getLikeCount() + 1) ); // increment</b>
+<b class="fc">&nbsp;        noteRepository.save(note);  // Save to database</b>
+<b class="fc">&nbsp;        return note;    // Make sure to update like count on the frontend</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    // Dislike a note
+&nbsp;    @Operation(summary = &quot;Dislike a note&quot;)
+&nbsp;    @PatchMapping(path = &quot;/notes/dislike/{id}&quot;)
+&nbsp;    Note dislikeNote(@PathVariable int id) {
+<b class="pc">&nbsp;        if (id &lt;= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to Dislike a Note. Invalid Note ID (was 0 or negative). &quot;); }</b>
+<b class="fc">&nbsp;        Note note = noteRepository.findById(id);</b>
+<b class="pc">&nbsp;        if (note == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Dislike a Note. Note of Note ID does not exist (was null). &quot;); }</b>
+&nbsp;
+<b class="fc">&nbsp;        note.setDislikeCount((note.getDislikeCount() + 1)); // increment</b>
+<b class="fc">&nbsp;        noteRepository.save(note);  // Save to database</b>
+<b class="fc">&nbsp;        return note;    // Make sure to update dislike count on the frontend</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    // Update (edit) a note
+&nbsp;    @Operation(summary = &quot;Update (edit) a note&quot;)
+&nbsp;    @PatchMapping(path = &quot;/notes/edit_note/{id}&quot;)
+&nbsp;    Note updateNote(@PathVariable int id, @RequestBody String message) {
+<b class="pc">&nbsp;        if ( (message == null) || (message.isEmpty()) ) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to Edit Note. New text missing or empty (was null or empty). &quot;); }</b>
+<b class="pc">&nbsp;        if (id &lt;= 0) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to Edit Note. Invalid Note ID (was 0 or negative). &quot;); }</b>
+<b class="fc">&nbsp;        Note note = noteRepository.findById(id);</b>
+<b class="pc">&nbsp;        if (note == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Edit Note. Note of Note ID does not exist (was null). &quot;); }</b>
+&nbsp;
+<b class="fc">&nbsp;        note.setNote(message);      // Update Note</b>
+<b class="fc">&nbsp;        noteRepository.save(note);  // Save to database</b>
+<b class="fc">&nbsp;        return note;    // Return note to frontend to reflect change</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    // Saved Pins: find the pin associated with a reply
+&nbsp;    private Integer findPinIdForReply(Integer parentId) {
+&nbsp;
+<b class="fc">&nbsp;        if (parentId == null) {</b>
+<b class="fc">&nbsp;            return null;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Get the note being replied to
+<b class="fc">&nbsp;        Note current = noteRepository.findById(parentId).orElse(null);</b>
+&nbsp;
+&nbsp;        // Follow parent notes until we reach the original note
+<b class="fc">&nbsp;        int depth = 0;</b>
+&nbsp;
+<b class="pc">&nbsp;        while (current != null &amp;&amp; current.getParentId() != null &amp;&amp; depth++ &lt; 100) {</b>
+<b class="nc">&nbsp;            current = noteRepository.findById(current.getParentId()).orElse(null);</b>
+&nbsp;        }
+&nbsp;
+<b class="pc">&nbsp;        if (current == null || current.getParentId() != null) {</b>
+<b class="nc">&nbsp;            return null;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Find the pin connected to the original note
+<b class="pc">&nbsp;        for (Pin pin : pinRepository.findAll()) {</b>
+<b class="fc">&nbsp;            if (pin.getNote() != null &amp;&amp;</b>
+<b class="fc">&nbsp;                    pin.getNote().getId() == current.getId()) {</b>
+<b class="fc">&nbsp;                return pin.getId();</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return null;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    // Helper Methods //
+&nbsp;
+&nbsp;    /**
+&nbsp;     *      Enter a note ID. Grab the Note Object. Grab the Notes&#39; Parent ID.
+&nbsp;     * &lt;br&gt; Do this recursively until the root note is reached
+&nbsp;     *
+&nbsp;     * @param currentNoteId ID of the current note in the method call
+&nbsp;     * @return The Root Note ID of a note tree
+&nbsp;     */
+&nbsp;    int getRootNoteId(Integer currentNoteId) {
+<b class="pc">&nbsp;        if ( (currentNoteId == null ) || (currentNoteId &lt;= 0) ) {</b>
+<b class="nc">&nbsp;            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to Report Note. Current Note ID is not recognized. (was 0, negative, or null) &quot; );</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        Note currentNote = getNote(currentNoteId);</b>
+<b class="pc">&nbsp;        if (currentNote == null) {</b>
+<b class="nc">&nbsp;            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to Report Note. Current Note is not recognized. (was null) &quot; );</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        Integer nextNoteId = currentNote.getParentId(); // Type integer because Parent ID of root note WILL be null</b>
+<b class="fc">&nbsp;        if (nextNoteId == null) {   // If Current Notes&#39; parent Note ID is null, then Current Note is the Root Note</b>
+<b class="fc">&nbsp;            return currentNoteId;</b>
+&nbsp;        } else {
+&nbsp;            // Recursively travel up the note tree (and move down the call stack) until the root note is reached
+<b class="fc">&nbsp;            return getRootNoteId(nextNoteId);</b>
+&nbsp;        }
+&nbsp;    }   // End Find Root Note Helper Method
+&nbsp;
+&nbsp;
+&nbsp;}   // end class
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-04 14:13</div>
+</div>
+</body>
+</html>

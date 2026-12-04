@@ -1,0 +1,114 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > ChatRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.project1_sd_2.pin.dynamicPins.chat</a>
+</div>
+
+<h1>Coverage Summary for Class: ChatRepository (com.project1_sd_2.pin.dynamicPins.chat)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">ChatRepository</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.project1_sd_2.pin.dynamicPins.chat;
+&nbsp;
+&nbsp;import org.springframework.data.jpa.repository.JpaRepository;
+&nbsp;import org.springframework.transaction.annotation.Transactional;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;/**
+&nbsp; * @author Isaiah Pridie
+&nbsp; */
+&nbsp;
+&nbsp;public interface ChatRepository extends JpaRepository&lt;Chat, Integer&gt; {
+&nbsp;
+&nbsp;
+&nbsp;    Chat findById(int id);
+&nbsp;    List&lt;Chat&gt; findAllById(int id); // if this returns more than 1 then we got big problems
+&nbsp;    List&lt;Chat&gt; findAll();
+&nbsp;    List&lt;Chat&gt; findAllByUserId(int userId);
+&nbsp;    List&lt;Chat&gt; findAllByLobbyId(int lobbyId);
+&nbsp;    List&lt;Chat&gt; findAllByIsFlagged(boolean isFlagged);  // Return all Chats that are flagged
+&nbsp;    List&lt;Chat&gt; findAllByUserIdAndLobbyId(int userId, int lobbyId);
+&nbsp;    List&lt;Chat&gt; findAllByNoteContainingIgnoreCase(String string);    // ~ CTRL + F
+&nbsp;    List&lt;Chat&gt; findAllByLobbyIdAndNoteContainingIgnoreCase(int lobbyId, String keyword);
+&nbsp;    List&lt;Chat&gt; findAllByUserIdAndNoteContainingIgnoreCase(int userId, String keyword);
+&nbsp;    List&lt;Chat&gt; findAllByUserIdAndLobbyIdAndNoteContainingIgnoreCase(int userId, int lobbyId, String keyword);
+&nbsp;
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    void deleteById(int id);
+&nbsp;    @Transactional
+&nbsp;    void deleteAllById(int id);
+&nbsp;    @Transactional
+&nbsp;    void deleteAllByLobbyId(int lobbyId);
+&nbsp;    @Transactional
+&nbsp;    void deleteAllByUserId(int userId);
+&nbsp;    @Transactional
+&nbsp;    void deleteAllByNoteContainingIgnoreCase(String keyword);
+&nbsp;    @Transactional
+&nbsp;    void deleteAllByLobbyIdAndNoteContainingIgnoreCase(int lobbyId, String keyword);
+&nbsp;    @Transactional
+&nbsp;    void deleteAllByUserIdAndNoteContainingIgnoreCase(int userId, String keyword);
+&nbsp;    @Transactional
+&nbsp;    void deleteAllByUserIdAndLobbyId(int userId, int lobbyId);
+&nbsp;    @Transactional
+&nbsp;    void deleteAllByUserIdAndLobbyIdAndNoteContainingIgnoreCase(int userId, int lobbyId, String keyword);
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-04 14:13</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,167 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > User</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.project1_sd_2.user</a>
+</div>
+
+<h1>Coverage Summary for Class: User (com.project1_sd_2.user)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">User</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (11/11)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (11/11)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">User$HibernateInstantiator$ICmE5KUf</td>
+  </tr>
+  <tr>
+    <td class="name">User$HibernateProxy$Zk6tFBnR</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (11/11)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (11/11)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.project1_sd_2.user;
+&nbsp;
+&nbsp;import com.fasterxml.jackson.annotation.JsonIgnore;
+&nbsp;import jakarta.persistence.Entity;
+&nbsp;import jakarta.persistence.GeneratedValue;
+&nbsp;import jakarta.persistence.GenerationType;
+&nbsp;import jakarta.persistence.Table;   // For @Table. ig &quot;user&quot; is a keyword for SQL. Thus, &quot;user&quot; is an invalid name
+&nbsp;import jakarta.persistence.Id;
+&nbsp;
+&nbsp;/**
+&nbsp; * @author Isaiah Pridie
+&nbsp; */
+&nbsp;
+&nbsp;@Entity
+&nbsp;@Table(name = &quot;users&quot;)
+<b class="fc">&nbsp;public class User {</b>
+&nbsp;
+&nbsp;    @Id
+&nbsp;    @GeneratedValue(strategy = GenerationType.IDENTITY)
+&nbsp;    // Table Columns:
+&nbsp;    private int id;             // User ID
+&nbsp;    private String name;        // User Name
+&nbsp;    // @ // JsonIgnore // If a user object is sent to frontend, do NOT send password
+&nbsp;    private String password;    // User Password
+&nbsp;    private String email;       // User Email
+&nbsp;    private char userType;      // User Type                U = Default, M = Mod, A = Admin, D = Deleted, B = Banned
+&nbsp;//  private String userPic_URL; // Profile Picture       // TODO: Finalize decision on Profile Pictures
+&nbsp;
+&nbsp;
+&nbsp;    // Getters and Setters:
+&nbsp;
+<b class="fc">&nbsp;    public int getId() { return id;}</b>
+<b class="fc">&nbsp;    public void setId(int id) { this.id = id; }</b>
+&nbsp;
+<b class="fc">&nbsp;    public String getName() { return name; }</b>
+<b class="fc">&nbsp;    public void setName(String name) { this.name = name; }</b>
+&nbsp;
+<b class="fc">&nbsp;    public String getPassword() { return password; }</b>
+<b class="fc">&nbsp;    public void setPassword(String password) { this.password = password; }</b>
+&nbsp;
+<b class="fc">&nbsp;    public String getEmail() { return email; }</b>
+<b class="fc">&nbsp;    public void setEmail(String email) { this.email = email; }</b>
+&nbsp;
+<b class="fc">&nbsp;    public char getUserType() { return userType; }</b>
+<b class="fc">&nbsp;    public void setUserType(char userType) { this.userType = userType; }</b>
+&nbsp;
+&nbsp;//    public String getPP() { return userPic_URL; }
+&nbsp;//    public void setPP(String userPic_URL) { this.userPic_URL = userPic_URL; }
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-04 14:13</div>
+</div>
+</body>
+</html>

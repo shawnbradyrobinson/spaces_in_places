@@ -1,0 +1,299 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > ModeratorController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.project1_sd_2.moderation</a>
+</div>
+
+<h1>Coverage Summary for Class: ModeratorController (com.project1_sd_2.moderation)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">ModeratorController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (10/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    60%
+  </span>
+  <span class="absValue">
+    (6/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (16/16)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.project1_sd_2.moderation;
+&nbsp;
+&nbsp;import com.project1_sd_2.moderation.Moderator;
+&nbsp;import com.project1_sd_2.user.User;
+&nbsp;import io.swagger.v3.oas.annotations.Operation;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import com.project1_sd_2.user.UserRepository;
+&nbsp;import org.springframework.web.server.ResponseStatusException;
+&nbsp;//import jakarta.servlet.http.HttpSession;
+&nbsp;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Objects;
+&nbsp;
+&nbsp;/**
+&nbsp; * General Moderator Controller
+&nbsp; * @author Isaiah Pridie
+&nbsp; */
+&nbsp;
+&nbsp;@RestController
+<b class="fc">&nbsp;public class ModeratorController {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    ModeratorService modService;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private ModeratorRepository moderatorRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private UserRepository userRepository;
+&nbsp;
+&nbsp;    private static final String success = &quot;{\&quot;message\&quot;:\&quot;success\&quot;}&quot;;
+&nbsp;    private static final String failure = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;}&quot;;
+&nbsp;
+&nbsp;    /*
+&nbsp;    What is the point of this class?
+&nbsp;        - To contain and store a list of moderators
+&nbsp;            - i.e. who is a moderator and who is not
+&nbsp;            - Is that moderator online/open to work (websocket --&gt; for now ignore in this class)
+&nbsp;            - What filter is that moderator assigned to?
+&nbsp;            - What task is that moderator handling?
+&nbsp;
+&nbsp;
+&nbsp;    - C (create)
+&nbsp;        - Add a user from the user table to the moderator table
+&nbsp;        - Update status inside of User table
+&nbsp;        - Set default fields to what they need to be for the very start of a moderator
+&nbsp;        - Maybe functionality for each mod to have a second password
+&nbsp;            - Extend a method off of login, override method, sign in?
+&nbsp;                - Too much work. nvm. lol.
+&nbsp;
+&nbsp;    - R (read)
+&nbsp;        - Get information of what task they have (Lots of gets)
+&nbsp;            - Choose what they want to see.
+&nbsp;            - Implement from ModeratorTask classes
+&nbsp;
+&nbsp;    - U (update)
+&nbsp;        - Moderator can choose their own filter (PATCH)
+&nbsp;        - Assign a task (PATCH)
+&nbsp;
+&nbsp;
+&nbsp;    - D (delete)
+&nbsp;        - Remove a moderator from the moderator table. Update User table
+&nbsp;            - Admin can remove moderator. Moderator can remove themselves.
+&nbsp;
+&nbsp;    - L (list)
+&nbsp;        - View how many tasks there are in each filter of moderation queue?
+&nbsp;            - Might choose to switch over to help
+&nbsp;            - Still cannot choose which item to moderate specifically
+&nbsp;                - Don&#39;t want mods to pick and choose easy tasks
+&nbsp;
+&nbsp;    - Separate controller and service class for actual moderation
+&nbsp;        - Editing notes
+&nbsp;        - Removing notes
+&nbsp;        - Editing chats
+&nbsp;        - Removing chats
+&nbsp;        - Removing users
+&nbsp;     */
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get a list of all moderators
+&nbsp;     * @param modId ID of the Moderator calling this method
+&nbsp;     * @return A list of all moderators
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Get a list of all moderators&quot;)
+&nbsp;    @GetMapping(path = &quot;/moderators/modCheck&quot;)
+&nbsp;    List&lt;Moderator&gt; getAllModerators(@RequestParam Integer modId) {
+<b class="fc">&nbsp;        return modService.listAllMods(modId);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Find and return a moderator by a moderator ID
+&nbsp;     * @param id ID of the Moderator object wanting to be gotten
+&nbsp;     * @param modId ID of the Moderator calling this method
+&nbsp;     * @return A moderator object with the entered ID
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Find and return a moderator by a moderator ID&quot;)
+&nbsp;    @GetMapping(path = &quot;/moderators/modId/{id}/modCheck&quot;)
+<b class="fc">&nbsp;    Moderator getModeratorById(@PathVariable int id, @RequestParam Integer modId) { return modService.getModById(id, modId); }</b>
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Find and return a Moderator by a userId
+&nbsp;     * @param userId ID of the user object inside the moderator object
+&nbsp;     * @return A Moderator object with the entered userId
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Find and return a Moderator by a userId&quot;)
+&nbsp;    @GetMapping(path = &quot;/moderators/userId/{userId}/modCheck&quot;)
+<b class="fc">&nbsp;    Moderator getModeratorByUserId(@PathVariable int userId, @RequestParam Integer modId) { return modService.getModByUserId(userId, modId); }</b>
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * URL: /moderators/modCheck?modId=int
+&nbsp;     * Body:
+&nbsp;     * {
+&nbsp;     *      &quot;UserId&quot;: &quot;int&quot;,
+&nbsp;     *      &quot;ModFilterId&quot;: &quot;int&quot;
+&nbsp;     * }
+&nbsp;     * Create a new moderator
+&nbsp;     * @param mod Moderator Request Body from frontend
+&nbsp;     * @return A Moderator object
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Create a new moderator&quot;)
+&nbsp;    @PostMapping(path = &quot;/moderators/modCheck&quot;)
+<b class="fc">&nbsp;    Moderator createMod(@RequestBody Moderator mod, @RequestParam Integer modId) { return modService.createMod(mod, modId); }</b>
+&nbsp;
+&nbsp;
+&nbsp;    // Change a Moderator&#39;s Assigned Filter
+&nbsp;    @PatchMapping(path = &quot;/moderators/patch/modFilter/modCheck&quot;)
+&nbsp;    void patchFilter(@RequestBody Moderator body, @RequestParam Integer modId) {
+<b class="fc">&nbsp;        modService.changeFilter(body, modId);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    // Change a Moderators Task
+&nbsp;    @PatchMapping(path = &quot;/moderators/assignTask/mod/{modId}&quot;)
+<b class="fc">&nbsp;    Moderator changeTask(@PathVariable Integer modId) { return modService.assignTask(modId); }</b>
+&nbsp;
+&nbsp;
+&nbsp;    // Mark a Moderators task as completed/finished/resolved (delete/resolve task)
+&nbsp;    @DeleteMapping(path = &quot;/moderators/resolveTask/mod/{modId}&quot;)
+<b class="fc">&nbsp;    void finishTask(@PathVariable Integer modId) { modService.deleteTask(modId); }</b>
+&nbsp;
+&nbsp;
+&nbsp;    // Remove a moderator
+&nbsp;    @DeleteMapping(path = &quot;/moderators/mod/{id}/modCheck&quot;)
+<b class="fc">&nbsp;    void deleteModerator(@PathVariable Integer id, @RequestParam Integer modId) { modService.removeModerator(id, modId); }</b>
+&nbsp;
+&nbsp;
+&nbsp;//    // Extremely unsafe method. Comment out after done
+&nbsp;//    // Used for putting first Moderator into Moderator Table (initially for testing)
+&nbsp;//    @PostMapping(path = &quot;/moderators/post&quot;)
+&nbsp;//    Moderator createOriginalMod(@RequestBody Moderator mod) {
+&nbsp;//        return modService.createOriginalMod(mod);
+&nbsp;//    }
+&nbsp;
+&nbsp;
+&nbsp;    // Quick (inefficient) check to see who is a mod
+&nbsp;    @Operation(summary = &quot;Check if a user is a mod. Returns true if mod, else false.&quot;)
+&nbsp;    @GetMapping(path = &quot;/moderators/isMod/{userId}&quot;)
+&nbsp;    Boolean checkIfMod(@PathVariable Integer userId) {
+&nbsp;
+&nbsp;        // Check Input
+<b class="pc">&nbsp;        if( (userId == null) || (userId &lt; 0) ) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to check if User is a Mod. Empty User ID field. (was null or negative) &quot;); }</b>
+&nbsp;
+&nbsp;        // Grab Mod
+<b class="fc">&nbsp;        Moderator mod = moderatorRepository.findByUser_id(userId);</b>
+<b class="fc">&nbsp;        User user = userRepository.findById((int)userId);</b>
+<b class="pc">&nbsp;        if (user == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Failed to Check if a User is a Mod. User for provided User ID was null. &quot;); }</b>
+<b class="fc">&nbsp;        if (mod == null) { return false; }</b>
+<b class="pc">&nbsp;        if (user.getUserType() != &#39;M&#39;) { return false; }</b>
+<b class="fc">&nbsp;        return true;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;}   // end class
+&nbsp;
+&nbsp;
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-04 14:13</div>
+</div>
+</body>
+</html>

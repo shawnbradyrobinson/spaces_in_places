@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AddNoteActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.project1_sd_2</a> &gt; <span class="el_source">AddNoteActivity.java</span></div><h1>AddNoteActivity.java</h1><pre class="source lang-java linenums">package com.example.project1_sd_2;
+
+import static android.view.View.INVISIBLE;
+import static android.view.View.VISIBLE;
+
+import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonObjectRequest;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/**
+ * A class to showcase adding notes.
+ * Can perform GET, POST, DELETE, and PATCH requests.
+ */
+<span class="nc" id="L31">public class AddNoteActivity extends AppCompatActivity {</span>
+    // Buttons
+    /**
+     * A Button for each Volley function
+     */
+    private Button getButton, postButton, deleteButton, updateButton;
+    /**
+     * A Volley error TextView in the top right corner of the screen
+     */
+    private TextView getNoteView, errBox;
+    /**
+     * Input/output boxes
+     */
+    private EditText noteIdText, createNoteText, deleteIdText, updateIdText, updateNoteText;
+
+    /**
+     *
+     * @param savedInstanceState Does not contain anything
+     */
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L52">        super.onCreate(savedInstanceState);</span>
+<span class="nc" id="L53">        EdgeToEdge.enable(this);</span>
+<span class="nc" id="L54">        setContentView(R.layout.activity_add_note);</span>
+
+        //initializing buttons
+<span class="nc" id="L57">        getButton = findViewById(R.id.getNoteButton);</span>
+<span class="nc" id="L58">        postButton = findViewById(R.id.postNoteButton);</span>
+<span class="nc" id="L59">        deleteButton = findViewById(R.id.deleteNoteButton);</span>
+<span class="nc" id="L60">        updateButton = findViewById(R.id.updateNoteButton);</span>
+<span class="nc" id="L61">        getNoteView = findViewById(R.id.getNoteText);</span>
+        //pinIdText = findViewById(R.id.pinIdText);
+<span class="nc" id="L63">        noteIdText = findViewById(R.id.noteIdText);</span>
+<span class="nc" id="L64">        createNoteText = findViewById(R.id.createNoteText);</span>
+<span class="nc" id="L65">        deleteIdText = findViewById(R.id.deleteIdText);</span>
+<span class="nc" id="L66">        updateIdText = findViewById(R.id.updateIdText);</span>
+<span class="nc" id="L67">        updateNoteText = findViewById(R.id.updateNoteText);</span>
+<span class="nc" id="L68">        errBox = findViewById(R.id.notesErrBox);</span>
+
+        //listeners
+
+<span class="nc" id="L72">        getButton.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View view) {
+<span class="nc" id="L75">                getRequest();</span>
+<span class="nc" id="L76">            }</span>
+        });
+
+<span class="nc" id="L79">        postButton.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View view) {
+                //String pinId = pinIdText.getText().toString();
+<span class="nc" id="L83">                String noteId = noteIdText.getText().toString();</span>
+<span class="nc" id="L84">                String noteText = createNoteText.getText().toString();</span>
+
+<span class="nc" id="L86">                JSONObject body = new JSONObject();</span>
+<span class="nc" id="L87">                JSONObject user = new JSONObject();</span>
+                try {
+                    //body.put(&quot;parentId&quot;, noteId);
+<span class="nc" id="L90">                    body.put(&quot;note&quot;, noteText);</span>
+                    //body.put(&quot;user_id&quot;, noteId);
+
+                    //sending the user to backend
+<span class="nc" id="L94">                    user.put(&quot;id&quot;, noteId);</span>
+<span class="nc" id="L95">                    body.put(&quot;user&quot;, user);</span>
+<span class="nc" id="L96">                    postRequest(body);</span>
+<span class="nc" id="L97">                } catch (JSONException e) {</span>
+<span class="nc" id="L98">                    e.printStackTrace();</span>
+<span class="nc" id="L99">                }</span>
+
+<span class="nc" id="L101">            }</span>
+        });
+
+<span class="nc" id="L104">        deleteButton.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View view) {
+<span class="nc" id="L107">                String noteId = deleteIdText.getText().toString();</span>
+
+<span class="nc" id="L109">                JSONObject body = new JSONObject();</span>
+                try {
+<span class="nc" id="L111">                    body.put(&quot;id&quot;, noteId);</span>
+<span class="nc" id="L112">                    deleteRequest(body);</span>
+<span class="nc" id="L113">                } catch (JSONException e) {</span>
+<span class="nc" id="L114">                    e.printStackTrace();</span>
+<span class="nc" id="L115">                }</span>
+<span class="nc" id="L116">            }</span>
+        });
+
+<span class="nc" id="L119">        updateButton.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View view) {
+<span class="nc" id="L122">                String noteId = updateIdText.getText().toString();</span>
+<span class="nc" id="L123">                String noteText = updateNoteText.getText().toString();</span>
+
+<span class="nc" id="L125">                JSONObject body = new JSONObject();</span>
+                try {
+<span class="nc" id="L127">                    body.put(&quot;id&quot;, noteId);</span>
+<span class="nc" id="L128">                    body.put(&quot;note&quot;, noteText);</span>
+<span class="nc" id="L129">                    updateRequest(body);</span>
+<span class="nc" id="L130">                } catch (JSONException e) {</span>
+<span class="nc" id="L131">                    e.printStackTrace();</span>
+<span class="nc" id="L132">                }</span>
+<span class="nc" id="L133">            }</span>
+        });
+<span class="nc" id="L135">        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -&gt; {</span>
+<span class="nc" id="L136">            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());</span>
+<span class="nc" id="L137">            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);</span>
+<span class="nc" id="L138">            return insets;</span>
+        });
+
+<span class="nc" id="L141">    }</span>
+
+    /**
+     * Sends a GET request to the server to get the note at id 1, then shows that object in getNoteView
+     */
+    private void getRequest() {
+<span class="nc" id="L147">        JsonObjectRequest noteRequest = new JsonObjectRequest(</span>
+                Request.Method.GET,
+                ApiConfig.BASE_URL + &quot;/notes/1&quot;,
+                null,
+<span class="nc" id="L151">                new Response.Listener&lt;JSONObject&gt;() {</span>
+                    @Override
+                    public void onResponse(JSONObject jsonObject) {
+<span class="nc" id="L154">                        errBox.setVisibility(INVISIBLE);</span>
+<span class="nc" id="L155">                        getNoteView.setText(jsonObject.toString());</span>
+<span class="nc" id="L156">                        Log.d(&quot;success&quot;, jsonObject.toString());</span>
+<span class="nc" id="L157">                    }</span>
+                },
+<span class="nc" id="L159">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+<span class="nc" id="L162">                        errBox.setVisibility(VISIBLE);</span>
+<span class="nc" id="L163">                        errBox.setText(&quot;GET Error&quot;);</span>
+<span class="nc" id="L164">                        Log.d(&quot;failure&quot;, volleyError.toString());</span>
+<span class="nc" id="L165">                    }</span>
+                }
+<span class="nc" id="L167">        ){};</span>
+
+<span class="nc" id="L169">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(noteRequest);</span>
+<span class="nc" id="L170">    }</span>
+
+    /**
+     * Sends a POST request to the backend with the user id and the text for the note they want to create
+     * @param body the assembled JSONObject with user/note information
+     * @throws JSONException if the JsonObjectRequest fails
+     */
+    private void postRequest(JSONObject body) throws JSONException {
+<span class="nc" id="L178">        JsonObjectRequest noteRequest = new JsonObjectRequest(</span>
+                Request.Method.POST,
+                ApiConfig.BASE_URL + &quot;/notes&quot;,
+                body,
+<span class="nc" id="L182">                new Response.Listener&lt;JSONObject&gt;() {</span>
+                    @Override
+                    public void onResponse(JSONObject jsonObject) {
+<span class="nc" id="L185">                        errBox.setVisibility(VISIBLE);</span>
+<span class="nc" id="L186">                        errBox.setText(&quot;New note created&quot;);</span>
+                        //errBox.setText(jsonObject.toString());
+<span class="nc" id="L188">                    }</span>
+                },
+<span class="nc" id="L190">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+<span class="nc" id="L193">                        errBox.setVisibility(VISIBLE);</span>
+<span class="nc" id="L194">                        errBox.setText(&quot;POST Error&quot;);</span>
+<span class="nc" id="L195">                    }</span>
+                }
+<span class="nc" id="L197">        ){};</span>
+
+<span class="nc" id="L199">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(noteRequest);</span>
+<span class="nc" id="L200">    }</span>
+    /**
+     * Sends a DELETE request with id of the note they wish to delete
+     * @param body the assembled JSONObject with user/note information
+     * @throws JSONException if the JsonObjectRequest fails
+     */
+    private void deleteRequest(JSONObject body) throws JSONException {
+<span class="nc" id="L207">        JsonObjectRequest noteRequest = new JsonObjectRequest(</span>
+                Request.Method.DELETE,
+<span class="nc" id="L209">                ApiConfig.BASE_URL + &quot;/notes/&quot; + body.get(&quot;id&quot;),</span>
+                body,
+<span class="nc" id="L211">                new Response.Listener&lt;JSONObject&gt;() {</span>
+                    @Override
+                    public void onResponse(JSONObject jsonObject) {
+<span class="nc" id="L214">                        errBox.setVisibility(VISIBLE);</span>
+<span class="nc" id="L215">                        errBox.setText(&quot;Note Deleted.&quot;);</span>
+<span class="nc" id="L216">                        errBox.setText(jsonObject.toString());</span>
+<span class="nc" id="L217">                    }</span>
+                },
+<span class="nc" id="L219">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+<span class="nc" id="L222">                        errBox.setVisibility(VISIBLE);</span>
+<span class="nc" id="L223">                        errBox.setText(&quot;DELETE Error&quot;);</span>
+<span class="nc" id="L224">                    }</span>
+                }
+<span class="nc" id="L226">        ){};</span>
+
+<span class="nc" id="L228">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(noteRequest);</span>
+
+<span class="nc" id="L230">    }</span>
+    /**
+     * Sends a PATCH request to change the note with given id to what the user types in updateNoteText
+     * @param body the assembled JSONObject with user/note information
+     * @throws JSONException if the JsonObjectRequest fails
+     */
+    private void updateRequest(JSONObject body) throws JSONException {
+<span class="nc" id="L237">        JsonObjectRequest noteRequest = new JsonObjectRequest(</span>
+                Request.Method.PATCH,
+<span class="nc" id="L239">                ApiConfig.BASE_URL + &quot;/notes/edit_note/&quot; + body.get(&quot;id&quot;),</span>
+                body,
+<span class="nc" id="L241">                new Response.Listener&lt;JSONObject&gt;() {</span>
+                    @Override
+                    public void onResponse(JSONObject jsonObject) {
+<span class="nc" id="L244">                        errBox.setVisibility(VISIBLE);</span>
+<span class="nc" id="L245">                        errBox.setText(&quot;Note Updated.&quot;);</span>
+                        //errBox.setText(jsonObject.toString());
+<span class="nc" id="L247">                    }</span>
+                },
+<span class="nc" id="L249">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+<span class="nc" id="L252">                        errBox.setVisibility(VISIBLE);</span>
+<span class="nc" id="L253">                        errBox.setText(&quot;PATCH Error&quot;);</span>
+<span class="nc" id="L254">                    }</span>
+                }
+<span class="nc" id="L256">        ){};</span>
+
+<span class="nc" id="L258">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(noteRequest);</span>
+<span class="nc" id="L259">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

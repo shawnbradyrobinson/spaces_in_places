@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Lobby.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.pin.dynamicPins.lobby</a> &gt; <span class="el_source">Lobby.java</span></div><h1>Lobby.java</h1><pre class="source lang-java linenums">package com.project1_sd_2.pin.dynamicPins.lobby;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.*;
+import com.project1_sd_2.pin.dynamicPins.*;
+
+/**
+ * Each Dynamic Pin will have a lobby, i.e. 1 row of this table
+ * Each lobby will have:
+ *   - id
+ *   - participant count
+ *   - participant capacity
+ *   - title
+ *   - public or invite only setting
+ *
+ * @author Isaiah Pridie
+ */
+
+@Entity
+<span class="fc" id="L21">public class Lobby {</span>
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    // Table Columns:
+    private int id; // key column
+    private int participantCount;
+
+    @JsonProperty(&quot;Capacity&quot;)
+    private Integer participantCap;
+
+    @JsonProperty(&quot;Title&quot;)
+    private String title;
+
+    @JsonProperty(&quot;InviteOnly&quot;)
+    private boolean inviteOnly;     // 0 for public, 1 for invite only  // TODO: Figure out how to invite
+
+    // &quot;mappedBy&quot; tells SpringBoot that the lobby field inside DynamicPin owns this relationship.
+        // Relationship is owned by DynamicPin.java
+
+    @OneToOne(mappedBy = &quot;lobby&quot;)   // Relationship managed by lobby field in DynPin class. Don't create another column.
+    @JsonIgnore
+    private DynamicPin dynamicPin;
+
+    // Lobby ID stored in Dynamic Pin...? (for now, yes)
+        // Reason: Future, different pins may also want to have a lobby.
+        // Suppose lobby 1 holds DynamicPin ID = 1. And Lobby 2 hold DifferentPin ID = 1.
+            // You see the problem?
+//    @Transient      // Do not make a database column for this variable
+//    private int dynPinId;
+
+
+    // Getters and Setters:
+
+//    public int getDynPinId() {
+//        return dynPinId;
+//    }
+
+//    public void setDynPinId(int dynPinId) {
+//        this.dynPinId = dynPinId;
+//    }
+
+<span class="nc" id="L63">    public DynamicPin getDynamicPin() { return dynamicPin; }</span>
+<span class="nc" id="L64">    public void setDynamicPin(DynamicPin dynamicPin) { this.dynamicPin = dynamicPin; }</span>
+
+<span class="nc" id="L66">    public int getId() { return id; }</span>
+<span class="nc" id="L67">    public void setId(int id) { this.id = id; }</span>
+
+<span class="nc" id="L69">    public int getParticipantCount() { return participantCount; }</span>
+<span class="nc" id="L70">    public void setParticipantCount(int participantCount) { this.participantCount = participantCount; }</span>
+
+<span class="nc" id="L72">    public Integer getParticipantCap() { return participantCap; }</span>
+<span class="nc" id="L73">    public void setParticipantCap(Integer participantCap) { this.participantCap = participantCap; }</span>
+
+<span class="nc" id="L75">    public String getTitle() { return title; }</span>
+<span class="nc" id="L76">    public void setTitle(String title) { this.title = title; }</span>
+
+<span class="nc" id="L78">    public boolean getInviteOnly() { return inviteOnly; }</span>
+<span class="nc" id="L79">    public void setInviteOnly(boolean inviteOnly) { this.inviteOnly = inviteOnly; }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

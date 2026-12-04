@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CreateGamePinDialogFragment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.project1_sd_2</a> &gt; <span class="el_source">CreateGamePinDialogFragment.java</span></div><h1>CreateGamePinDialogFragment.java</h1><pre class="source lang-java linenums">package com.example.project1_sd_2;
+
+import android.content.Context;
+import android.os.Bundle;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.EditText;
+
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.List;
+
+/**
+ * A simple {@link Fragment} subclass.
+ * Use the {@link CreateGamePinDialogFragment#newInstance} factory method to
+ * create an instance of this fragment.
+ */
+public class CreateGamePinDialogFragment extends BottomSheetDialogFragment {
+
+
+    // --- JSON KEYS: change when the backendshape is final
+
+    private static final String KEY_GAME = &quot;GameSelect&quot;;
+
+    private static final String KEY_WORD = &quot;GameData&quot;;
+
+    private static final String KEY_REPLAYABLE = &quot;Replayable&quot;;
+
+    // TODO: Rename parameter arguments, choose names that match
+    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
+    private static final String ARG_PARAM1 = &quot;param1&quot;;
+    private static final String ARG_PARAM2 = &quot;param2&quot;;
+
+    private AddPinDialogFragment.OnPinSaveListener listener;
+
+<span class="nc" id="L54">    private String URL_JSON_OBJECT = ApiConfig.BASE_URL + &quot;/gamePins&quot;;</span>
+
+    private static final String ARG_LAT = &quot;lat&quot;;
+
+    private static final String ARG_LONG = &quot;long&quot;;
+
+    private static final String ARG_USERID = &quot;user_id&quot;;
+
+<span class="nc" id="L62">    private GameType selectedGame = GameType.HANGMAN;</span>
+
+
+    private double mLat;
+    private double mLong;
+
+    private int mUserId;
+
+<span class="nc" id="L70">    public CreateGamePinDialogFragment() {</span>
+        // Required empty public constructor
+<span class="nc" id="L72">    }</span>
+
+    /**
+     * Use this factory method to create a new instance of
+     * this fragment using the provided parameters.
+     *
+     * @param param1 Parameter 1.
+     * @param param2 Parameter 2.
+     * @return A new instance of fragment CreateGamePinDialogFragment.
+     */
+    // TODO: Rename and change types and number of parameters
+
+    public void setOnGamePinSaveListener(AddPinDialogFragment.OnPinSaveListener listener){
+<span class="nc" id="L85">        this.listener = listener;</span>
+<span class="nc" id="L86">    }</span>
+
+
+    public static CreateGamePinDialogFragment newInstance(double lat, double lng, int user_id) {
+<span class="nc" id="L90">        CreateGamePinDialogFragment fragment = new CreateGamePinDialogFragment();</span>
+<span class="nc" id="L91">        Bundle args = new Bundle();</span>
+<span class="nc" id="L92">        args.putDouble(ARG_LAT, lat);</span>
+<span class="nc" id="L93">        args.putDouble(ARG_LONG, lng);</span>
+<span class="nc" id="L94">        args.putInt(ARG_USERID, user_id);</span>
+<span class="nc" id="L95">        fragment.setArguments(args);</span>
+<span class="nc" id="L96">        return fragment;</span>
+    }
+
+
+    @Override
+    public void onAttach(@NonNull Context context){
+<span class="nc" id="L102">        super.onAttach(context);</span>
+<span class="nc bnc" id="L103" title="All 2 branches missed.">        if (context instanceof AddPinDialogFragment.OnPinSaveListener){</span>
+<span class="nc" id="L104">            listener = (AddPinDialogFragment.OnPinSaveListener) context;</span>
+        }
+<span class="nc" id="L106">    }</span>
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L110">        super.onCreate(savedInstanceState);</span>
+<span class="nc bnc" id="L111" title="All 2 branches missed.">        if (getArguments() != null) {</span>
+<span class="nc" id="L112">            mLat = getArguments().getDouble(ARG_LAT);</span>
+<span class="nc" id="L113">            mLong = getArguments().getDouble(ARG_LONG);</span>
+<span class="nc" id="L114">            mUserId = getArguments().getInt(ARG_USERID);</span>
+        }
+<span class="nc" id="L116">    }</span>
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
+        // Inflate the layout for this fragment
+<span class="nc" id="L122">        return inflater.inflate(R.layout.fragment_create_game_pin_dialog, container, false);</span>
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState){
+<span class="nc" id="L127">        super.onViewCreated(view, savedInstanceState);</span>
+
+<span class="nc" id="L129">        final EditText game_pin_title_field = view.findViewById(R.id.create_game_pin_title);</span>
+<span class="nc" id="L130">        final EditText game_pin_description_field = view.findViewById(R.id.create_game_pin_description);</span>
+<span class="nc" id="L131">        final ChipGroup gameChips = view.findViewById(R.id.game_type_chip_group);</span>
+<span class="nc" id="L132">        final View hangmanSection = view.findViewById(R.id.hangman_section);</span>
+<span class="nc" id="L133">        final EditText wordField = view.findViewById(R.id.hangman_word_input);</span>
+<span class="nc" id="L134">        final CheckBox replayable_checkbox = view.findViewById(R.id.create_game_replayable);</span>
+
+<span class="nc" id="L136">        Button game_pin_cancel_button = view.findViewById(R.id.create_game_cancel_button);</span>
+<span class="nc" id="L137">        final Button game_pin_create_button = view.findViewById(R.id.create_game_create_button);</span>
+
+        //one chip per GameType ---- adding a game later will add a chip automatically with this
+<span class="nc bnc" id="L140" title="All 2 branches missed.">        for (GameType type : GameType.values()){</span>
+<span class="nc" id="L141">            Chip chip = new Chip(requireContext());</span>
+<span class="nc" id="L142">            chip.setId(View.generateViewId());</span>
+<span class="nc" id="L143">            chip.setText(type.label);</span>
+<span class="nc" id="L144">            chip.setCheckable(true);</span>
+<span class="nc" id="L145">            chip.setTag(type);</span>
+<span class="nc" id="L146">            gameChips.addView(chip);</span>
+<span class="nc bnc" id="L147" title="All 2 branches missed.">            if (type == selectedGame){</span>
+<span class="nc" id="L148">                chip.setChecked(true);</span>
+            }
+        }
+<span class="nc" id="L151">        showSectionFor(selectedGame, hangmanSection);</span>
+
+<span class="nc" id="L153">        gameChips.setOnCheckedStateChangeListener(new ChipGroup.OnCheckedStateChangeListener(){</span>
+
+            @Override
+            public void onCheckedChanged(@NonNull ChipGroup chipGroup, @NonNull List&lt;Integer&gt; list) {
+<span class="nc bnc" id="L157" title="All 2 branches missed.">                if (list.isEmpty()){</span>
+<span class="nc" id="L158">                    return;</span>
+                }
+<span class="nc" id="L160">                Chip chip = chipGroup.findViewById(list.get(0));</span>
+<span class="nc" id="L161">                selectedGame = (GameType) chip.getTag();</span>
+<span class="nc" id="L162">                showSectionFor(selectedGame, hangmanSection);</span>
+<span class="nc" id="L163">            }</span>
+        });
+        
+<span class="nc" id="L166">        game_pin_cancel_button.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="nc" id="L169">                dismiss();</span>
+<span class="nc" id="L170">            }</span>
+        });
+
+<span class="nc" id="L173">        game_pin_create_button.setOnClickListener((new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="nc" id="L176">                final String title = game_pin_title_field.getText().toString().trim();</span>
+<span class="nc" id="L177">                String description = game_pin_description_field.getText().toString().trim();</span>
+
+<span class="nc" id="L179">                JSONObject game_pin_body = new JSONObject();</span>
+                try{
+<span class="nc" id="L181">                    JSONObject lobby_body = new JSONObject();</span>
+<span class="nc" id="L182">                    lobby_body.put(&quot;Title&quot;, title);</span>
+<span class="nc" id="L183">                    game_pin_body.put(&quot;Lobby&quot;, lobby_body);</span>
+<span class="nc" id="L184">                    JSONObject user_body = new JSONObject();</span>
+<span class="nc" id="L185">                    user_body.put(&quot;id&quot;, mUserId);</span>
+<span class="nc" id="L186">                    JSONObject note_body = new JSONObject();</span>
+<span class="nc" id="L187">                    note_body.put(&quot;note&quot;, description);</span>
+<span class="nc" id="L188">                    note_body.put(&quot;user&quot;, user_body);</span>
+
+<span class="nc" id="L190">                    game_pin_body.put(&quot;PinName&quot;, title);</span>
+<span class="nc" id="L191">                    game_pin_body.put(&quot;Pin_Long&quot;, mLong);</span>
+<span class="nc" id="L192">                    game_pin_body.put(&quot;Pin_Lat&quot;, mLat);</span>
+<span class="nc" id="L193">                    game_pin_body.put(&quot;Duration&quot;, 100.0);</span>
+<span class="nc" id="L194">                    game_pin_body.put(&quot;Note&quot;, note_body);</span>
+<span class="nc" id="L195">                    game_pin_body.put(&quot;GameSelect&quot;, selectedGame.key); //Game Select</span>
+<span class="nc" id="L196">                    game_pin_body.put(&quot;Replayable&quot;, replayable_checkbox.isChecked()); //Replayable</span>
+
+
+<span class="nc bnc" id="L199" title="All 2 branches missed.">                    if (selectedGame == GameType.HANGMAN){</span>
+<span class="nc" id="L200">                        String word = wordField.getText().toString().trim().toUpperCase();</span>
+//                        if(!word.matches(&quot;[A-Z]{3,20}&quot;)){
+//                            //error
+//                        }
+<span class="nc" id="L204">                        game_pin_body.put(KEY_WORD, word);</span>
+                    }
+
+
+<span class="nc" id="L208">                }catch(JSONException e){</span>
+<span class="nc" id="L209">                    Log.e(&quot;game_pin_error&quot;, e.toString());</span>
+<span class="nc" id="L210">                    return;</span>
+<span class="nc" id="L211">                }</span>
+<span class="nc" id="L212">                game_pin_create_button.setEnabled(false);</span>
+<span class="nc" id="L213">                createGamePinObjRequest(game_pin_body, title, game_pin_create_button);</span>
+
+<span class="nc" id="L215">            }</span>
+        }));
+
+
+<span class="nc" id="L219">    }</span>
+
+    public void onDetach(){
+<span class="nc" id="L222">        super.onDetach();</span>
+<span class="nc" id="L223">        listener = null;</span>
+<span class="nc" id="L224">    }</span>
+
+    public void onResume(){
+<span class="nc" id="L227">        super.onResume();</span>
+<span class="nc" id="L228">        int width = (int) (getResources().getDisplayMetrics().widthPixels * .95);</span>
+<span class="nc bnc" id="L229" title="All 4 branches missed.">        if (getDialog() != null &amp;&amp; getDialog().getWindow() != null){</span>
+<span class="nc" id="L230">            getDialog().getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);</span>
+        }
+<span class="nc" id="L232">    }</span>
+
+    private void showSectionFor(GameType type, View hangmanSection){
+<span class="nc bnc" id="L235" title="All 2 branches missed.">        if (type == GameType.HANGMAN){</span>
+<span class="nc" id="L236">            hangmanSection.setVisibility(View.VISIBLE);</span>
+        }else {
+<span class="nc" id="L238">            hangmanSection.setVisibility(View.GONE);</span>
+        }
+<span class="nc" id="L240">    }</span>
+
+
+    /**
+     *
+     * ADD CREATE GAME PIN OBJ REQUEST
+     *
+     *
+     */
+
+    private void createGamePinObjRequest(JSONObject game_body, final String title, final Button create_button){
+<span class="nc" id="L251">        Log.d(&quot;GAME PIN REQ ----&gt; &quot;, game_body.toString());</span>
+
+<span class="nc" id="L253">        JsonObjectRequest req = new JsonObjectRequest(</span>
+                Request.Method.POST,
+                URL_JSON_OBJECT,
+                game_body,
+<span class="nc" id="L257">                new Response.Listener&lt;JSONObject&gt;() {</span>
+                    public void onResponse(JSONObject response) {
+<span class="nc" id="L259">                        Log.d(&quot;game pin post worked&quot;, response.toString());</span>
+<span class="nc bnc" id="L260" title="All 2 branches missed.">                        if (listener != null) {</span>
+<span class="nc" id="L261">                            listener.onPinSave(title, mLat, mLong);</span>
+                        }
+<span class="nc" id="L263">                        dismissAllowingStateLoss();</span>
+<span class="nc" id="L264">                    }</span>
+                },
+<span class="nc" id="L266">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+<span class="nc" id="L269">                        int status = -1;</span>
+<span class="nc" id="L270">                        String body = &quot;&quot;;</span>
+<span class="nc bnc" id="L271" title="All 2 branches missed.">                        if (volleyError.networkResponse != null) {</span>
+<span class="nc" id="L272">                            status = volleyError.networkResponse.statusCode;</span>
+<span class="nc bnc" id="L273" title="All 2 branches missed.">                            if (volleyError.networkResponse.data != null) {</span>
+<span class="nc" id="L274">                                body = new String(volleyError.networkResponse.data,</span>
+                                        java.nio.charset.StandardCharsets.UTF_8);
+                            }
+                        }
+<span class="nc" id="L278">                        Log.e(&quot;Game pin POST&quot;, &quot;status=&quot; + status + &quot; body=&quot; + body);</span>
+<span class="nc" id="L279">                        create_button.setEnabled(true);</span>
+<span class="nc bnc" id="L280" title="All 2 branches missed.">                        if (isAdded()) {</span>
+<span class="nc" id="L281">                            android.widget.Toast.makeText(requireContext(),</span>
+                                    &quot;Couldn't create game pin (&quot; + status + &quot;)&quot;,
+<span class="nc" id="L283">                                    android.widget.Toast.LENGTH_SHORT).show();</span>
+                        }
+<span class="nc" id="L285">                    }</span>
+                }
+        );
+<span class="nc" id="L288">        VolleySingleton.getInstance(requireContext().getApplicationContext()).addToRequestQueue(req);</span>
+
+<span class="nc" id="L290">    }</span>
+
+
+
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

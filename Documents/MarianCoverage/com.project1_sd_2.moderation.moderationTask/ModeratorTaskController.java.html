@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ModeratorTaskController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.moderation.moderationTask</a> &gt; <span class="el_source">ModeratorTaskController.java</span></div><h1>ModeratorTaskController.java</h1><pre class="source lang-java linenums">package com.project1_sd_2.moderation.moderationTask;
+
+/*
+Notes to self:
+What is the point of these classes?
+  - Replace moderation queue
+      - Hold Object ID
+      - Hold Object Type (note, chat, etc.) --&gt; Keep it open-ended for future additions
+      - Hold Filter of Pin that object came from
+          - Do this to assign tasks to specific moderators
+          - Also have an easy way to add different/new filters (enum)
+      - Have a way to express the status of a task
+          - Easy way to prevent the same task from being assigned to multiple moderators
+      - Have a time stamp to know the exact ordering
+          - Queue data structure no longer exists; other means to logically implement queue behavior must be used.
+          - Also makes it relatively straight forward to put a task back into 'queue' if the task progress is interrupted
+
+What does this class need to do?
+  - C                           (create)
+      - Post a new task
+  - R                           (read)
+      - Get by ID
+      - Get next item to moderate
+          - Need logic to search by FilterId and TimeStamp and Queued
+  - U                           (update)
+      - Update Status
+  - D                           (delete)
+      - Delete completed tasks
+  - L                           (list)
+      - List by filter ID
+      - List by Object type? (might as well have a method to do it in case frontend needs it)
+      -
+
+ */
+
+import io.swagger.v3.oas.annotations.Operation;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+<span class="fc" id="L43">public class ModeratorTaskController {</span>
+
+    @Autowired
+    ModeratorTaskService taskService;
+
+
+    /**
+     * Get all tasks in Moderation Queue
+     * @return A list of all tasks in the Moderation Queue
+     */
+    @Operation(summary = &quot;Get all tasks in Moderation Queue&quot;)
+    @GetMapping(path = &quot;/moderatorTasks/modCheck&quot;)
+    List&lt;ModeratorTask&gt; getAllTasks(@RequestParam Integer modId) {
+<span class="nc" id="L56">        return taskService.getAll(modId);</span>
+    }
+
+    /**
+     * Get Next Task in Queue for a specific filter ID
+     * @param filterId The ID of the filter the moderator is open to moderating
+     * @return The next task in the moderation queue of a specific filter ID that needs to be moderated
+     */
+    @Operation(summary = &quot;Get Next Task in Queue for a specific filter ID&quot;)
+    @GetMapping(path = &quot;/moderatorTasks/nextTask/filterId/{filterId}&quot;)
+    ModeratorTask getNextTask(@PathVariable int filterId) {
+<span class="nc" id="L67">        return taskService.getNextTask(filterId);</span>
+    }
+
+
+    /**
+     * Get a task by its Task ID
+     * @param id ID of the task wanting to get
+     * @return The task of the entered ID
+     */
+    @Operation(summary = &quot;Get a task by its Task ID&quot;)
+    @GetMapping(path = &quot;/moderationTasks/taskId/{id}&quot;)
+    ModeratorTask getTask(@PathVariable int id) {
+<span class="nc" id="L79">        return taskService.getTaskById(id);</span>
+    }
+
+
+    /**
+     * &lt;br&gt; Create a new task to moderate
+     * &lt;br&gt; Handled inside ModeratorTaskService class
+     * &lt;br&gt; Format:
+     * {
+     *      &quot;FilterId&quot;:     1,
+     *      &quot;ObjectType&quot;:   &quot;OBJECT&quot;,     // Currently either &quot;NOTE&quot; or &quot;CHAT&quot;
+     *      &quot;ObjectId&quot;:     15
+     * }
+     * @param task Moderator Task Request Body. Needs the Object Type, Object ID, and Filter ID
+     * @return A complete Moderator Task Object
+     */
+    @Operation(summary = &quot;Create a new task to moderate&quot;)
+//    @PostMapping(path = &quot;/moderatorTasks&quot;)
+    ModeratorTask createTask(@RequestBody ModeratorTask task) {
+<span class="nc" id="L98">        task = taskService.postMethod(task);</span>
+<span class="nc" id="L99">        return task;</span>
+    }
+
+
+    /**
+     * Change the status of a task to assigned (i.e. a moderator is working on this task)
+     * @param id ID of the task to be assigned
+     */
+    @Operation(summary = &quot;Change the status of a task to assigned (i.e. a moderator is working on this task)&quot;)
+    @PatchMapping(path = &quot;/moderatorTasks/assign/taskId/{id}&quot;)
+    void changeTaskStatusToAssigned(@PathVariable int id) {
+<span class="nc" id="L110">        taskService.changeTaskStatusToAssigned(id);</span>
+<span class="nc" id="L111">    }</span>
+
+
+    /**
+     * Change the status of a task to unassigned (i.e. the work session has been interrupted)
+     * @param id ID of the task to be unassigned
+     */
+    @Operation(summary = &quot;Change the status of a task to unassigned (i.e. the work session has been interrupted)&quot;)
+    @PatchMapping(path = &quot;/moderatorTasks/unassign/taskId/{id}&quot;)
+    void changeTaskStatusToQueued(@PathVariable int id) {
+<span class="nc" id="L121">        taskService.changeTaskStatusToUnassigned(id);</span>
+<span class="nc" id="L122">    }</span>
+
+
+    /**
+     * Delete a task by its ID.
+     * Currently plan on using this to remove completed tasks from the queue (table)
+     * @param id ID of the task to delete
+     */
+    @Operation(summary = &quot;Delete a task by its ID&quot;)
+//    @DeleteMapping(path = &quot;/moderatorTasks/taskId/{id}&quot;)
+    void deleteTask(@PathVariable int id) {
+<span class="nc" id="L133">        taskService.deleteTask(id);</span>
+<span class="nc" id="L134">    }</span>
+
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

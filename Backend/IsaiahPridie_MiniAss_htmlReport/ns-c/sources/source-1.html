@@ -1,0 +1,398 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > ChatServer</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.project1_sd_2.pin.websocket</a>
+</div>
+
+<h1>Coverage Summary for Class: ChatServer (com.project1_sd_2.pin.websocket)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">ChatServer</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    60%
+  </span>
+  <span class="absValue">
+    (6/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/44)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    13.2%
+  </span>
+  <span class="absValue">
+    (9/68)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.project1_sd_2.pin.websocket;
+&nbsp;
+&nbsp;import java.io.IOException;
+&nbsp;import java.util.Hashtable;
+&nbsp;import java.util.Map;
+&nbsp;
+&nbsp;import com.project1_sd_2.pin.dynamicPins.lobbyParticipant.LobbyParticipantRepository;
+&nbsp;import com.project1_sd_2.user.User;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;
+&nbsp;import com.project1_sd_2.pin.dynamicPins.lobby.LobbyRepository;
+&nbsp;import com.project1_sd_2.user.UserRepository;
+&nbsp;import com.project1_sd_2.pin.dynamicPins.chat.Chat;
+&nbsp;import com.project1_sd_2.pin.dynamicPins.chat.ChatRepository;
+&nbsp;
+&nbsp;import jakarta.websocket.OnClose;
+&nbsp;import jakarta.websocket.OnMessage;
+&nbsp;import jakarta.websocket.OnOpen;
+&nbsp;import jakarta.websocket.Session;
+&nbsp;import jakarta.websocket.server.PathParam;
+&nbsp;import jakarta.websocket.server.ServerEndpoint;
+&nbsp;
+&nbsp;import org.slf4j.Logger;
+&nbsp;import org.slf4j.LoggerFactory;
+&nbsp;import org.springframework.stereotype.Component;
+&nbsp;
+&nbsp;/**
+&nbsp; * Represents a WebSocket chat server for handling real-time communication
+&nbsp; * between users. Each user connects to the server using their unique
+&nbsp; * username.
+&nbsp; *
+&nbsp; * This class is annotated with Spring&#39;s `@ServerEndpoint` and `@Component`
+&nbsp; * annotations, making it a WebSocket endpoint that can handle WebSocket
+&nbsp; * connections at the &quot;/chat/{username}&quot; endpoint.
+&nbsp; *
+&nbsp; * Example URL: ws://localhost:8080/chat/username
+&nbsp; *
+&nbsp; * The server provides functionality for broadcasting messages to all connected
+&nbsp; * users and sending messages to specific users.
+&nbsp; */
+&nbsp;@ServerEndpoint(&quot;/ws/chats/{lobbyId}/{userId}&quot;)
+&nbsp;@Component
+<b class="fc">&nbsp;public class ChatServer {</b>
+&nbsp;
+&nbsp;
+&nbsp;    // Store all socket session and their corresponding userId AND corresponding lobbyId.
+&nbsp;    // Autowire UserRepository to get usernames from UserIds
+&nbsp;    // Autowire LobbyRepository to get lobby shit
+&nbsp;    // THREE maps for the ease of retrieval by key
+<b class="fc">&nbsp;    private static Map &lt; Session, Integer &gt; sessionUserIdMap  = new Hashtable &lt; &gt; ();</b>
+<b class="fc">&nbsp;    private static Map &lt; Integer, Session &gt; userIdSessionMap  = new Hashtable &lt; &gt; ();</b>
+<b class="fc">&nbsp;    private static Map &lt; Session, Integer &gt; sessionLobbyIdMap = new Hashtable &lt; &gt; ();</b>
+&nbsp;
+&nbsp;
+&nbsp;    // server side logger
+<b class="fc">&nbsp;    private final Logger logger = LoggerFactory.getLogger(ChatServer.class);</b>
+&nbsp;//    private final UserRepository userRepository;
+&nbsp;    private static LobbyParticipantRepository LppRepo; // How to address repository in the rest of this class
+&nbsp;    private static LobbyRepository lobbyRepo;
+&nbsp;    private static UserRepository userRepo;
+&nbsp;    private static ChatRepository chatRepo;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    public void setPinParticipantRepository(LobbyParticipantRepository repo) {
+<b class="fc">&nbsp;        LppRepo = repo;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Autowired
+<b class="fc">&nbsp;    public void setLobbyRepository(LobbyRepository repo) { lobbyRepo = repo; }</b>
+&nbsp;
+&nbsp;    @Autowired
+<b class="fc">&nbsp;    public void setUserRepository(UserRepository repo) { userRepo = repo; }</b>
+&nbsp;
+&nbsp;    @Autowired
+<b class="fc">&nbsp;    public void setChatRepository(ChatRepository repo) { chatRepo = repo; }</b>
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * This method is called when a new WebSocket connection is established.
+&nbsp;     *
+&nbsp;     * @param session represents the WebSocket session for the connected user.
+&nbsp;     * @param lobbyId ID of the User specified in path parameter.
+&nbsp;     * @param userId ID of the Lobby specified in the path parameter
+&nbsp;     * @throws IOException throws exception...? This Javadoc wasn&#39;t in the original code example...?
+&nbsp;     */
+&nbsp;    @OnOpen
+&nbsp;    public void onOpen(Session session, @PathParam(&quot;lobbyId&quot;) int lobbyId, @PathParam(&quot;userId&quot;) int userId) throws IOException {
+&nbsp;
+&nbsp;
+<b class="nc">&nbsp;        boolean verify = LppRepo.existsByUser_IdAndLobby_Id(userId, lobbyId);</b>
+<b class="nc">&nbsp;        if (!verify) {  // If the provided UserId and LobbyId do not exist in the LobbyParticipant table, close the new users session (close connection)</b>
+<b class="nc">&nbsp;            session.getBasicRemote().sendText(&quot;User is not present in this Lobby&quot;);</b>
+&nbsp;            session.close();
+&nbsp;        } else {
+&nbsp;            // Immediately send this message when a client connects to the server
+<b class="nc">&nbsp;            logger.info(&quot;[onOpen] User &quot; + userId + &quot; connected to lobby &quot; + lobbyId);</b>
+&nbsp;
+&nbsp;            // Map current session with userId
+<b class="nc">&nbsp;            sessionUserIdMap.put(session, userId);</b>
+&nbsp;
+&nbsp;            // Map current userId with session
+<b class="nc">&nbsp;            userIdSessionMap.put(userId, session);</b>
+&nbsp;
+&nbsp;            // Map current session with lobbyId
+<b class="nc">&nbsp;            sessionLobbyIdMap.put(session, lobbyId);</b>
+&nbsp;
+&nbsp;            // send to the user joining in
+<b class="nc">&nbsp;            sendMessageToPArticularUser(userId, &quot;Welcome to &quot; + lobbyRepo.findById(lobbyId).getTitle() +&quot;!&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;            String message_join = &quot;User: &quot; + userRepo.findById(userId).getName() + &quot; has Joined the Chat&quot;;</b>
+&nbsp;
+&nbsp;            // Send join message to every other user in the lobby
+&nbsp;            // Iterate through every session
+<b class="nc">&nbsp;            for (Session thisSesh : sessionLobbyIdMap.keySet())  {</b>
+&nbsp;
+&nbsp;                // If the user that entered the lobby, skip the rest of this loop
+<b class="nc">&nbsp;                if (sessionUserIdMap.get(thisSesh) == userId) { continue; }</b>
+&nbsp;
+&nbsp;                // Out of all sessions, if it is open AND in the current Lobby
+<b class="nc">&nbsp;                if (sessionLobbyIdMap.get(thisSesh) == lobbyId &amp;&amp; thisSesh.isOpen()) {</b>
+<b class="nc">&nbsp;                    thisSesh.getBasicRemote().sendText(message_join);</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }   // end else
+&nbsp;    }   // end OnOpen
+&nbsp;
+&nbsp;
+&nbsp;//    private void localBroadcast(Session session, int lobbyId, String message) {
+&nbsp;//        sessionLobbyIdMap.forEach(session, sessionLobbyId) {
+&nbsp;//
+&nbsp;//        }
+&nbsp;//    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Handles incoming WebSocket messages from a client.
+&nbsp;     * space
+&nbsp;     * param session The WebSocket session representing the client&#39;s connection.
+&nbsp;     * param message The message received from the client.
+&nbsp;     */
+&nbsp;    @OnMessage
+&nbsp;    public void onMessage(Session session, String message) throws IOException {
+&nbsp;
+&nbsp;        // Get the userId and lobbyId for this session
+<b class="nc">&nbsp;        Integer lobbyId = sessionLobbyIdMap.get(session);</b>
+<b class="nc">&nbsp;        Integer userId = sessionUserIdMap.get(session);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (userId == null) { return; }</b>
+<b class="nc">&nbsp;        if (lobbyId == null) { return; }</b>
+&nbsp;
+&nbsp;        // Create a new Chat Object and save it to the database
+<b class="nc">&nbsp;        Chat chat = new Chat();</b>
+<b class="nc">&nbsp;        chat.setUserId(userId);</b>
+<b class="nc">&nbsp;        chat.setLobbyId(lobbyId);</b>
+<b class="nc">&nbsp;        chat.setNote(message);</b>
+<b class="nc">&nbsp;        chat.setIsFlagged(false);   // flagged for moderation false by default</b>
+<b class="nc">&nbsp;        chatRepo.save(chat);</b>
+&nbsp;
+&nbsp;
+&nbsp;        // server side log
+<b class="nc">&nbsp;        logger.info(&quot;[onMessage] Received&quot; + message);</b>
+&nbsp;
+&nbsp;        // get the username by session
+<b class="nc">&nbsp;        User user = userRepo.findById((int)userId);</b>
+<b class="nc">&nbsp;        String username = user.getName();</b>
+&nbsp;
+&nbsp;        // server side log
+<b class="nc">&nbsp;        logger.info(&quot;[onMessage] &quot; + username + &quot;: &quot; + message);</b>
+&nbsp;
+&nbsp;        // Direct message to a user using the format &quot;@username &lt;message&gt;&quot;
+<b class="nc">&nbsp;        if (message.startsWith(&quot;@&quot;)) {</b>
+&nbsp;
+&nbsp;            // split by space
+<b class="nc">&nbsp;            String[] split_msg =  message.split(&quot;\\s+&quot;);</b>
+&nbsp;
+&nbsp;            // Combine the rest of message
+<b class="nc">&nbsp;            StringBuilder actualMessageBuilder = new StringBuilder();</b>
+<b class="nc">&nbsp;            for (int i = 1; i &lt; split_msg.length; i++) {</b>
+<b class="nc">&nbsp;                actualMessageBuilder.append(split_msg[i]).append(&quot; &quot;);</b>
+&nbsp;            }
+<b class="nc">&nbsp;            String destUserName = split_msg[0].substring(1);    //@username and get rid of @</b>
+<b class="nc">&nbsp;            User destUser = userRepo.findByName(destUserName);</b>
+<b class="nc">&nbsp;            if (destUser == null) { return; }</b>
+<b class="nc">&nbsp;            int destUserId = destUser.getId();</b>
+<b class="nc">&nbsp;            String actualMessage = actualMessageBuilder.toString();</b>
+<b class="nc">&nbsp;            sendMessageToPArticularUser(destUserId, &quot;[DM from &quot; + username + &quot;]: &quot; + actualMessage);</b>
+<b class="nc">&nbsp;            sendMessageToPArticularUser(userId, &quot;[DM to &quot; + destUserName + &quot;]: &quot; + actualMessage);</b>
+&nbsp;        }
+&nbsp;        else { // Message to whole Lobby
+<b class="nc">&nbsp;            for (Session thisSesh : sessionLobbyIdMap.keySet())  {</b>
+&nbsp;
+&nbsp;//                // If the user that entered the lobby, skip the rest of this loop
+&nbsp;//                if (sessionUserIdMap.get(thisSesh).equals(userId)) { continue; }
+&nbsp;
+&nbsp;                // Out of all sessions, if it is open AND in the current Lobby
+<b class="nc">&nbsp;                if (sessionLobbyIdMap.get(thisSesh).equals(lobbyId) &amp;&amp; thisSesh.isOpen()) {</b>
+<b class="nc">&nbsp;                    thisSesh.getBasicRemote().sendText(username + &quot;: &quot; + message);</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;        } // end if else
+&nbsp;    } // end OnMessage
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Handles the closure of a WebSocket connection.
+&nbsp;     *
+&nbsp;     * @param session The WebSocket session that is being closed.
+&nbsp;     */
+&nbsp;    @OnClose
+&nbsp;    public void onClose(Session session) throws IOException {
+&nbsp;
+<b class="nc">&nbsp;        Integer userId = sessionUserIdMap.get(session);</b>
+<b class="nc">&nbsp;        Integer lobbyId = sessionLobbyIdMap.get(session);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (userId != null &amp;&amp; userIdSessionMap.get(userId) == session) { userIdSessionMap.remove(userId); }</b>
+&nbsp;
+<b class="nc">&nbsp;        logger.info(&quot;[onClose] WebSocket disconnected&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        sessionUserIdMap.remove(session);</b>
+<b class="nc">&nbsp;        sessionLobbyIdMap.remove(session);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (lobbyId == null) { return; }</b>
+<b class="nc">&nbsp;        if (userId == null) { return; }</b>
+&nbsp;
+&nbsp;        // get the username from user repository
+<b class="nc">&nbsp;        String username = userRepo.findById((int)userId).getName();</b>
+&nbsp;
+&nbsp;        // server side log
+<b class="nc">&nbsp;        logger.info(&quot;[onClose] &quot; + username);</b>
+&nbsp;
+&nbsp;        // send the message to chat
+<b class="nc">&nbsp;        for (Session thisSesh : sessionLobbyIdMap.keySet())  {</b>
+&nbsp;
+&nbsp;            // Out of all sessions, if it is open AND in the current Lobby
+<b class="nc">&nbsp;            if (sessionLobbyIdMap.get(thisSesh).equals(lobbyId) &amp;&amp; thisSesh.isOpen()) {</b>
+<b class="nc">&nbsp;                thisSesh.getBasicRemote().sendText(username + &quot;: &quot; + &quot;disconnected&quot;);</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp; /*
+&nbsp;    /**
+&nbsp;     * Handles WebSocket errors that occur during the connection.
+&nbsp;     *
+&nbsp;     * @param session   The WebSocket session where the error occurred.
+&nbsp;     * @param throwable The Throwable representing the error condition.
+&nbsp;     */
+&nbsp; /*   @OnError
+&nbsp;    public void onError(Session session, Throwable throwable) {
+&nbsp;
+&nbsp;        // get the username from session-username mapping
+&nbsp;        String username = sessionUsernameMap.get(session);
+&nbsp;
+&nbsp;        // do error handling here
+&nbsp;        logger.info(&quot;[onError]&quot; + username + &quot;: &quot; + throwable.getMessage());
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Sends a message to a specific user in the chat (DM).
+&nbsp;     *
+&nbsp;     * @param username userId the ID of the receivers
+&nbsp;     * @param message  The message to be sent.
+&nbsp;     */
+&nbsp;  private void sendMessageToPArticularUser(int userId, String message) {
+&nbsp;        try {
+<b class="nc">&nbsp;            Session receiver = userIdSessionMap.get(userId);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (receiver == null) { return; }</b>
+<b class="nc">&nbsp;            if (receiver.isOpen()) { receiver.getBasicRemote().sendText(message); }</b>
+&nbsp;
+&nbsp;        } catch (IOException e) {
+<b class="nc">&nbsp;            logger.info(&quot;[DM Exception] &quot; + e.getMessage());</b>
+&nbsp;        }
+&nbsp;    } // end method
+&nbsp;
+&nbsp;} // end class
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-02 23:53</div>
+</div>
+</body>
+</html>

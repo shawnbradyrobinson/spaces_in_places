@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SavedPinNotificationService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.savedPins</a> &gt; <span class="el_source">SavedPinNotificationService.java</span></div><h1>SavedPinNotificationService.java</h1><pre class="source lang-java linenums">package com.project1_sd_2.savedPins;
+
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDateTime;
+
+/**
+ * WebSocket notifications for activities saved by users.
+ * A STOMP client subscribes to /topic/saved-pins/users/{userId}.
+ * Pin/Note controllers must call these methods after successful writes.
+ */
+@Service
+public class SavedPinNotificationService {
+    private final SavedPinRepository savedPins;
+    private final SimpMessagingTemplate messaging;
+
+    public SavedPinNotificationService(SavedPinRepository savedPins,
+<span class="fc" id="L19">                                       SimpMessagingTemplate messaging) {</span>
+<span class="fc" id="L20">        this.savedPins = savedPins;</span>
+<span class="fc" id="L21">        this.messaging = messaging;</span>
+<span class="fc" id="L22">    }</span>
+
+    // Sent to the Android client when a reply is created
+<span class="nc" id="L25">    public record ReplyEvent(int pinId, int noteId, LocalDateTime timestamp, String type) {}</span>
+
+    /*
+     * REPLY: Notify users who saved the pin and enabled reply notifications.
+     * Call only AFTER the note has been committed successfully.
+     * The note's parentId is a NOTE ID, not a pin ID.
+     */
+    @Transactional(readOnly = true)
+    public void notifyReply(int pinId, int noteId) {
+<span class="nc" id="L34">        ReplyEvent event = new ReplyEvent(pinId, noteId, LocalDateTime.now(), &quot;REPLY&quot;);</span>
+<span class="nc" id="L35">        savedPins.findByOriginalPinIdAndArchivedFalse(pinId).stream()</span>
+<span class="nc bnc" id="L36" title="All 4 branches missed.">                .filter(s -&gt; !s.isMuted() &amp;&amp; s.isNotifyReplies())</span>
+<span class="nc" id="L37">                .forEach(s -&gt; messaging.convertAndSend(</span>
+<span class="nc" id="L38">                        &quot;/topic/saved-pins/users/&quot; + s.getUser().getId(), event));</span>
+<span class="nc" id="L39">    }</span>
+
+    /*
+     * DELETE: Keep bookmarks in history when the original pin is removed.
+     * Call BEFORE PinRepository.deleteById(pinId), in the same transaction.
+     */
+    @Transactional
+    public void archiveDeletedPin(int pinId) {
+<span class="nc" id="L47">        savedPins.findByOriginalPinIdAndArchivedFalse(pinId)</span>
+<span class="nc" id="L48">                .forEach(SavedPin::archive);</span>
+<span class="nc" id="L49">    }</span>
+
+    // New nearby pins and user-selected filter subscriptions require
+    // user-level preferences (area/radius and filter IDs). These are NOT
+    // equivalent to the per-saved-pin mute/reply settings above.
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

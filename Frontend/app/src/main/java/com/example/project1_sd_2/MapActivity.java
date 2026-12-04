@@ -91,6 +91,10 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
     private Drawable gamePinIcon;
 
+    private Drawable rsvPinIcon;
+
+    private Drawable pollPinIcon;
+
 
     /**
      * Fields that hold values related to the "create pin" animation and sub menus
@@ -98,7 +102,7 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
      */
     private boolean button_submenu_open = false;
 
-    private final boolean[] filterVisible = {true, true, true, true};
+    private final boolean[] filterVisible = {true, true, true, true, true};
 
     private static final float SUBMENU_RADIUS_DP = 90f;
 
@@ -232,7 +236,8 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         //building the dynamic pic icon
         dynamicPinIcon = buildScaledIcon(R.drawable.exclamation_2, 16);
         gamePinIcon = buildScaledIcon(R.drawable.game_pin_marker, 16);
-
+        rsvPinIcon = buildScaledIcon(R.drawable.clipboard, 16);
+        pollPinIcon = buildScaledIcon(R.drawable.growth, 16);
 
 
         //Now initializing the map
@@ -325,7 +330,8 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
                 findViewById(R.id.filter_checkbox_sports),
                 findViewById(R.id.filter_checkbox_school),
                 findViewById(R.id.filter_checkbox_hobbies),
-                findViewById(R.id.filter_checkbox_social)
+                findViewById(R.id.filter_checkbox_social),
+                findViewById(R.id.filter_checkbox_games)
         };
 
         for (int i = 0; i < filterBoxes.length; i++){
@@ -469,6 +475,39 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
             }
         });
 
+        rsvpin_subbutton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                GeoPoint local_location_variable;
+                if(selectedLocation == null){
+                    local_location_variable = (GeoPoint) main_map.getMapCenter();
+                }else{
+                    local_location_variable = selectedLocation;
+                }
+
+                CreateRsvpinDialogFragment fragment = CreateRsvpinDialogFragment.newInstance(local_location_variable.getLatitude(), local_location_variable.getLongitude(), user_id);
+
+                fragment.show(getSupportFragmentManager(), "CreateRsvpinDialogFragment");
+            }
+        });
+
+        poll_pin_subbutton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                GeoPoint local_location_variable;
+                if(selectedLocation == null){
+                    local_location_variable = (GeoPoint) main_map.getMapCenter();
+                }else{
+                    local_location_variable = selectedLocation;
+                }
+
+                CreatePollPinDialogFragment fragment = CreatePollPinDialogFragment.newInstance(local_location_variable.getLatitude(), local_location_variable.getLongitude(), user_id);
+                fragment.show(getSupportFragmentManager(), "CreatePollPinDialogFragment");
+                closeButtonSubmenu();
+            }
+        });
+
         //Just like in MainActivity, these two lines have the top bar be transparent, and have the map view go end-to-end
         WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         insetsController.setAppearanceLightStatusBars(true);
@@ -587,7 +626,13 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         m.setTitle(title);
         //m.setSubDescription("hello world");
 
-        if(isGamePin(pinJsonObject)){
+        if(isPollPin(pinJsonObject)){
+            m.setIcon(pollPinIcon);
+            m.setInfoWindow(new PollPinInfoWindow(main_map, currentUserId));
+        }else if(isRsvpin(pinJsonObject)){
+          m.setIcon(rsvPinIcon);
+          m.setInfoWindow(new RsvpinInfoWindow(main_map, currentUserId));
+        } else if(isGamePin(pinJsonObject)){
             m.setIcon(gamePinIcon);
             m.setInfoWindow( new GamePinInfoWindow(main_map, currentUserId));
         }else if(isDynamicPin(pinJsonObject)){
@@ -734,6 +779,10 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         return pin.optJSONObject("Lobby") != null;
     }
 
+    private boolean isPollPin(JSONObject pin){return pin.has(PollResults.KEY_QUESTION);}
+    private boolean isRsvpin(JSONObject pin){
+        return pin.has("maxParticipants");
+    }
 
     private boolean isPinVisible(JSONObject pin){
         int filterId = pin.optInt("FilterId", -1);
@@ -764,5 +813,22 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         return pin.has("GameSelect") && !pin.isNull("GameSelect");
     }
 
+
+    //TEMPRORARY
+    private void addSamplePollMarker() throws JSONException {
+        JSONObject json = new JSONObject();
+        json.put("id", 9999);
+        json.put("PinName", "Where should we eat?");
+        json.put(PollResults.KEY_QUESTION, "Where should we eat?");
+        JSONObject user = new JSONObject().put("id", 1);          // not you -> voter view
+        json.put("Note", new JSONObject().put("note", "").put("user", user));
+
+        Marker marker = new Marker(main_map);
+        marker.setPosition(new GeoPoint(42.0285, -93.6455));      // somewhere on your map
+        marker.setRelatedObject(json);
+        marker.setInfoWindow(new PollPinInfoWindow(main_map, currentUserId));
+        main_map.getOverlays().add(marker);
+        main_map.invalidate();
+    }
 
 }

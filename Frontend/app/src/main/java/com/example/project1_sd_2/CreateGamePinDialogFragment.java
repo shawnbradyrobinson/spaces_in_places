@@ -191,6 +191,7 @@ public class CreateGamePinDialogFragment extends BottomSheetDialogFragment {
                     game_pin_body.put("Pin_Long", mLong);
                     game_pin_body.put("Pin_Lat", mLat);
                     game_pin_body.put("Duration", 100.0);
+                    game_pin_body.put("FilterId", 4);
                     game_pin_body.put("Note", note_body);
                     game_pin_body.put("GameSelect", selectedGame.key); //Game Select
                     game_pin_body.put("Replayable", replayable_checkbox.isChecked()); //Replayable

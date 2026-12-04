@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JsonArrReqActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.project1_sd_2</a> &gt; <span class="el_source">JsonArrReqActivity.java</span></div><h1>JsonArrReqActivity.java</h1><pre class="source lang-java linenums">package com.example.project1_sd_2;
+
+import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
+import android.widget.TextView;
+import android.widget.Button;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonArrayRequest;
+
+import org.json.JSONArray;
+
+import java.util.HashMap;
+import java.util.Map;
+
+<span class="nc" id="L25">public class JsonArrReqActivity extends AppCompatActivity {</span>
+
+    //UI components
+    private Button btnJsonArrReq;
+    private TextView msgResponse;
+
+    //API URL for fetching JSON data
+    private static final String URL_JSON_ARRAY = &quot;https://jsonplaceholder.typicode.com/users&quot;;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L36">        super.onCreate(savedInstanceState);</span>
+<span class="nc" id="L37">        EdgeToEdge.enable(this);</span>
+<span class="nc" id="L38">        setContentView(R.layout.activity_json_arr_req);</span>
+
+        //Initializing UI components
+<span class="nc" id="L41">        btnJsonArrReq = findViewById(R.id.btnJsonArr);</span>
+<span class="nc" id="L42">        msgResponse = findViewById(R.id.msgResponse);</span>
+
+        //Setting click listener on the button to make JSON array request
+<span class="nc" id="L45">        btnJsonArrReq.setOnClickListener(new View.OnClickListener(){</span>
+            @Override
+            public void onClick(View v){
+<span class="nc" id="L48">                makeJsonArrayReq();</span>
+<span class="nc" id="L49">            }</span>
+        });
+
+
+
+
+
+//        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -&gt; {
+//            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+//            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+//            return insets;
+//        });
+
+
+<span class="nc" id="L63">    }</span>
+    //Makes a JSON array request using Volley library
+    private void makeJsonArrayReq(){
+        //Creating a new JSON array request
+<span class="nc" id="L67">        JsonArrayRequest jsonArrReq = new JsonArrayRequest(</span>
+                Request.Method.GET, // HTTP method (GET request)
+                URL_JSON_ARRAY, //API URL
+                null, // Request body (null for GET request)
+<span class="nc" id="L71">                new Response.Listener&lt;JSONArray&gt;() {</span>
+                    @Override
+                    public void onResponse(JSONArray response) {
+                        //Log the  details
+<span class="nc" id="L75">                        Log.d(&quot;Volley Response&quot;, response.toString());</span>
+                        //String err = &quot;Failed to load data. Please try again&quot;
+                        //Show an error message in the UI
+<span class="nc" id="L78">                        msgResponse.setText(response.toString());</span>
+
+
+<span class="nc" id="L81">                    }</span>
+                },
+<span class="nc" id="L83">                new Response.ErrorListener(){</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error){
+                        //Log the error details
+<span class="nc" id="L87">                        Log.e(&quot;Volley Error&quot;, error.toString());</span>
+<span class="nc" id="L88">                        String err = &quot;Failed to load data. Please try again.&quot;;</span>
+                        //Show an error message in the UI
+<span class="nc" id="L90">                        msgResponse.setText(err);</span>
+<span class="nc" id="L91">                    }</span>
+<span class="nc" id="L92">                }){</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders(){
+                //Headers for the request (if needed)
+<span class="nc" id="L96">                Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+                //Example headers (uncomment if needed)
+                //headers.put(&quot;Authorization&quot;, &quot;Bearer YOUR_ACCESS_TOKEN&quot;);
+                //headers.put(&quot;Content-Type&quot;, &quot;application/json&quot;);
+<span class="nc" id="L100">                return headers;</span>
+            }
+
+            @Override
+            protected Map&lt;String, String&gt; getParams(){
+                //Parameters for the request (if needed)
+<span class="nc" id="L106">                Map&lt;String, String&gt; params = new HashMap&lt;&gt;();</span>
+                //Example parameters (uncomment if needed)
+                //params.put(&quot;param1&quot;, &quot;value1&quot;);
+                //params.put(&quot;param2&quot;, &quot;value2&quot;);
+<span class="nc" id="L110">                return params;</span>
+            }
+        };
+        //Adding request to the Volley request queue
+<span class="nc" id="L114">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(jsonArrReq);</span>
+<span class="nc" id="L115">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DynamicPinController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.pin.dynamicPins</a> &gt; <span class="el_source">DynamicPinController.java</span></div><h1>DynamicPinController.java</h1><pre class="source lang-java linenums">package com.project1_sd_2.pin.dynamicPins;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import com.project1_sd_2.notes.*;
+import com.project1_sd_2.user.*;
+import com.project1_sd_2.pin.dynamicPins.lobby.*;
+
+import io.swagger.v3.oas.annotations.Operation;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+
+/**
+ * Class Used for controlling functionality of a Dynamic Pin
+ * @author Isaiah Pridie
+ */
+
+@RestController
+<span class="fc" id="L20">public class DynamicPinController {</span>
+    // No inheritance here
+        // Most methods for dynamic pins can already use the methods in PinController.java
+        // Inherited methods would use pinRepository instead of dynamicPinRepository --&gt; problems
+
+    @Autowired
+    private DynamicPinRepository dynamicPinRepository;
+
+    @Autowired
+    private NoteRepository noteRepository;
+
+    @Autowired
+    private NoteController noteController;
+
+    @Autowired
+    private LobbyRepository lobbyRepository;
+
+    @Autowired
+    private LobbyController lobbyController;
+
+
+    private static final String failureBodyEmpty = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;Reason\&quot;:\&quot;DynamicPin Post Body is empty (null)\&quot;}&quot;;
+    private static final String failureExpirationTimePastCurrent = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;Reason\&quot;:\&quot;Expiration time is already past current time\&quot;}&quot;;
+    private static final String failureNoteBodyEmpty = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;Reason\&quot;:\&quot;Note Body is empty (null)\&quot;}&quot;;
+    private static final String failureUserBodyEmpty = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;Reason\&quot;:\&quot;User Body is empty (null)\&quot;}&quot;;
+    private static final String failureLobbyBodyEmpty = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;Reason\&quot;:\&quot;Lobby Body is empty (null)\&quot;}&quot;;
+    private static final String failureFromNotePost = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;Reason\&quot;:\&quot;Note Post Request returned failure\&quot;}&quot;;
+    private static final String failureFromLobbyPost = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;Reason\&quot;:\&quot;Lobby Post Request returned failure\&quot;}&quot;;
+    private static final String failure = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;}&quot;;
+    private static final String failureFromNoteDelete = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;Reason\&quot;:\&quot;Note Delete returned failure\&quot;}&quot;;
+    private static final String failureFromPinDelete = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;Reason\&quot;:\&quot;The entered pin ID does not belong to a pin\&quot;}&quot;;
+    private static final String success = &quot;{\&quot;message\&quot;:\&quot;success\&quot;}&quot;;
+    private static final String failureFromPinDelete_NoteDNE = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;Reason\&quot;:\&quot;The Note to delete does not exist\&quot;}&quot;;
+    private static final String failureFromPinDelete_LobbyDNE = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;Reason\&quot;:\&quot;The Lobby to delete does not exist\&quot;}&quot;;
+
+
+
+<span class="fc" id="L57">    private static final LocalDateTime MAX_TIME = LocalDateTime.of(9999, 12, 31, 23, 59, 59);</span>
+
+
+    // TODO: Look into creating GET methods with optional variable parameters to get all or one type of Pin
+    /**
+     * Get ALL dynamic pins.
+     * @return A list of DynamicPin objects
+     */
+    @GetMapping(path = &quot;/dynamicPins&quot;)
+    List&lt;DynamicPin&gt; getAllPins() {
+<span class="nc" id="L67">        return dynamicPinRepository.findAll();</span>
+    }
+
+
+    /**
+     * &lt;br&gt;Create New Dynamic Pin
+     * &lt;br&gt;Syntax of Body Response:
+     * &lt;br&gt;     {                                   &lt;ul&gt;
+     *              &quot;PinName:    &quot;String&quot;,
+     * &lt;br&gt;         &quot;Pin_Long&quot;:  Double,
+     * &lt;br&gt;         &quot;Pin_Lat&quot;:   Double,
+     * &lt;br&gt;         &quot;Duration&quot;:  Double,
+     * &lt;br&gt;         &quot;Note&quot;: {                       &lt;ul&gt;
+     *                  &quot;note&quot;:     &quot;String&quot;,
+     * &lt;br&gt;             &quot;user&quot;: { &quot;id&quot;: &quot;int&quot; }
+     * &lt;/ul&gt;        }
+     * &lt;br&gt;         &quot;Lobby&quot;: {                      &lt;ul&gt;
+     *                  &quot;Capacity&quot;:    &quot;int&quot;,
+     * &lt;br&gt;             &quot;Title&quot;:       &quot;String&quot;,
+     * &lt;br&gt;             &quot;InviteOnly&quot;:  &quot;Boolean&quot;
+     * &lt;/ul&gt;        }
+     * &lt;/ul&gt;    }
+     * @param dPin JSON Request body for a DynamicPin
+     * @return returns a dynamicPin
+     */
+    @Operation(summary = &quot;Create a dynamic Pin&quot;)
+    @Transactional
+    @PostMapping(path = &quot;/dynamicPins&quot;)
+    DynamicPin createDynamicPin(@RequestBody DynamicPin dPin) {
+
+<span class="nc bnc" id="L97" title="All 2 branches missed.">        if (dPin == null) { return null; }  // failureBodyEmpty</span>
+
+        // Get and check duration
+<span class="nc" id="L100">        LocalDateTime expirationTime = changeTime(LocalDateTime.now(), dPin.getDuration());</span>
+<span class="nc bnc" id="L101" title="All 2 branches missed.">        if (LocalDateTime.now().isAfter(expirationTime)) { return null; }   // failureExpirationTimePastCurrent</span>
+
+        // Pull sub objects out of Pin Object
+<span class="nc" id="L104">        Note note = dPin.getNote(); // Grab Note</span>
+<span class="nc bnc" id="L105" title="All 2 branches missed.">        if (note == null) { return null; }  // failureNoteBodyEmpty</span>
+<span class="nc" id="L106">        User user = note.getUser(); // Grab User</span>
+<span class="nc bnc" id="L107" title="All 2 branches missed.">        if (user == null) { return  null; } // failureUserBodyEmpty</span>
+<span class="nc" id="L108">        Lobby lobby = dPin.getLobby();  // Grab Lobby</span>
+<span class="nc bnc" id="L109" title="All 2 branches missed.">        if (lobby == null) { return null; } // failureLobbyBodyEmpty</span>
+
+        // Put Received Note Object into new Note
+<span class="nc" id="L112">        String noteString = noteController.createNote(note);    // createNote returns a success or failure string</span>
+<span class="nc bnc" id="L113" title="All 2 branches missed.">        if (!noteString.equals(success)) { return null; }   // Return failure string from Note Post (noteString)</span>
+
+<span class="nc" id="L115">        user = note.getUser();  // Update user object</span>
+
+        // Assign Names for Pin and Lobby if not provided
+        // Default Dynamic Pin title = Name + Dynamic Pin   i.e. Isaiah's Dynamic Pin
+<span class="nc bnc" id="L119" title="All 2 branches missed.">        if (dPin.getPinName() == null) { dPin.setPinName(user.getName() + &quot;'s Dynamic Pin&quot;); }</span>
+
+        // Default Lobby title = Name + Lobby   i.e.   Isaiah's Lobby
+<span class="nc bnc" id="L122" title="All 2 branches missed.">        if (lobby.getTitle() == null) { lobby.setTitle(user.getName() + &quot;'s Lobby&quot;); }</span>
+
+        // Put Received Lobby Object into new Lobby
+<span class="nc" id="L125">        String lobbyString = lobbyController.createLobby(lobby);    // createLobby returns a success or failure string</span>
+<span class="nc bnc" id="L126" title="All 2 branches missed.">        if (!lobbyString.equals(success)) { return null; }  // Return failure string from Lobby Post (lobbyString)</span>
+
+<span class="nc" id="L128">        dPin.setExpirationTime(expirationTime);</span>
+<span class="nc" id="L129">        dPin.setNote(note);</span>
+<span class="nc" id="L130">        dPin.setUser(note.getUser());</span>
+<span class="nc" id="L131">        dPin.setLobby(lobby);</span>
+        // lobby.setDynamicPin(dPin);   // Response is infinite recursion between the lobby and the dynamic pin //TODO: FIX ME
+
+<span class="nc" id="L134">        dynamicPinRepository.save(dPin);</span>
+<span class="nc" id="L135">        return /*success*/ dPin;</span>
+    }// end post
+
+
+    /**
+     * Update Dynamic Pin
+     * @param id Pin ID of the pin to be changed
+     * @param newDynPin The new pin body
+     * @return pin containing the new/changed values
+     */
+    @Operation(summary = &quot;Update a Dynamic Pin&quot;)
+    @Transactional
+    @PutMapping(path = &quot;/dynamicPins/{id}&quot;)
+    DynamicPin updateDynamicPin(@PathVariable int id, @RequestBody DynamicPin newDynPin) {
+<span class="nc" id="L149">        DynamicPin dynPin = dynamicPinRepository.findById(id);</span>
+<span class="nc bnc" id="L150" title="All 2 branches missed.">        if (dynPin == null) { return null; }</span>
+
+        // dynPin.setExpirationTime(newDynPin.getExpirationTime());
+        // IMPORTANT: USE OLD EXPIRATION TIME AS A BASE. NEW EXPIRATION TIME IS CHANGING THE OLD EXPIRATION TIME
+<span class="nc" id="L154">        LocalDateTime newExpTime = changeTime(dynPin.getExpirationTime(), newDynPin.getDuration());</span>
+<span class="nc bnc" id="L155" title="All 2 branches missed.">        if (LocalDateTime.now().isAfter(newExpTime)) { return /*failureExpirationTimePastCurrent*/ null; }</span>
+
+<span class="nc" id="L157">        dynPin.setExpirationTime(newExpTime);   // Save the expiration time</span>
+<span class="nc" id="L158">        dynPin.setPinName(newDynPin.getPinName());</span>
+<span class="nc" id="L159">        dynPin.setPinLong(newDynPin.getPinLong());</span>
+<span class="nc" id="L160">        dynPin.setPinLat(newDynPin.getPinLat());</span>
+<span class="nc" id="L161">        dynPin.setDuration(newDynPin.getDuration());</span>
+        // TODO: ? --&gt; Lobby
+
+<span class="nc" id="L164">        dynamicPinRepository.save(dynPin);</span>
+<span class="nc" id="L165">        return dynPin;</span>
+    }
+
+
+    /**
+     * Delete Dynamic Pin.
+     * &lt;br&gt;Deletes a pin AND all notes created inside that pin.
+     * &lt;br&gt;Note: This method is not reachable by frontend.
+     * &lt;br&gt;  ↳ Frontend calls delete in PinController. If DynamicPin, call this method.
+     * @param id Pin ID of the pin to delete
+     * @return Success or Failure string
+     */
+    @Operation(summary = &quot;Delete a Dynamic Pin - also removes users from and deletes the pin's activity&quot;)
+    @Transactional
+    public String deleteDynamicPin(@PathVariable int id) {
+
+        // Get Dynamic Pin
+<span class="nc" id="L182">        DynamicPin dPin = dynamicPinRepository.findById(id);</span>
+<span class="nc bnc" id="L183" title="All 2 branches missed.">        if (dPin == null) { return failureFromPinDelete; }</span>
+
+        // Get Note
+<span class="nc" id="L186">        Note note = noteRepository.findById(dPin.getNote().getId());</span>
+<span class="nc bnc" id="L187" title="All 2 branches missed.">        if (note == null) { return failureFromPinDelete_NoteDNE; }</span>
+
+        // Get Lobby
+<span class="nc" id="L190">        Lobby lobby = lobbyRepository.findById(dPin.getLobby().getId());</span>
+<span class="nc bnc" id="L191" title="All 2 branches missed.">        if (lobby == null) { return failureFromPinDelete_LobbyDNE; }</span>
+
+        // Detach the relationship so SpringBoot/Hiberate doesn't bitch and moan (throw exceptions)
+<span class="nc" id="L194">        lobby.setDynamicPin(null);</span>
+<span class="nc" id="L195">        dPin.setLobby(null);</span>
+
+        // Delete the DynamicPin
+<span class="nc" id="L198">        dynamicPinRepository.delete(dPin);</span>
+<span class="nc" id="L199">        dynamicPinRepository.flush();</span>
+
+        // Delete Note
+        String noteString;
+<span class="nc" id="L203">        noteString = noteController.deleteNote(note.getId());   // Use Delete Note method to delete notes recursively</span>
+<span class="nc bnc" id="L204" title="All 2 branches missed.">        if (!noteString.equals(success)) { return noteString; }</span>
+
+        // Delete Lobby
+        String lobbyString;
+<span class="nc" id="L208">        lobbyString = lobbyController.deleteLobby(lobby.getId());</span>
+<span class="nc bnc" id="L209" title="All 2 branches missed.">        if (!lobbyString.equals(success)) { return lobbyString; }</span>
+
+<span class="nc" id="L211">        return success;</span>
+    }
+
+
+// Helper Methods.  Trying to make duration input easy for frontend
+    /**
+     * &lt;br&gt;Enter some decimal. Positive to add. Negative to subtract.
+     * &lt;br&gt;Whole number is hours. Decimal number is minutes (decimal time)
+     * &lt;br&gt;EXAMPLE: 1.25 = 1:15 | 2.5 = 2:30 | 3.75 = 3:45
+     * &lt;br&gt;NOTE: Value is rounded to nearest hundredth* i.e.
+     * @param baseTime  Time to be modified.
+     * @param duration  How much to modify baseTime by.
+     * @return changedTime
+     */
+    // This method is purposefully longer than needed to make it easier to understand
+    LocalDateTime changeTime(LocalDateTime baseTime, Double duration) {
+
+<span class="nc bnc" id="L228" title="All 2 branches missed.">        if (duration == null) { // Set expiration time for the last second of the year 9999. i.e. it doesn't expire</span>
+<span class="nc" id="L229">            return MAX_TIME;</span>
+        }
+
+        // Convert duration into computable LocalDateTime format
+        LocalDateTime changedTime;
+<span class="nc" id="L234">        long hours = (long) (double) duration; // get number of hours from input time     // Cast from Double to double, then double to long int (need in case big time conversion to minutes)</span>
+<span class="nc" id="L235">        double minutes = ( (duration - hours) * 100);  // Get decimal part of duration (minutes)</span>
+<span class="nc" id="L236">        minutes *= 0.6;    // Change scale from [0:100] to [0:60]</span>
+<span class="nc" id="L237">        minutes += (hours * 60);    // Get total time in minutes</span>
+<span class="nc" id="L238">        minutes = Math.round(minutes);</span>
+
+        // Add duration to baseTime
+<span class="nc" id="L241">        changedTime = baseTime.plusMinutes((long)minutes);</span>
+
+        // Ensure new time is at or below MAX_TIME
+<span class="nc bnc" id="L244" title="All 2 branches missed.">        if (changedTime.isAfter(MAX_TIME)) { return MAX_TIME; }</span>
+
+<span class="nc" id="L246">        return changedTime;</span>
+    }   // end changeTime
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

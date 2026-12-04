@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.user</a> &gt; <span class="el_source">UserController.java</span></div><h1>UserController.java</h1><pre class="source lang-java linenums">package com.project1_sd_2.user;
+
+import java.util.List;
+
+import io.swagger.v3.oas.annotations.Operation;
+import org.springframework.beans.factory.annotation.Autowired;
+// import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * THIS IS A GENERAL CONTROLLER
+ * THIS WILL SUPPORT METHODS THAT ARE NOT EXPLICITLY [SIGN UP] and [LOG IN]
+ *
+ * @author Isaiah Pridie
+ */
+
+@RestController
+<span class="fc" id="L24">public class UserController {</span>
+
+    @Autowired
+    UserRepository userRepository;
+
+    private static final String success = &quot;{\&quot;message\&quot;:\&quot;success\&quot;}&quot;;
+    private static final String failure = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;}&quot;;
+    private static final String failureDeleted = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;reason\&quot;:\&quot;deleted\&quot;}&quot;;
+    private static final String failureBanned = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;reason\&quot;:\&quot;banned\&quot;}&quot;;
+    private static final String failureAccessDenied = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;reason\&quot;:\&quot;AccessDenied\&quot;}&quot;;
+
+    // Get all users
+    @Operation(summary = &quot;Get all users&quot;)
+    @GetMapping(path = &quot;/users&quot;)
+    List&lt;User&gt; getAllUsers() {
+<span class="nc" id="L39">        return userRepository.findAll();</span>
+    }
+
+    // Get a specific user
+    @Operation(summary = &quot;Get a specific user&quot;)
+    @GetMapping(path = &quot;/users/{id}&quot;)
+    User getUserById(@PathVariable int id) {
+<span class="nc" id="L46">        User user = userRepository.findById(id);</span>
+<span class="nc" id="L47">        return user;</span>
+    }
+
+    // NOTE:
+    // An error occurs when the URL is the same between two methods that have the same request type
+    // i.e. get users/{id} and GET user/{email}. SpringBoot does not care about the different variable names
+    // This is why the following method has a weird URL
+
+    // Get a specific user by email
+    @Operation(summary = &quot;Get a specific user by email&quot;)
+    @GetMapping(path = &quot;/users/email/{email}&quot;)
+    User getUserByEmail(@PathVariable String email){
+<span class="fc" id="L59">        User user = userRepository.findByEmail(email);</span>
+<span class="fc" id="L60">        return user;</span>
+    }
+
+    // Create a user
+    /* THIS METHOD IS USED IN SIGN UP*/
+//    @PostMapping(path = &quot;/users&quot;)
+//    String createUser(@RequestBody User user) {
+//        if (user == null) { return failure; }
+//        if (userRepository.findByName(user.getName() != null) { return failureUserName; }   // UserName already exists
+//        if (userRepository.findByEmail(user.getEmail() != null) { return failureEmail; }    // Email already exists
+//
+//        user.setUserType('U');  // Default user type give to all new users
+//        userRepository.save(user);
+//
+//        return success;
+//    }
+
+    // Update a user
+    @Operation(summary = &quot;Update a user&quot;)
+    @PutMapping(path = &quot;/users/{id}&quot;)
+    User updateUser(@PathVariable int id, @RequestBody User request) {
+<span class="nc" id="L81">        User user = userRepository.findById(id);</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">        if (user == null) { return null; }</span>
+<span class="nc bnc" id="L83" title="All 2 branches missed.">        if (user.getUserType() == 'D') { return null; } // TODO? return failure: deleted</span>
+<span class="nc bnc" id="L84" title="All 2 branches missed.">        if (user.getUserType() == 'B') { return null; } // TODO? return failure: banned</span>
+
+        // Check for already existing name and email, excluding the current user
+<span class="nc" id="L87">        User existingName = userRepository.findByName(request.getName());</span>
+<span class="nc bnc" id="L88" title="All 4 branches missed.">        if ( (existingName != null) &amp;&amp; (existingName.getId() != id) ) { return null; } // TODO? return failure: username taken</span>
+<span class="nc" id="L89">        User existingEmail = userRepository.findByEmail(request.getEmail());</span>
+<span class="nc bnc" id="L90" title="All 4 branches missed.">        if ( (existingEmail != null) &amp;&amp; (existingEmail.getId() != id) ) {return null; } // TODO? return failure: email taken</span>
+
+        // Move items from User request to User user
+<span class="nc" id="L93">        user.setName(request.getName());</span>
+<span class="nc" id="L94">        user.setPassword(request.getPassword());</span>
+<span class="nc" id="L95">        user.setEmail(request.getEmail());</span>
+        // Only admin can change user type
+<span class="nc" id="L97">        userRepository.save(user);</span>
+
+<span class="nc" id="L99">        return userRepository.findById(id);</span>
+    }
+
+    // Update a user by Mod or Admin
+    @Operation(summary = &quot;Update a user by Mod or Admin&quot;)
+    @PutMapping(path = &quot;/mods/{modId}/users/{id}&quot;)
+    User updateUser(@PathVariable int modId, @PathVariable int id, @RequestBody User request) {
+<span class="nc" id="L106">        User user = userRepository.findById(id);    // User ID</span>
+<span class="nc" id="L107">        User mod  = userRepository.findById(modId); // Mod ID</span>
+
+<span class="nc bnc" id="L109" title="All 2 branches missed.">        if (user == null) { return null; }</span>
+<span class="nc bnc" id="L110" title="All 2 branches missed.">        if (mod == null) { return null; }</span>
+<span class="nc bnc" id="L111" title="All 2 branches missed.">        if (user.getUserType() == 'D') { return null; } // TODO? return failure: deleted</span>
+<span class="nc bnc" id="L112" title="All 2 branches missed.">        if (user.getUserType() == 'B') { return null; } // TODO? return failure: banned</span>
+<span class="nc bnc" id="L113" title="All 4 branches missed.">        if ( ((mod.getUserType() != 'M') &amp;&amp; (mod.getUserType() != 'A'))) { return null; }   // TODO? return failure: access denied</span>
+
+        // Move items from User request to User user
+        // Mod can change privileges or visible items like Name
+<span class="nc" id="L117">        user.setName(request.getName());</span>
+<span class="nc" id="L118">        user.setUserType(request.getUserType());</span>
+<span class="nc" id="L119">        userRepository.save(user);</span>
+
+<span class="nc" id="L121">        return userRepository.findById(id);</span>
+    }
+
+        // Delete a user
+    @Operation(summary = &quot;Delete a user&quot;)
+    @DeleteMapping(path = &quot;/users/{id}&quot;)
+    String deleteUser(@PathVariable int id) {
+<span class="nc" id="L128">        User user = userRepository.findById(id);</span>
+<span class="nc bnc" id="L129" title="All 2 branches missed.">        if (user == null) { return failure; }</span>
+<span class="nc bnc" id="L130" title="All 2 branches missed.">        if (user.getUserType() == 'D')   {return failureDeleted;}</span>
+
+        // Reguardless of if something depends on the user, mark as deleted by changing fields
+<span class="nc" id="L133">            user.setName(&quot;[deleted]&quot;);</span>
+<span class="nc" id="L134">            user.setPassword(null);</span>
+            // user.setEmail(null);     // Keep email in case user tries to sign up again with same email
+<span class="nc" id="L136">            user.setUserType('D');</span>
+<span class="nc" id="L137">            userRepository.save(user);  // Save changes to user</span>
+
+<span class="nc" id="L139">        return success;</span>
+    }
+
+    // Delete a user by Mod or Admin
+    @Operation(summary = &quot;Delete a user by Mod or Admin&quot;)
+    @DeleteMapping(path = &quot;/mods/{modId}/users/{id}&quot;)    // Mod command
+    String deleteUser(@PathVariable int modId, @PathVariable int id) {
+<span class="nc" id="L146">        User user = userRepository.findById(id);    // User ID</span>
+<span class="nc" id="L147">        User mod  = userRepository.findById(modId); // Mod ID</span>
+
+<span class="nc bnc" id="L149" title="All 2 branches missed.">        if (user == null) { return failure; }</span>
+<span class="nc bnc" id="L150" title="All 2 branches missed.">        if (user.getUserType() == 'D')   { return failureDeleted; }</span>
+<span class="nc bnc" id="L151" title="All 2 branches missed.">        if (mod == null) { return failure; }</span>
+<span class="nc bnc" id="L152" title="All 4 branches missed.">        if ((mod.getUserType() != 'M') &amp;&amp; (mod.getUserType() != 'A')) { return failureAccessDenied; }</span>
+
+        // Check if there are objects that depend on this user (i.e. a pin, note, etc.)
+        // If so do the following:
+        if (false) {    // TODO    // For now skip check and delete user by default
+            user.setName(&quot;[deleted]&quot;);
+            user.setPassword(null);
+            user.setEmail(null);
+            user.setUserType('D');
+            userRepository.save(user);  // Save changes to user
+        } else {
+            // If no dependency, delete user
+<span class="nc" id="L164">            userRepository.deleteById(id);</span>
+        }
+
+<span class="nc" id="L167">        return success;</span>
+    } // end mod delete user
+
+
+    // READ ME: THIS METHOD WIPES THE USER TABLE (except for Admin)
+        // USE ONLY FOR A FRESH TESTING ENVIRONMENT
+        // Use this if you want to start with a clean table without terminating and rerunning main
+    @Operation(summary = &quot;CAUTION: THIS METHOD WIPES THE USER TABLE. FOR INITIAL TESTING ONLY.&quot;)
+    @DeleteMapping(path = &quot;/admin/wipeUserTable/{id}&quot;)
+    String deleteUsers(@PathVariable int id) {
+<span class="nc" id="L177">        User admin = userRepository.findById(id);   // grab user from id input</span>
+
+<span class="nc bnc" id="L179" title="All 2 branches missed.">        if(admin == null) { return null; }  // User does not exist</span>
+<span class="nc bnc" id="L180" title="All 2 branches missed.">        if(admin.getUserType()!= 'A') { return failureAccessDenied; }</span>
+
+<span class="nc" id="L182">        userRepository.deleteByIdNot(admin.getId()); // Wipe whole user table except for Admin</span>
+
+<span class="nc" id="L184">        return &quot;UserTableWiped&quot;;</span>
+    } // end genocide
+} // end class
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

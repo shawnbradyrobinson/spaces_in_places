@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Moderator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.moderation</a> &gt; <span class="el_source">Moderator.java</span></div><h1>Moderator.java</h1><pre class="source lang-java linenums">package com.project1_sd_2.moderation;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.*;
+
+
+import com.project1_sd_2.user.*;
+import com.project1_sd_2.moderation.moderationTask.*;
+
+import java.util.ArrayDeque;
+import java.util.Queue;
+
+/**
+ *  Moderator.java will hold the Moderator Table
+ *  Will hold:
+ *    -
+ *    - Current id of entity they are assigned to moderate
+ *    - modFilterId? (@JoinColumn) (@OneToMany) (0-many Mods per Filter)
+ *
+ * @author Isaiah Pridie
+ */
+
+
+@Entity
+<span class="fc" id="L25">public class Moderator {</span>
+
+    @Id
+    @GeneratedValue(strategy =  GenerationType.IDENTITY)
+    private int id;
+
+    @OneToOne
+    @JoinColumn(name = &quot;user_id&quot;)
+    private User user;
+
+    @Transient
+    @JsonProperty(&quot;UserId&quot;)
+    private int userId; // makes it easier to format request body
+
+    //    private Integer task;   // Task given my ModQueue
+    @OneToOne
+    @JoinColumn(name = &quot;task_id&quot;)
+    private ModeratorTask task;
+
+    // Assigned Filter for moderator(s)
+    // TODO: Figure out if this should be subfilter?
+        // Can also create a second table (many-to-many) that links a moderator(s) and a subfilter(s) if needed
+    @JsonProperty(&quot;ModFilterId&quot;)
+    private int modFilter;
+    /*
+        0: null
+        1:
+        2:
+        3:
+        4:
+     */
+
+    // Assume moderator is busy if task is assigned, otherwise task will be null for the moderator
+    // Assume open to work when moderator connects to the websocket
+
+
+    // Getters and Setters
+
+<span class="nc" id="L63">    public int getId() { return id; }</span>
+<span class="nc" id="L64">    public void setId(int id) { this.id = id; }</span>
+
+<span class="nc" id="L66">    public int getUserId() { return userId; }</span>
+<span class="nc" id="L67">    public void setUserId(int userId) { this.userId = userId; }</span>
+
+<span class="nc" id="L69">    public User getUser() { return user; }</span>
+<span class="nc" id="L70">    public void setUser(User mod) { this.user = mod; }</span>
+
+<span class="nc" id="L72">    public ModeratorTask getTask() { return task; }</span>
+<span class="nc" id="L73">    public void setTask(ModeratorTask task) { this.task = task; }</span>
+
+<span class="nc" id="L75">    public int getModFilter() { return modFilter;}</span>
+<span class="nc" id="L76">    public void setModFilter(int modFilter) { this.modFilter = modFilter; }</span>
+
+
+} // end class
+
+
+
+
+
+
+
+
+// Parts of old class that have not been DIRECTLY replaced:
+
+/*
+    // Getters and Setters
+    public User getMod() { return user; }
+    public void setMod(User user) { this.user = user; }
+
+    public Integer getTask() { return task; }
+    public void setTask(Integer task) { this.task = task; }
+
+    public boolean getIsBusy() { return isBusy; }
+    public void setIsBusy(boolean busyStatus) { this.isBusy = busyStatus; }
+
+    public boolean getOpenToWork() { return openToWork; }
+    public void setOpenToWork(boolean workStatus) { this.openToWork = workStatus; }
+ */
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

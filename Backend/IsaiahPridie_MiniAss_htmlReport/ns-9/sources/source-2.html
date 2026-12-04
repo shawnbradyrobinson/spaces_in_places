@@ -1,0 +1,366 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > GamePinController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.project1_sd_2.pin.dynamicPins.gamePin</a>
+</div>
+
+<h1>Coverage Summary for Class: GamePinController (com.project1_sd_2.pin.dynamicPins.gamePin)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">GamePinController</td>
+<td class="coverageStat">
+  <span class="percent">
+    92.9%
+  </span>
+  <span class="absValue">
+    (13/14)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    66.7%
+  </span>
+  <span class="absValue">
+    (12/18)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    95.7%
+  </span>
+  <span class="absValue">
+    (22/23)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">GamePinController$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    92.9%
+  </span>
+  <span class="absValue">
+    (13/14)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    66.7%
+  </span>
+  <span class="absValue">
+    (12/18)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    95.7%
+  </span>
+  <span class="absValue">
+    (22/23)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.project1_sd_2.pin.dynamicPins.gamePin;
+&nbsp;
+&nbsp;import com.project1_sd_2.pin.dynamicPins.DynamicPin;
+&nbsp;import com.project1_sd_2.pin.dynamicPins.DynamicPinService;
+&nbsp;import io.swagger.v3.oas.annotations.Operation;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.transaction.annotation.Transactional;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;
+&nbsp;/**
+&nbsp; * Create separate controller for Game Pin
+&nbsp; * Need this to create endpoints with separate URLs than Dynamic Pin
+&nbsp; *
+&nbsp; * @author Isaiah Pridie
+&nbsp; */
+&nbsp;
+&nbsp;// TODO: Verify Users Calling endpoints in Game Pin are inside of it&#39;s lobby. Else throw an exception
+&nbsp;// TODO: Change something with deleting users (possibly different deleted user table).
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/gamePins&quot;)    // Base URL
+<b class="fc">&nbsp;public class GamePinController {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    DynamicPinService dynamicPinService;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * &lt;br&gt;Create New Game Pin
+&nbsp;     * &lt;br&gt;Syntax of Body Response:
+&nbsp;     * &lt;br&gt;     {                                                                   &lt;ul&gt;
+&nbsp;     *              &quot;PinName:      &quot;String&quot;,        // User&#39;s + &quot;Game Pin&quot; by default
+&nbsp;     * &lt;br&gt;         &quot;Pin_Long&quot;:    Double,
+&nbsp;     * &lt;br&gt;         &quot;Pin_Lat&quot;:     Double,
+&nbsp;     * &lt;br&gt;         &quot;Duration&quot;:    Double,
+&nbsp;     * &lt;br&gt;         &quot;filterId&quot;:  int,           // [1:4]
+&nbsp;     * &lt;br&gt;         &quot;subFilter&quot;: int,
+&nbsp;     * &lt;br&gt;         &quot;GameSelect&quot;:  &quot;Enum_String&quot;,
+&nbsp;     * &lt;br&gt;         &quot;GameData&quot;:    &quot;String&quot;,        // Optional Depending on GameSelect
+&nbsp;     * &lt;br&gt;         &quot;Replayable&quot;:  &quot;Boolean&quot;,       // False by default
+&nbsp;     * &lt;br&gt;         &quot;Note&quot;: {                                                       &lt;ul&gt;
+&nbsp;     *                  &quot;note&quot;:     &quot;String&quot;,
+&nbsp;     * &lt;br&gt;             &quot;user&quot;: { &quot;id&quot;: &quot;int&quot; }
+&nbsp;     * &lt;/ul&gt;        },
+&nbsp;     * &lt;br&gt;         &quot;Lobby&quot;: {                                                      &lt;ul&gt;
+&nbsp;     *                  &quot;Capacity&quot;:    &quot;int&quot;,       // No Cap by default
+&nbsp;     * &lt;br&gt;             &quot;Title&quot;:       &quot;String&quot;,    // User&#39;s + &quot;Lobby&quot; by default
+&nbsp;     * &lt;br&gt;             &quot;InviteOnly&quot;:  &quot;Boolean&quot;,
+&nbsp;     * &lt;/ul&gt;        }
+&nbsp;     * &lt;/ul&gt;    }
+&nbsp;     * @param gPin JSON Request body for a DynamicPin
+&nbsp;     * @return returns a GamePin
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Create a Game Pin&quot;)
+&nbsp;    @Transactional
+<b class="fc">&nbsp;    @PostMapping</b>
+&nbsp;    GamePin createGamePin(@RequestBody GamePin gPin) {
+&nbsp;        return dynamicPinService.postGamePin(gPin);
+&nbsp;    } // end post
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Flag a game (i.e. Hangman Word, Wordle)
+&nbsp;     * TODO. Try this method. I dare you.
+&nbsp;     * @param id ID of the Game Pin to be sent to Moderation
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Flag a game (i.e. Hangman Word)&quot;)
+&nbsp;    @Transactional
+<b class="fc">&nbsp;    @PatchMapping(path = &quot;/flag/{id}&quot;)</b>
+&nbsp;    void reportGame(@PathVariable int id) {
+&nbsp;        dynamicPinService.reportGame(id);
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Update Win Count for a Game Pin.
+&nbsp;     * @param pinId ID of the Game Pin to increment Win Count for.
+&nbsp;     * @param userId ID of the User to add to HasPlayed List; prevent multi-counting statistics.
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Update Win Count for a Game Pin&quot;)
+&nbsp;    @Transactional
+<b class="pc">&nbsp;    @PatchMapping(path = &quot;/wins/{pinId}/users/{userId}&quot;)</b>
+<b class="pc">&nbsp;    void recordWin(@PathVariable int pinId, @PathVariable Integer userId) {</b>
+&nbsp;        if (userId == null) { userId = 0; }
+<b class="fc">&nbsp;        if ( (dynamicPinService.hasPlayed(pinId, userId)) &amp;&amp; !(dynamicPinService.canBeReplayed(pinId)) )</b>
+<b class="fc">&nbsp;            { return; }  // If User has played, and the Game cannot be replayed, do not update win/lose stats</b>
+&nbsp;        dynamicPinService.recordWin(pinId);
+&nbsp;        dynamicPinService.addToHasPlayedList(pinId, userId);
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Update Lose Count for a Game Pin.
+&nbsp;     * @param pinId ID of the Game Pin to increment Lose Count for.
+&nbsp;     * @param userId ID of the User to add to HasPlayed List; prevent multi-counting statistics.
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Update Lose Count for a Game Pin&quot;)
+&nbsp;    @Transactional
+<b class="pc">&nbsp;    @PatchMapping(path = &quot;/losses/{pinId}/users/{userId}&quot;)</b>
+<b class="pc">&nbsp;    void recordLose(@PathVariable int pinId, @PathVariable Integer userId) {</b>
+&nbsp;        if (userId == null) { userId = 0; }
+<b class="fc">&nbsp;        if ( (dynamicPinService.hasPlayed(pinId, userId)) &amp;&amp; !(dynamicPinService.canBeReplayed(pinId)) )</b>
+<b class="fc">&nbsp;            { return; }  // Do not update Game Pin statistics</b>
+&nbsp;        dynamicPinService.recordLose(pinId);
+&nbsp;        dynamicPinService.addToHasPlayedList(pinId, userId);
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Update Rage Quit Count for a Game Pin.
+&nbsp;     * @param pinId ID of the Game Pin to increment Lose Count for.
+&nbsp;     * @param userId ID of the User to add to HasPlayed List; prevent multi-counting statistics.
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Update Rage Quit Count for a Game Pin&quot;)
+&nbsp;    @Transactional
+<b class="pc">&nbsp;    @PatchMapping(path = &quot;/rageQuits/{pinId}/users/{userId}&quot;)</b>
+<b class="pc">&nbsp;    void recordRageQuit(@PathVariable int pinId, @PathVariable Integer userId) {</b>
+&nbsp;        if (userId == null) { userId = 0; }
+<b class="fc">&nbsp;        if ( (dynamicPinService.hasPlayed(pinId, userId)) &amp;&amp; !(dynamicPinService.canBeReplayed(pinId)) )</b>
+<b class="fc">&nbsp;            { return; }  // Do not update Game Pin statistics</b>
+&nbsp;        dynamicPinService.recordRageQuit(pinId);
+&nbsp;        dynamicPinService.addToHasPlayedList(pinId, userId);
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get ALL Game Pins.
+&nbsp;     * @return A list of Game Pin objects.
+&nbsp;     */
+<b class="fc">&nbsp;    @Operation(summary = &quot;Get ALL Game Pins&quot;)</b>
+&nbsp;    @GetMapping
+&nbsp;    List&lt;GamePin&gt; getAllPins() { return dynamicPinService.getGamePins(); }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get Game String Data (i.e. hangman word, Wordle, etc.).
+&nbsp;     * @param id ID of the Game Pin to get Game String data from.
+&nbsp;     * @return The Game String data.
+&nbsp;     */
+<b class="fc">&nbsp;    @Operation(summary = &quot;Get Game String Data (i.e. hangman word, Wordle, etc.)&quot;)</b>
+&nbsp;    @GetMapping(path = &quot;/stringData/{id}&quot;)
+&nbsp;    String getWord(@PathVariable int id) { return dynamicPinService.getGameStringData(id); }
+&nbsp;
+&nbsp;
+&nbsp;//    /**
+&nbsp;//     * Put a User on a Has Played list for a specific Game Pin.
+&nbsp;//     * Currently already implemented in other methods (Obsolete).
+&nbsp;//     * @param pinId ID of the Game Pin to change the Has Played list of.
+&nbsp;//     * @param userId ID of the User to add to the Has Played list.
+&nbsp;//     */
+&nbsp;//    @Operation(summary = &quot;Put a User on a Has Played list for a specific Game Pin&quot;)
+&nbsp;//    @PatchMapping(path = &quot;/{pinId}/alreadyPlayed/{userId}&quot;)
+&nbsp;//    void putUserOnHasPlayedList(@PathVariable int pinId, @PathVariable int userId) {
+&nbsp;//        dynamicPinService.addToHasPlayedList(pinId, userId);
+&nbsp;//    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get a Game Pin&#39;s Replayability boolean.
+&nbsp;     * @param id ID of the Game Pin to get Replayable boolean from.
+&nbsp;     * @return A boolean signaling if a Game is Replayable or not.
+&nbsp;     */
+<b class="fc">&nbsp;    @Operation(summary = &quot;Get a Game Pin&#39;s Replayability boolean&quot;)</b>
+&nbsp;    @GetMapping(path = &quot;/replayable/{id}&quot;)
+&nbsp;    boolean getReplayability(@PathVariable int id) { return dynamicPinService.canBeReplayed(id); }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get Win Count from a Game Pin.
+&nbsp;     * @param id ID of the Game Pin to get the Win Count of.
+&nbsp;     * @return The number of Wins for a Game.
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Get Win Count from a Game Pin&quot;)
+<b class="fc">&nbsp;    @GetMapping(path = &quot;/wins/{id}&quot;)</b>
+&nbsp;    int getWinCount(@PathVariable int id) {
+&nbsp;        return dynamicPinService.getWinCount(id);
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get Lose Count for a Game Pin.
+&nbsp;     * @param id ID of the Game Pin to get the Lose Count of.
+&nbsp;     * @return The number of Losses for a Game Pin.
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Get Lose Count for a Game Pin&quot;)
+<b class="fc">&nbsp;    @GetMapping(path = &quot;/losses/{id}&quot;)</b>
+&nbsp;    int getLoseCount(@PathVariable int id) {
+&nbsp;        return dynamicPinService.getLoseCount(id);
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get Rage Quit Count for a Game Pin.
+&nbsp;     * Rage Quits are defined by a User Leaving the lobby prior to Winning or Losing.
+&nbsp;     * @param id ID of the Game Pin to get the Rage Quit Count of.
+&nbsp;     * @return The Number of Rage Quits for a Game Pin
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Get Rage Quit Count for a Game Pin&quot;)
+<b class="fc">&nbsp;    @GetMapping(path = &quot;/rageQuits/{id}&quot;)</b>
+&nbsp;    int getQuitCounts(@PathVariable int id) {
+&nbsp;        return dynamicPinService.getRageQuitCount(id);
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Update Chat Pin
+&nbsp;     * @param id Pin ID of the pin to be changed
+&nbsp;     * @param pin The new pin body
+&nbsp;     * @return pin containing the new/changed values
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Update a Game Pin&quot;)
+<b class="nc">&nbsp;    @Transactional</b>
+&nbsp;    @PutMapping(path = &quot;/{id}&quot;)
+&nbsp;    GamePin updateGamePin(@PathVariable int id, @RequestBody GamePin pin) { return dynamicPinService.putGamePin(id, pin); }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Delete Game Pin.
+&nbsp;     * &lt;br&gt;Deletes a pin AND all notes created inside that pin.
+&nbsp;     * &lt;br&gt;Note: This method is not reachable by frontend.
+&nbsp;     * &lt;br&gt;  ↳ Frontend calls delete in PinController. If Game Pin, call this method.
+&nbsp;     * @param id Pin ID of the pin to delete
+&nbsp;     * @return Success or Failure string
+&nbsp;     */
+<b class="fc">&nbsp;    @Operation(summary = &quot;Delete a Game Pin - also removes users from and deletes the pin&#39;s activity&quot;)</b>
+&nbsp;    @Transactional
+&nbsp;    public String deleteGamePin(@PathVariable int id) { return dynamicPinService.deleteGamePin(id); }
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-02 23:53</div>
+</div>
+</body>
+</html>

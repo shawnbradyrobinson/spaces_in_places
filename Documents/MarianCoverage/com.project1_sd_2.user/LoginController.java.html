@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LoginController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">MarianSystemTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.project1_sd_2.user</a> &gt; <span class="el_source">LoginController.java</span></div><h1>LoginController.java</h1><pre class="source lang-java linenums">package com.project1_sd_2.user;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import jakarta.servlet.http.HttpSession;    // Isaiah did this. But if it is wrong, Mar did it  :)
+
+/**
+ * Handles user login.
+ * @author Marian Eluszkiewicz
+ */
+@RestController
+<span class="fc" id="L16">public class LoginController {</span>
+
+    @Autowired
+    UserRepository userRepository;
+
+//    private final String success = &quot;{\&quot;message\&quot;:\&quot;success\&quot;}&quot;;
+//    private final String failure = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;}&quot;;
+//    private final String failureLoginRequest = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;,\&quot;reason:\&quot;:\&quot;LoginRequest_is_null\&quot;}&quot;;
+//
+//    private final String failureDeleted =
+//            &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;reason\&quot;:\&quot;deleted\&quot;}&quot;;
+//    private final String failureBanned =
+//            &quot;{\&quot;message\&quot;:\&quot;failure\&quot;, \&quot;reason\&quot;:\&quot;banned\&quot;}&quot;;
+
+    // Log in a user
+    @GetMapping(path = &quot;/user/login&quot;)
+    User login(@RequestBody User loginRequest/*, HttpSession userSession*/) {
+
+        // Make sure a request was actually sent
+<span class="nc bnc" id="L35" title="All 2 branches missed.">        if (loginRequest == null) {</span>
+<span class="nc" id="L36">            return null;    // Reason: no loginRequest body present</span>
+        }
+
+        // Find the user in the database by username
+<span class="nc" id="L40">        User user = userRepository.findByName(loginRequest.getName());</span>
+
+        // If username does not belong to a user in database
+<span class="nc bnc" id="L43" title="All 2 branches missed.">        if (user == null) {</span>
+<span class="nc" id="L44">            return null;</span>
+        }
+
+        // Account has been deleted
+<span class="nc bnc" id="L48" title="All 2 branches missed.">        if (user.getUserType() == 'D') {</span>
+<span class="nc" id="L49">            return null;    // Deleted</span>
+        }
+
+        // Account has been banned
+<span class="nc bnc" id="L53" title="All 2 branches missed.">        if (user.getUserType() == 'B') {</span>
+<span class="nc" id="L54">            return null;    // Banned</span>
+        }
+
+        // Password does not match
+<span class="nc bnc" id="L58" title="All 2 branches missed.">        if (!user.getPassword().equals(loginRequest.getPassword())) {</span>
+<span class="nc" id="L59">            return null;</span>
+        }
+
+        // Syntax:
+            // request.setAttribute(&quot;name&quot;, &quot;value&quot;);
+            // Object val = request.getAttribute(&quot;name&quot;);
+       // userSession.setAttribute(&quot;keepUserId&quot;, user.getId());
+
+<span class="nc" id="L67">        return user;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

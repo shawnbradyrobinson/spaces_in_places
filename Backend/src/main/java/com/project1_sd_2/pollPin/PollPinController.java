@@ -152,6 +152,8 @@ public class PollPinController {
             );
         }
 
+
+        pollPin.setPhoto(null); // Added by Isaiah. Make sure Poll Pin cannot have a photo
         // Create the normal pin using PinController
         if (pinController.createPin(pollPin) == null) {
 

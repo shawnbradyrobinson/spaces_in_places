@@ -21,6 +21,8 @@ public interface NoteRepository extends JpaRepository<Note, Integer> {
     // Same as the method directly above, but returns one child note at a time
     Note findFirstByParentId(Integer parentId);
 
+    Note findFirstByOrderByIdDesc();
+
     // Return number of replies (child notes) a note has
     Integer countByParentId(Integer parentId);
 

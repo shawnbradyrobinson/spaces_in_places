@@ -1861,6 +1861,14 @@ public void gamePinNonReplayablePostTest() throws JSONException {
             // Create Objects to be Moderated
             int replyNoteId = createModerationNote(moderationRootNoteId, "Moderator Action Reply");
 
+            // Chat Testing Check:
+
+            System.out.println("Expected Parent ID: " + moderationRootNoteId);
+            System.out.println("Actual Parent ID: "
+                    + noteRepository.findById(replyNoteId).getParentId());
+
+            // End Chat Testing Check
+
             chatIds[0] = createModerationChat("Moderator Action Chat 1");
             chatIds[1] = createModerationChat("Moderator Action Chat 2");
 
@@ -1927,6 +1935,8 @@ public void gamePinNonReplayablePostTest() throws JSONException {
 
         String returnString = response.getBody().asString();
         JSONArray returnArray = new JSONArray(returnString);
+
+        System.out.println(returnArray.toString(4));    // MR CHAT
 
         assertTrue(returnArray.length() > 0);
 
@@ -2058,6 +2068,8 @@ public void gamePinNonReplayablePostTest() throws JSONException {
                 .queryParam("modId", moderationModId)
                 .when()
                 .delete("/moderators/notes/" + noteId + "/modCheck");
+
+        System.out.println(response.getBody().asString());  // MR CHAT
 
         assertEquals(200, response.getStatusCode());
 

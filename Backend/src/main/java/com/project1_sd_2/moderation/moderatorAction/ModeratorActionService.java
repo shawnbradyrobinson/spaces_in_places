@@ -91,6 +91,9 @@ public class ModeratorActionService {
             int nextNoteId = currentNote.getParentId();     // Get Parent Note ID
             currentNote = noteRepository.findById(nextNoteId);  // Get Parent Note
         }
+
+        noteStack.push(currentNote); // Add the root note to the stack
+
         while (!noteStack.empty()) {
             noteTree.add(noteStack.pop());  // First element of list is top element in stack (the root)
         }
@@ -177,12 +180,14 @@ public class ModeratorActionService {
 
         // Get Chat from Database
         Chat chat = chatRepository.findById((int)chatId);
-        if (chat == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Edit Chat. Chat does not exist."); }
+        if (chat == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Delete Chat. Chat does not exist."); }
+
+        chatController.deleteChat(chatId);
+        chatRepository.flush(); // Immediately complete any pending updates for noteRepository in database
 
         // Update Chat. Ensure it got deleted
         chat = chatRepository.findById((int)chatId);
-        chatRepository.flush(); // Immediately complete any pending updates for noteRepository in database
-        if (chat != null) {throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Delete Chat. ChatController.deleteNote returned failure." ); }
+        if (chat != null) {throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Delete Chat. ChatController.deleteChat returned failure." ); }
     }
 
 
@@ -193,13 +198,15 @@ public class ModeratorActionService {
         checkModId(modId);
         if ( (noteId == null) || (noteId <= 0) ) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Delete Note. Invalid Note ID. (was 0 or negative)"); }
 
-        // Get Chat from Database
+        // Get Note from Database
         Note note = noteRepository.findById((int)noteId);
         if (note == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to Delete Note. Note does not exist."); }
 
+        noteController.deleteNote(noteId);  // Delete note
+        noteRepository.flush(); // Immediately complete any pending updates for noteRepository in database
+
         // Update Note. Ensure it got deleted
         note = noteRepository.findById((int)noteId);
-        noteRepository.flush(); // Immediately complete any pending updates for noteRepository in database
         if (note != null) {throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to Delete Note. NoteController.deleteNote returned failure." ); }
     }
 

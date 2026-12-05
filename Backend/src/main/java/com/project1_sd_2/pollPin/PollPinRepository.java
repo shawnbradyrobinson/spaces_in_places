@@ -9,6 +9,7 @@ import jakarta.persistence.LockModeType;
 
 import java.util.List;
 import java.util.Optional;
+import java.time.LocalDateTime;
 
 /**
  * Gives poll pins access to the database.
@@ -19,7 +20,12 @@ public interface PollPinRepository
     // Get polls created by a specific user
     List<PollPin> findByUser_Id(int userId);
 
-    // Lock the poll while a vote is being added
+    // Get polls that have not expired
+    List<PollPin> findByExpirationTimeAfter(
+            LocalDateTime expirationTime
+    );
+
+    // Lock the poll while votes or duration are being changed
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT p FROM PollPin p WHERE p.id = :id")
     Optional<PollPin> findByIdForUpdate(

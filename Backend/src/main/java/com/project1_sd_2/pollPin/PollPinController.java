@@ -9,10 +9,14 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.Locale;
 
 /**
  * Handles requests involving poll pins.
@@ -30,6 +34,9 @@ public class PollPinController {
     @Autowired
     private UserRepository userRepository;
 
+    private static final LocalDateTime MAX_TIME =
+            LocalDateTime.of(9999, 12, 31, 23, 59, 59);
+
     // Get all poll pins
     @GetMapping
     public List<PollPin> getAllPollPins() {
@@ -42,27 +49,49 @@ public class PollPinController {
         return findPollPin(id);
     }
 
+    // Get polls created by a specific user
+    @GetMapping("/creator/{userId}")
+    public List<PollPin> getPollsByCreator(
+            @PathVariable int userId) {
+
+        return pollPinRepository.findByUser_Id(userId);
+    }
+
+    // Get all polls that have not expired
+    @GetMapping("/live")
+    public List<PollPin> getLivePolls() {
+
+        return pollPinRepository.findByExpirationTimeAfter(
+                LocalDateTime.now()
+        );
+    }
+
     // Create a new poll pin
     @PostMapping
     @Transactional
     public PollPin createPollPin(@RequestBody PollPin pollPin) {
 
-        if (pollPin == null) {
+        if (pollPin == null || pollPin.getId() != 0) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Poll pin cannot be empty"
+                    "Invalid poll pin"
             );
         }
 
+        // Validate question
         if (pollPin.getQuestion() == null ||
-                pollPin.getQuestion().isBlank()) {
+                pollPin.getQuestion().isBlank() ||
+                pollPin.getQuestion().length() > 255) {
 
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Poll question cannot be empty"
+                    "Invalid poll question"
             );
         }
 
+        pollPin.setQuestion(pollPin.getQuestion().trim());
+
+        // Validate number of options
         if (pollPin.getOptions() == null ||
                 pollPin.getOptions().size() < 2 ||
                 pollPin.getOptions().size() > 4) {
@@ -73,21 +102,59 @@ public class PollPinController {
             );
         }
 
-        if (pollPin.getDuration() == null ||
-                !Double.isFinite(pollPin.getDuration()) ||
-                pollPin.getDuration() <= 0 ||
-                pollPin.getDuration() % 1 != 0) {
+        // Check for duplicate and empty options
+        Set<String> seenOptions = new HashSet<>();
+        List<String> cleanedOptions = new ArrayList<>();
+
+        for (String option : pollPin.getOptions()) {
+
+            if (option == null || option.isBlank()) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Poll options cannot be empty"
+                );
+            }
+
+            String cleanedOption = option.trim();
+
+            if (cleanedOption.length() > 255) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Poll option is too long"
+                );
+            }
+
+            if (!seenOptions.add(
+                    cleanedOption.toLowerCase(Locale.ROOT))) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Poll options cannot be duplicated"
+                );
+            }
+
+            cleanedOptions.add(cleanedOption);
+        }
+
+        pollPin.setOptions(cleanedOptions);
+
+        // Validate poll duration
+        validateDuration(pollPin.getDuration());
+
+        // Make sure the poll has a creator
+        if (pollPin.getNote() == null ||
+                pollPin.getNote().getUser() == null) {
 
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Duration must be in whole hours"
+                    "Poll must have a creator"
             );
         }
 
-        // TODO: Check for duplicate and empty options
-
         // Create the normal pin using PinController
         if (pinController.createPin(pollPin) == null) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Could not create poll pin"
@@ -106,9 +173,13 @@ public class PollPinController {
 
         PollPin pollPin = findPollPin(id);
 
+        // Validate requesting user
+        userRepository.findById(userId);
+
         Map<String, Object> results = new HashMap<>();
         List<Map<String, Object>> options = new ArrayList<>();
 
+        // Build anonymous results for every option
         for (int i = 0; i < pollPin.getOptions().size(); i++) {
 
             Map<String, Object> option = new HashMap<>();
@@ -137,19 +208,10 @@ public class PollPinController {
             @PathVariable int userId,
             @PathVariable int optionId) {
 
-        PollPin pollPin = pollPinRepository.findByIdForUpdate(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Poll pin not found"
-                ));
+        PollPin pollPin = findPollPinForUpdate(id);
 
-        // Make sure the user exists
-        if (!userRepository.existsById(userId)) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "User not found"
-            );
-        }
+        // Make sure the user exists and is active
+        userRepository.findById(userId);
 
         // Prevent the creator from voting
         if (pollPin.getUser() != null &&
@@ -161,10 +223,37 @@ public class PollPinController {
             );
         }
 
-        // TODO: Separate invalid options, duplicate votes,
-        // and expired polls into specific error responses
+        // Prevent voting on expired polls
+        if (pollPin.isClosed()) {
 
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Poll is closed"
+            );
+        }
+
+        // Prevent duplicate votes
+        if (pollPin.hasVoted(userId)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "User has already voted"
+            );
+        }
+
+        // Make sure the selected option exists
+        if (optionId < 0 ||
+                optionId >= pollPin.getOptions().size()) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid poll option"
+            );
+        }
+
+        // Add the vote
         if (!pollPin.addVote(userId, optionId)) {
+
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Could not add vote"
@@ -174,15 +263,83 @@ public class PollPinController {
         return pollPinRepository.save(pollPin);
     }
 
-    // TODO: Extend the expiration time of a poll
-    // PATCH /pollpins/{id}/duration/{hours}
+    // Extend the duration of a poll
+    @PatchMapping("/{id}/duration/{hours}")
+    @Transactional
+    public PollPin extendDuration(
+            @PathVariable int id,
+            @PathVariable Double hours) {
 
-    // TODO: Get all polls created by a specific user
+        validateDuration(hours);
+
+        PollPin pollPin = findPollPinForUpdate(id);
+
+        if (pollPin.getExpirationTime() == null) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Poll has no expiration time"
+            );
+        }
+
+        // Add hours to the existing expiration time
+        LocalDateTime newExpiration =
+                pollPin.getExpirationTime()
+                        .plusHours(hours.longValue());
+
+        // Prevent expiration from exceeding the maximum time
+        if (newExpiration.isAfter(MAX_TIME)) {
+            newExpiration = MAX_TIME;
+        }
+
+        // Make sure the new expiration is in the future
+        if (!newExpiration.isAfter(LocalDateTime.now())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "New expiration must be in the future"
+            );
+        }
+
+        pollPin.setExpirationTime(newExpiration);
+
+        return pollPinRepository.save(pollPin);
+    }
+
+    // Poll deletion is handled by the existing
+    // DELETE /pins/{id} endpoint in PinController
+
+    // Validate that duration is positive and in whole hours
+    private void validateDuration(Double hours) {
+
+        if (hours == null ||
+                !Double.isFinite(hours) ||
+                hours <= 0 ||
+                hours % 1 != 0 ||
+                hours > Integer.MAX_VALUE / 60) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Duration must be in positive whole hours"
+            );
+        }
+    }
 
     // Helper method to find a poll pin
     private PollPin findPollPin(int id) {
 
         return pollPinRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Poll pin not found"
+                ));
+    }
+
+    // Helper method that locks the poll while
+    // changing votes or expiration time
+    private PollPin findPollPinForUpdate(int id) {
+
+        return pollPinRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Poll pin not found"

@@ -7,11 +7,13 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * Represents a poll pin placed on the map.
  * Allows users to vote on a list of options.
  */
 @Entity
@@ -30,12 +32,12 @@ public class PollPin extends Pin {
             joinColumns = @JoinColumn(name = "poll_pin_id")
     )
     @OrderColumn(name = "option_id")
-    @Column(name = "option_label")
+    @Column(name = "option_label", nullable = false)
     private List<String> options = new ArrayList<>();
 
-    // Stores user IDs and the option they voted for
+    // Stores user IDs and their votes privately
     @JsonIgnore
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(
             name = "poll_pin_votes",
             joinColumns = @JoinColumn(name = "poll_pin_id"),
@@ -44,7 +46,7 @@ public class PollPin extends Pin {
             )
     )
     @MapKeyColumn(name = "user_id")
-    @Column(name = "option_id")
+    @Column(name = "option_id", nullable = false)
     private Map<Integer, Integer> votes = new HashMap<>();
 
     // Getters and Setters
@@ -54,20 +56,27 @@ public class PollPin extends Pin {
     }
 
     public void setQuestion(String question) {
-        this.question = question;
+
+        if (getId() == 0) {
+            this.question = question;
+        }
     }
 
     public List<String> getOptions() {
-        return options;
+        return Collections.unmodifiableList(options);
     }
 
     public void setOptions(List<String> options) {
-        this.options = options;
+
+        if (getId() == 0 && options != null) {
+            this.options = new ArrayList<>(options);
+        }
     }
 
     // Check if the poll has expired
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     public boolean isClosed() {
+
         return getExpirationTime() == null ||
                 !getExpirationTime().isAfter(LocalDateTime.now());
     }
@@ -88,6 +97,10 @@ public class PollPin extends Pin {
             return false;
         }
 
+        if (getUser() != null && getUser().getId() == userId) {
+            return false;
+        }
+
         votes.put(userId, optionId);
         return true;
     }
@@ -98,7 +111,7 @@ public class PollPin extends Pin {
     }
 
     // Get the total number of votes
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @JsonIgnore
     public int getTotalVotes() {
         return votes.size();
     }
@@ -109,6 +122,7 @@ public class PollPin extends Pin {
         int count = 0;
 
         for (int vote : votes.values()) {
+
             if (vote == optionId) {
                 count++;
             }

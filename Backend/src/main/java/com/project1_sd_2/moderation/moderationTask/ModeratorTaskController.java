@@ -82,6 +82,16 @@ public class ModeratorTaskController {
 
 
     /**
+     * Get a list of Available (Queued) Tasks by their Filter ID
+     * @param filterId Filter ID of Tasks to grab
+     * @return A list of Queued Tasks that all have the same Filter ID
+     */
+    @Operation(summary = "Get a list of tasks by their assigned filter")
+    @GetMapping(path = "/moderatorTasks/filter/{filterId}")
+    List<ModeratorTask> getTaskByFilter(@PathVariable int filterId) { return taskService.getAvailableTasksByFilter(filterId); }
+
+
+    /**
      * <br> Create a new task to moderate
      * <br> Handled inside ModeratorTaskService class
      * <br> Format:

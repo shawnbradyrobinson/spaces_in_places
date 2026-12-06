@@ -19,6 +19,7 @@ public interface ModeratorTaskRepository extends JpaRepository<ModeratorTask, In
     List<ModeratorTask> findByFilterIdAndStatus(int filterId, ModeratorTask.TaskStatus status);
 
 
+
     @Transactional
     void deleteById(int id);
 

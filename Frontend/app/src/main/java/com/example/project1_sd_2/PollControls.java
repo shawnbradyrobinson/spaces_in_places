@@ -16,7 +16,7 @@ import java.util.Map;
 public class PollControls {
     //true = fake data with no server -- false will be once Mar is ready
 
-    public static final boolean SAMPLE_DATA = true;
+    public static final boolean SAMPLE_DATA = false;
 
     public static final String POLL_URL = ApiConfig.BASE_URL + "/pollpins";
 

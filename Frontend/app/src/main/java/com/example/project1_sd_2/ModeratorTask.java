@@ -1,5 +1,8 @@
 package com.example.project1_sd_2;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
 /**
  * This is the front end equivalent to the backend class
  */
@@ -23,6 +26,16 @@ public class ModeratorTask {
         CHAT
     }
 
+    public ModeratorTask(JSONObject task) throws JSONException {
+        taskId = (int) task.get("Id");
+        filterId = (int) task.get("FilterId");
+        type = (ObjectType) task.get("ObjectType");
+        objectId = (int) task.get("ObjectId");
+        timeStamp = task.get("TimeStamp").toString();
+        //commented because our table does not currently support this
+        //reason = task.get("Reason").toString();
+
+    }
     public void setTaskId(int taskId){ this.taskId = taskId; }
     public int getTaskId() { return taskId; }
 

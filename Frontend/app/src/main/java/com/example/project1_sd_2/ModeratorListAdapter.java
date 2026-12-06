@@ -53,6 +53,7 @@ public class ModeratorListAdapter extends RecyclerView.Adapter<ModeratorListAdap
 
         ModeratorTask task = taskList.get(position);
         //TODO: get data and display it on the card
+
         //TODO: onClickListener
     }
 

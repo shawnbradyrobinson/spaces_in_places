@@ -22,6 +22,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 public class ModeratorMenuActivity extends AppCompatActivity {
     private RecyclerView recycler;
@@ -38,6 +39,10 @@ public class ModeratorMenuActivity extends AppCompatActivity {
 
         recycler.setLayoutManager(new LinearLayoutManager(this));
         recycler.setAdapter(recyclerAdapter);
+
+        int filterId = Objects.requireNonNull(getIntent().getExtras()).getInt("filterId");
+
+        requestTasksByFilter(filterId);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -75,5 +80,7 @@ public class ModeratorMenuActivity extends AppCompatActivity {
                     }
                 }
         );
+
+
     }
 }

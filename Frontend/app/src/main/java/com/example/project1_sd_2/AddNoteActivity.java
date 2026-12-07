@@ -257,4 +257,8 @@ public class AddNoteActivity extends AppCompatActivity {
 
         VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(noteRequest);
     }
+    //TODO:
+    //  - add notes to static pins
+    //  - add flag functionality (post a ModeratorTask)
+    //  - add reply functionality
 }

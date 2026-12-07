@@ -19,7 +19,8 @@ public class ModeratorTask {
     //the time the object was reported
     private String timeStamp;
     //the reason for reporting, logged by the user
-    private String reason;
+    //private String reason;
+    //similar situation with the users who posted and reported the note/chat
 
     public enum ObjectType {
         NOTE,
@@ -44,6 +45,11 @@ public class ModeratorTask {
 
     public void setObjectType(ObjectType objectType) { this.type = objectType; }
     public ObjectType getObjectType() {return type;}
+    public static String objTypeAsString(ObjectType type) {
+        if (type == ObjectType.NOTE) return "Note";
+        if (type == ObjectType.CHAT) return "Chat";
+        return "Null object type";
+    }
 
     public void setObjectId(int objectId) {this.objectId = objectId;}
     public int getObjectId() {return objectId;}
@@ -52,7 +58,7 @@ public class ModeratorTask {
     public void setTimeStamp(String timeStamp) {this.timeStamp = timeStamp; }
     public String getTimeStamp() {return timeStamp;}
 
-    public void setReason(String reason) {this.reason = reason;}
-    public String getReason() {return reason;}
+    //public void setReason(String reason) {this.reason = reason;}
+    //public String getReason() {return reason;}
 
 }

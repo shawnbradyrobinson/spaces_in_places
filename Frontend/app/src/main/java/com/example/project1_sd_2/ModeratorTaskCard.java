@@ -38,5 +38,23 @@ public class ModeratorTaskCard extends MaterialCardView {
         reasonForReporting = findViewById(R.id.mod_task_card_reason_text);
     }
 
-    //TODO: setters and getters for views and data
+    //TODO: setters for views and data
+    public void setTaskIdText(int id, ModeratorTask.ObjectType objectType) {
+        taskId.setText(ModeratorTask.objTypeAsString(objectType) + " #" + id);
+    }
+    //we currently don't keep track of the user who posted or reported flagged content
+    public void setUserPostedBy(String user_name){
+        userPostedBy.setText("Posted by: " + user_name);
+    }
+    public void setUserReportedBy(String user_name){
+        userReportedBy.setText("Reported by: " + user_name);
+    }
+
+    public void setTimeStamp(String date_and_time){
+        timeStamp.setText("Received at " + date_and_time);
+    }
+
+    public void setReasonForReporting(String reason){
+        reasonForReporting.setText("Reason For Reporting: " + reason);
+    }
 }

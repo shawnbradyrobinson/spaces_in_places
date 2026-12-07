@@ -81,6 +81,6 @@ public class ModeratorMenuActivity extends AppCompatActivity {
                 }
         );
 
-
+        //TODO: add sort bar and sorting functionality
     }
 }

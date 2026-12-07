@@ -42,10 +42,12 @@
         android:translationY="130dp"
         tools:text="Time Reported: {timeStamp}" />
 
-    <TextView
+    <EditText
         android:id="@+id/mod_task_card_reason_text"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_height="85dp"
+        android:editable="false"
+        android:inputType="text|textMultiLine"
         android:textSize="16sp"
         android:translationX="30dp"
         android:translationY="160dp"

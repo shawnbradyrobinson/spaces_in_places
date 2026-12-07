@@ -38,6 +38,8 @@ public class ModeratorListAdapter extends RecyclerView.Adapter<ModeratorListAdap
             super(itemView);
             taskCard = (ModeratorTaskCard) itemView;
         }
+
+        public ModeratorTaskCard taskCard() { return taskCard; }
     }
 
     @NonNull
@@ -52,9 +54,22 @@ public class ModeratorListAdapter extends RecyclerView.Adapter<ModeratorListAdap
     public void onBindViewHolder(@NonNull ModeratorViewHolder holder, int position) {
 
         ModeratorTask task = taskList.get(position);
-        //TODO: get data and display it on the card
-
-        //TODO: onClickListener
+        ModeratorTaskCard card = holder.taskCard();
+        card.setTaskIdText(task.getTaskId(), task.getObjectType());
+        //card.setUserPostedBy(task.getUserPostedBy());
+        //card.setUserReportedBy(task.getUserReportedBy());
+        card.setTimeStamp(task.getTimeStamp());
+        //card.setReasonForReporting(task.getReason());
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                //TODO: reroute (intent) to the note/chat that was reported,
+                //      showing buttons to ignore (just delete the task) or
+                //      delete (delete the task and the note)
+                //TODO: send notifications to both users detailing that their
+                //      post was flagged or that their report was looked at
+            }
+        });
     }
 
     @Override

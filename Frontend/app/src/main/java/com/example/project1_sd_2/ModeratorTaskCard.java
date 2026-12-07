@@ -38,7 +38,6 @@ public class ModeratorTaskCard extends MaterialCardView {
         reasonForReporting = findViewById(R.id.mod_task_card_reason_text);
     }
 
-    //TODO: setters for views and data
     public void setTaskIdText(int id, ModeratorTask.ObjectType objectType) {
         taskId.setText(ModeratorTask.objTypeAsString(objectType) + " #" + id);
     }

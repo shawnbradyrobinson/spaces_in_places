@@ -57,7 +57,7 @@ public class PhotoController {
      * Get a list of all Photos in the Database
      * @return All Photos in the Database
      */
-    @GetMapping(path = "/photos/all")
+    @GetMapping(path = "/photos")
     public List<Photo> getAllPhotos() { return photoService.getAllPhotos(); }
 
 

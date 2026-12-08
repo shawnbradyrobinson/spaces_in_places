@@ -17,10 +17,11 @@ import org.json.JSONObject;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Base64;
+import android.util.Base64;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+
 
 public class PhotoControls {
     private static final String KEY_ID = "id";
@@ -96,7 +97,7 @@ public class PhotoControls {
 
                     @Override
                     public void onErrorResponse(VolleyError volleyError) {
-                        callback.onError(describe(error));
+                        callback.onError(describe(volleyError));
                     }
                 }){
             @Override

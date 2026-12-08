@@ -114,7 +114,7 @@ public class PhotoLibraryActivity extends AppCompatActivity {
                     return;
                 }
                 if(photos.size() >= MAX_PHOTOS){
-                    Toast.makeText(this, "TOO MANY PHOTOS, YOU PHOTO-MANIAC. TOUCH SOME GRASS.", Toast.LENGTH_SHORT).show();
+                   // Toast.makeText(this, "TOO MANY PHOTOS, YOU PHOTO-MANIAC. TOUCH SOME GRASS.", Toast.LENGTH_SHORT).show();
                     return;
                 }
                 pick_media.launch(new PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build());
@@ -213,7 +213,7 @@ public class PhotoLibraryActivity extends AppCompatActivity {
 
                     @Override
                     public void onError(String message) {
-                        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+                      //  Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
                         restoreStatus();
                     }
                 });
@@ -243,7 +243,7 @@ public class PhotoLibraryActivity extends AppCompatActivity {
                     public void onClick(DialogInterface dialog, int which){
                         deletePhoto(photo_object);
                     }
-                }).setNeutralButton("Black and White". new DialogInterface.OnClickListener(){
+                }).setNeutralButton("Black and White", new DialogInterface.OnClickListener(){
                     @Override
                     public void onClick(DialogInterface dialog, int which){
                         convertToBlackAndWhite(photo_object);
@@ -307,25 +307,31 @@ public class PhotoLibraryActivity extends AppCompatActivity {
         });
     }
 
-    private void replacePhoto(final PhotoObject original, byte[] newJPEG){
-        setBusy(true, "SAVING!!!");
+    private void replacePhoto(final PhotoObject original, byte[] newJPEG) {
+        setBusy(true, "Saving...");
         final android.content.Context appContext = getApplicationContext();
 
         PhotoControls.upload(appContext, userId, newJPEG, new PhotoControls.Callback<Void>() {
             @Override
             public void onSuccess(Void result) {
-                PhotoControls.delete(appContext, original.id, new PhotoControls.Callback<Void>(){
+                PhotoControls.delete(appContext, original.id, new PhotoControls.Callback<Void>() {
                     @Override
-                    public void onSuccess(Void deleted){
+                    public void onSuccess(Void deleted) {
                         loadPhotos();
                     }
 
                     @Override
-                    public void onError(String message){
-                        //saved the new copy but didn't remove the original
+                    public void onError(String message) {
+                        //toast("Saved the new copy, but couldn't remove the original");
                         loadPhotos();
                     }
                 });
+            }
+
+            @Override
+            public void onError(String message) {
+               // toast(message);
+                restoreStatus();
             }
         });
     }
@@ -358,7 +364,7 @@ public class PhotoLibraryActivity extends AppCompatActivity {
                 if (isFinishing()){
                     return;
                 }
-                Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+               // Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
                 restoreStatus();
             }
         });

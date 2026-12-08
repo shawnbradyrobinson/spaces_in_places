@@ -59,8 +59,8 @@ public class PhotoGridAdapter extends RecyclerView.Adapter<PhotoGridAdapter.Hold
     @Override
     public void onBindViewHolder(@NonNull Holder holder, int position){
         final PhotoObject photo_object = photo_objects.get(position);
-        ((ImageView) holder.item_view).setImageBitmap(photo_object.thumbnail);
-        holder.item_view.setOnClickListener(new View.OnClickListener() {
+        ((ImageView) holder.itemView).setImageBitmap(photo_object.thumbnail);
+        holder.itemView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 listener.onPhotoClick(photo_object);

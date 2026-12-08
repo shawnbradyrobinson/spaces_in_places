@@ -86,7 +86,7 @@ public class ImageUtilities {
 
     //SOME HELPER METHODS TO MAKE THIS GO SMOOTHER
     private static InputStream open(ContentResolver resolver, Uri uri) throws IOException {
-        InputStream stream = resolver.openInputStream();
+        InputStream stream = resolver.openInputStream(uri);
         if (stream == null){
             throw new IOException("can't open image");
         }

@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import java.time.LocalDateTime;
 
 import java.util.List;
 import java.util.Set;
@@ -128,13 +129,18 @@ public class RSVPinController {
 
         RSVPin pin = findRSVPinForUpdate(pinId);
 
-        // Make sure the user exists
-        if (!userRepository.existsById(userId)) {
+        // Prevent joining expired RSVP pins
+        if (pin.getExpirationTime() == null ||
+                !pin.getExpirationTime().isAfter(LocalDateTime.now())) {
+
             throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "User not found"
+                    HttpStatus.CONFLICT,
+                    "RSVP pin has expired"
             );
         }
+
+        // Make sure the user exists and is active
+        userRepository.findById(userId);
 
         // Prevent duplicate RSVPs
         if (pin.hasParticipant(userId)) {
@@ -221,6 +227,15 @@ public class RSVPinController {
                                 "RSVP pin not found"
                         )
                 );
+    }
+    // Delete an RSVP pin
+    @DeleteMapping("/{id}")
+    @Transactional
+    public String deleteRSVPin(@PathVariable int id) {
+
+        findRSVPinForUpdate(id);
+
+        return pinController.deletePin(id);
     }
 
     // Helper method that locks the RSVP pin

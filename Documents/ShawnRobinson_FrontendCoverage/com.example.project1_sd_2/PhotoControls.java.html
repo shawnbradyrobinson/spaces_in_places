@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PhotoControls.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.project1_sd_2</a> &gt; <span class="el_source">PhotoControls.java</span></div><h1>PhotoControls.java</h1><pre class="source lang-java linenums">package com.example.project1_sd_2;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+
+import com.android.volley.DefaultRetryPolicy;
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonArrayRequest;
+import com.android.volley.toolbox.StringRequest;
+import com.android.volley.toolbox.Volley;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import android.util.Base64;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+
+
+<span class="nc" id="L26">public class PhotoControls {</span>
+    private static final String KEY_ID = &quot;id&quot;;
+    private static final String KEY_DATA = &quot;Data&quot;;
+    private static final String KEY_USER = &quot;User&quot;;
+
+    private static final String PHOTOS_URL = ApiConfig.BASE_URL + &quot;/photos&quot;;
+    private static final int THUMBNAIL_SIDE = 256;;
+
+    //Looking online, if we increase Volley's timeout, it should be able to upload the whole thing
+    private static final int EXTENDED_TIMEOUT = 20000;
+
+
+    /**
+     *
+     *
+     *
+     * @param &lt;T&gt;
+     */
+    public interface Callback&lt;T&gt;{
+        void onSuccess(T result);
+        void onError(String message);
+    }
+
+
+    //GETS every photo a given user owns (by bytes)
+    public static void list(Context ctx, int userId, final Callback&lt;JSONArray&gt; callback){
+<span class="fc" id="L52">        JsonArrayRequest req = new JsonArrayRequest(</span>
+                PHOTOS_URL + &quot;/users/&quot; + userId,
+<span class="fc" id="L54">                new Response.Listener&lt;JSONArray&gt;() {</span>
+                    @Override
+                    public void onResponse(JSONArray jsonArray) {
+<span class="fc" id="L57">                        callback.onSuccess(jsonArray);</span>
+<span class="fc" id="L58">                    }</span>
+                },
+<span class="fc" id="L60">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+<span class="nc" id="L63">                        callback.onError(describe(volleyError));</span>
+<span class="nc" id="L64">                    }</span>
+                });
+
+<span class="fc" id="L67">                req.setRetryPolicy(new DefaultRetryPolicy(EXTENDED_TIMEOUT, 1, 1f));</span>
+<span class="fc" id="L68">                VolleySingleton.getInstance(ctx.getApplicationContext()).addToRequestQueue(req);</span>
+<span class="fc" id="L69">    }</span>
+
+    //POSTs one JPEG
+    public static void upload(Context ctx, int userId, byte[] JPEG, final Callback&lt;Void&gt; callback){
+        final byte[] bodyBytes;
+        try {
+<span class="fc" id="L75">            JSONObject user = new JSONObject();</span>
+<span class="fc" id="L76">            user.put(&quot;id&quot;, userId);</span>
+<span class="fc" id="L77">            JSONObject body = new JSONObject();</span>
+<span class="fc" id="L78">            body.put(KEY_DATA, Base64.encodeToString(JPEG, Base64.NO_WRAP));</span>
+<span class="fc" id="L79">            body.put(KEY_USER, user);</span>
+<span class="fc" id="L80">            bodyBytes = body.toString().getBytes(StandardCharsets.UTF_8);</span>
+<span class="nc" id="L81">        } catch (JSONException e) {</span>
+<span class="nc" id="L82">            callback.onError(&quot;Couldn't prepare the photo&quot;);</span>
+<span class="nc" id="L83">            return;</span>
+<span class="fc" id="L84">        }</span>
+
+<span class="fc" id="L86">        StringRequest req = new StringRequest(</span>
+                Request.Method.POST,
+                PHOTOS_URL,
+<span class="fc" id="L89">                new Response.Listener&lt;String&gt;(){</span>
+
+                    @Override
+                    public void onResponse(String s) {
+<span class="fc" id="L93">                        callback.onSuccess(null);</span>
+<span class="fc" id="L94">                    }</span>
+                },
+<span class="fc" id="L96">                new Response.ErrorListener(){</span>
+
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+<span class="nc" id="L100">                        callback.onError(describe(volleyError));</span>
+<span class="nc" id="L101">                    }</span>
+<span class="fc" id="L102">                }){</span>
+            @Override
+            public byte[] getBody(){
+<span class="fc" id="L105">                return bodyBytes;</span>
+            }
+
+            @Override
+            public String getBodyContentType(){
+<span class="fc" id="L110">                return &quot;application/json; charset=utf-8&quot;;</span>
+            }
+        };
+        //we have to change our handling of &quot;retries&quot; so that a POST doesn't do the same photo twice
+<span class="fc" id="L114">        req.setRetryPolicy(new DefaultRetryPolicy(EXTENDED_TIMEOUT, 0, 1f));</span>
+<span class="fc" id="L115">        VolleySingleton.getInstance(ctx.getApplicationContext()).addToRequestQueue(req);</span>
+
+<span class="fc" id="L117">    }</span>
+
+    public static void delete(Context ctx, int photoId, final Callback&lt;Void&gt; callback){
+<span class="fc" id="L120">        StringRequest req = new StringRequest(</span>
+                Request.Method.DELETE,
+                PHOTOS_URL + &quot;/&quot; + photoId,
+<span class="fc" id="L123">                new Response.Listener&lt;String&gt;() {</span>
+                    @Override
+                    public void onResponse(String s) {
+<span class="fc" id="L126">                        callback.onSuccess(null);</span>
+<span class="fc" id="L127">                    }</span>
+                },
+<span class="fc" id="L129">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+<span class="nc" id="L132">                        callback.onError(describe(volleyError));</span>
+<span class="nc" id="L133">                    }</span>
+                });
+<span class="fc" id="L135">        VolleySingleton.getInstance(ctx.getApplicationContext()).addToRequestQueue(req);</span>
+<span class="fc" id="L136">    }</span>
+
+    public static List&lt;PhotoObject&gt; parse(JSONArray array){
+<span class="fc" id="L139">        List&lt;PhotoObject&gt; photo_objects = new ArrayList&lt;PhotoObject&gt;();</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        for (int i = 0; i &lt; array.length(); i++){</span>
+<span class="fc" id="L141">            JSONObject json = array.optJSONObject(i);</span>
+<span class="pc bpc" id="L142" title="1 of 2 branches missed.">            if (json == null){</span>
+<span class="nc" id="L143">                continue;</span>
+            }
+<span class="fc" id="L145">            String encoded = json.optString(KEY_DATA, &quot;&quot;);</span>
+<span class="pc bpc" id="L146" title="1 of 2 branches missed.">            if (encoded.isEmpty()){</span>
+<span class="nc" id="L147">                continue;</span>
+            }
+            try {
+<span class="fc" id="L150">                byte[] data = Base64.decode(encoded, Base64.DEFAULT);</span>
+<span class="fc" id="L151">                Bitmap thumbnail = ImageUtilities.decodeBytes(data, THUMBNAIL_SIDE);</span>
+<span class="pc bpc" id="L152" title="1 of 2 branches missed.">                if (thumbnail != null){</span>
+<span class="fc" id="L153">                    photo_objects.add(new PhotoObject(json.optInt(KEY_ID, -1), data, thumbnail));</span>
+                }
+<span class="nc" id="L155">            } catch (IllegalArgumentException e){</span>
+                //
+<span class="fc" id="L157">            }</span>
+        }
+
+        //We'll show the newest first with this Collections.sort
+<span class="fc" id="L161">        Collections.sort(photo_objects, new Comparator&lt;PhotoObject&gt;() {</span>
+            @Override
+            public int compare(PhotoObject a, PhotoObject b) {
+<span class="fc" id="L164">                return Integer.compare(b.id, a.id);</span>
+            }
+        });
+<span class="fc" id="L167">        return photo_objects;</span>
+    }
+
+    //Looked up a resource on what each of these 404s would mean
+    private static String describe(VolleyError error) {
+<span class="nc" id="L172">        int status = -1;</span>
+<span class="nc bnc" id="L173" title="All 2 branches missed.">        if (error.networkResponse != null) {</span>
+<span class="nc" id="L174">            status = error.networkResponse.statusCode;</span>
+        }
+<span class="nc bnc" id="L176" title="All 2 branches missed.">        if (status == 404) {</span>
+<span class="nc" id="L177">            return &quot;Photo not found&quot;;</span>
+<span class="nc bnc" id="L178" title="All 2 branches missed.">        } else if (status == 413) {</span>
+<span class="nc" id="L179">            return &quot;That photo is too large for the server&quot;;</span>
+<span class="nc bnc" id="L180" title="All 2 branches missed.">        } else if (status == 500) {</span>
+<span class="nc" id="L181">            return &quot;Server error (the photo may be too big for the database)&quot;;</span>
+        }
+<span class="nc" id="L183">        return &quot;Request failed (HTTP &quot; + status + &quot;)&quot;;</span>
+    }
+
+
+
+
+
+
+
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

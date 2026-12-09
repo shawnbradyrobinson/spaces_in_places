@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PollControls.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.project1_sd_2</a> &gt; <span class="el_source">PollControls.java</span></div><h1>PollControls.java</h1><pre class="source lang-java linenums">package com.example.project1_sd_2;
+
+import android.content.Context;
+
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.StringRequest;
+
+import org.json.JSONObject;
+
+import java.util.HashMap;
+import java.util.Map;
+
+<span class="nc" id="L16">public class PollControls {</span>
+    //true = fake data with no server -- false will be once Mar is ready
+
+    public static final boolean SAMPLE_DATA = false;
+
+    public static final String POLL_URL = ApiConfig.BASE_URL + &quot;/pollpins&quot;;
+
+    public interface Callback&lt;T&gt;{
+        void onSuccess(T result);
+        void OnError(String message);
+    }
+
+    // ----- REAL DATA STUFF
+    public static void getResults(Context ctx, int pinId, int userId, final Callback&lt;PollResults&gt; callback){
+        if (SAMPLE_DATA){
+            callback.onSuccess(sampleResults(pinId, userId));
+            return;
+        }
+
+<span class="fc" id="L35">        JsonObjectRequest req = new JsonObjectRequest(</span>
+                Request.Method.GET,
+                POLL_URL + &quot;/&quot; + pinId + &quot;/results?userId=&quot; + userId,
+                null,
+<span class="fc" id="L39">                new Response.Listener&lt;JSONObject&gt;() {</span>
+                    @Override
+                    public void onResponse(JSONObject response){
+<span class="fc" id="L42">                        callback.onSuccess(PollResults.fromJson(response));</span>
+<span class="fc" id="L43">                    }</span>
+                },
+<span class="fc" id="L45">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+<span class="fc" id="L48">                        callback.OnError(describe(volleyError));</span>
+<span class="fc" id="L49">                    }</span>
+                });
+<span class="fc" id="L51">        VolleySingleton.getInstance(ctx.getApplicationContext()).addToRequestQueue(req);</span>
+<span class="fc" id="L52">    }</span>
+
+    /**
+     * Send the vote, then re-read the results so the caller gets fresh ones
+     *
+     */
+
+    public static void vote(final Context ctx, final int pinId, final int userId, int optionId, final Callback&lt;PollResults&gt; callback){
+        if (SAMPLE_DATA){
+            applySampleVote(pinId, userId, optionId);
+            callback.onSuccess(sampleResults(pinId, userId));
+            return;
+        }
+
+<span class="fc" id="L66">        StringRequest req = new StringRequest(</span>
+                Request.Method.POST,
+                POLL_URL + &quot;/&quot; + pinId + &quot;/vote/&quot; + userId + &quot;/&quot; + optionId,
+<span class="fc" id="L69">                new Response.Listener&lt;String&gt;(){</span>
+                    @Override
+                    public void onResponse(String response){
+<span class="fc" id="L72">                        getResults(ctx, pinId, userId, callback);</span>
+<span class="fc" id="L73">                    }</span>
+                },
+<span class="fc" id="L75">                new Response.ErrorListener(){</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error){
+<span class="fc" id="L78">                        callback.OnError(describe(error));</span>
+<span class="fc" id="L79">                    }</span>
+<span class="fc" id="L80">                }){</span>
+            @Override
+            public byte[] getBody(){
+<span class="fc" id="L83">                return new byte[0];</span>
+            }
+        };
+<span class="fc" id="L86">        VolleySingleton.getInstance(ctx.getApplicationContext()).addToRequestQueue(req);</span>
+<span class="fc" id="L87">    }</span>
+
+    //adding hours for EDIT PURPOSES
+    public static void extendDuration(Context ctx, int pinId, double hours, final Callback&lt;Void&gt; callback){
+        if(SAMPLE_DATA){
+            callback.onSuccess(null);
+            return;
+        }
+
+<span class="fc" id="L96">        StringRequest req = new StringRequest(</span>
+                Request.Method.PATCH,
+                POLL_URL + &quot;/&quot; + pinId + &quot;/duration/&quot; + hours,
+<span class="fc" id="L99">                new Response.Listener&lt;String&gt;(){</span>
+                    @Override
+                    public void onResponse(String response){
+<span class="fc" id="L102">                        callback.onSuccess(null);</span>
+<span class="fc" id="L103">                    }</span>
+                },
+<span class="fc" id="L105">                new Response.ErrorListener(){</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error){
+<span class="fc" id="L108">                        callback.OnError(describe(error));</span>
+<span class="fc" id="L109">                    }</span>
+<span class="fc" id="L110">                }){</span>
+            @Override
+            public byte[] getBody(){
+<span class="fc" id="L113">                return new byte[0];</span>
+            }
+        };
+<span class="fc" id="L116">        VolleySingleton.getInstance(ctx.getApplicationContext()).addToRequestQueue(req);</span>
+<span class="fc" id="L117">    }</span>
+
+    //in case this has bugs, hopefully this makes it easier to figure otu what they are
+    private static String describe(VolleyError error){
+<span class="fc" id="L121">        int status = -1;</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">        if (error.networkResponse != null){</span>
+<span class="fc" id="L123">            status = error.networkResponse.statusCode;</span>
+        }
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        if (status == 409){</span>
+<span class="fc" id="L126">            return &quot;already voted or poll is closed&quot;;</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">        }else if (status == 403){</span>
+<span class="fc" id="L128">            return &quot;Not allowed&quot;;</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        }else if (status == 404){</span>
+<span class="fc" id="L130">            return &quot;poll not found&quot;;</span>
+        }
+<span class="fc" id="L132">        return &quot;Request failed &quot; + status;</span>
+    }
+
+
+
+
+
+
+    // ---- SAMPLE DATA STUFF
+<span class="fc" id="L141">    private static final String[] SAMPLE_LABELS = {&quot;Pizza&quot;, &quot;Tacos&quot;, &quot;Lasagna&quot;, &quot;Burger&quot;};</span>
+<span class="fc" id="L142">    private static final Map&lt;Integer, int[]&gt; sampleCounts = new HashMap&lt;Integer, int[]&gt;();</span>
+<span class="fc" id="L143">    private static final Map&lt;String, Integer&gt; sampleMyVotes = new HashMap&lt;String, Integer&gt;();</span>
+
+    private static PollResults sampleResults(int pinId, int userId){
+<span class="fc" id="L146">        int[] counts = sampleCounts.get(pinId);</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">        if (counts == null){</span>
+<span class="fc" id="L148">            counts = new int[]{5,3,2,0};</span>
+<span class="fc" id="L149">            sampleCounts.put(pinId, counts);</span>
+        }
+
+<span class="fc" id="L152">        PollResults results = new PollResults(&quot;Sample poll&quot;);</span>
+<span class="fc" id="L153">        int total = 0;</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">        for (int i = 0; i &lt; SAMPLE_LABELS.length; i++){</span>
+<span class="fc" id="L155">            results.optionIds.add(i);</span>
+<span class="fc" id="L156">            results.labels.add(SAMPLE_LABELS[i]);</span>
+<span class="fc" id="L157">            results.votes.add(counts[i]);</span>
+<span class="fc" id="L158">            total += counts[i];</span>
+        }
+<span class="fc" id="L160">        results.totalVotes = total;</span>
+
+<span class="fc" id="L162">        Integer mine = sampleMyVotes.get(pinId + &quot;:&quot; + userId);</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">        if (mine == null){</span>
+<span class="fc" id="L164">            results.myVote = -1;</span>
+        }else{
+<span class="fc" id="L166">            results.myVote = mine;</span>
+        }
+<span class="fc" id="L168">        results.closed = false;</span>
+<span class="fc" id="L169">        return results;</span>
+    }
+
+    private static void applySampleVote(int pinId, int userId, int optionId){
+        //make sure counts exist
+<span class="fc" id="L174">        sampleResults(pinId, userId);</span>
+<span class="fc" id="L175">        String key = pinId + &quot;:&quot; + userId;</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">        if (sampleMyVotes.containsKey(key)){</span>
+<span class="fc" id="L177">            return;</span>
+        }
+<span class="fc" id="L179">        sampleCounts.get(pinId)[optionId]++;</span>
+<span class="fc" id="L180">        sampleMyVotes.put(key, optionId);</span>
+<span class="fc" id="L181">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

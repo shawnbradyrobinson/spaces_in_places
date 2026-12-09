@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ImageUtilities.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.project1_sd_2</a> &gt; <span class="el_source">ImageUtilities.java</span></div><h1>ImageUtilities.java</h1><pre class="source lang-java linenums">package com.example.project1_sd_2;
+
+import static java.nio.channels.FileChannel.open;
+
+import android.content.ContentResolver;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.media.ExifInterface;
+import android.net.Uri;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+
+public class ImageUtilities {
+
+
+    public static final int MAX_SIDE = 800;
+    public static final int JPEG_QUALITY = 75;
+
+
+    private ImageUtilities(){}
+
+    //Read a picked image, fix its rotation and shrinks it so the longest side is at most maxSide. Call off the main thread
+
+    public static Bitmap decodeFromUri(ContentResolver resolver, Uri uri, int maxSide) throws IOException {
+<span class="fc" id="L32">        BitmapFactory.Options bounds = new BitmapFactory.Options();</span>
+<span class="fc" id="L33">        bounds.inJustDecodeBounds = true;</span>
+<span class="fc" id="L34">        InputStream first = open(resolver, uri);</span>
+        try{
+<span class="fc" id="L36">            BitmapFactory.decodeStream(first, null, bounds);</span>
+        } finally {
+<span class="fc" id="L38">            first.close();</span>
+        }
+
+<span class="fc" id="L41">        BitmapFactory.Options options = new BitmapFactory.Options();</span>
+<span class="fc" id="L42">        options.inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight, maxSide);</span>
+        Bitmap decoded;
+<span class="fc" id="L44">        InputStream second = open(resolver, uri);</span>
+        try{
+<span class="fc" id="L46">            decoded = BitmapFactory.decodeStream(second, null, options);</span>
+        } finally {
+<span class="fc" id="L48">            second.close();</span>
+        }
+
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">        if(decoded == null){</span>
+<span class="nc" id="L52">            throw new IOException(&quot;Not an image&quot;);</span>
+        }
+
+<span class="fc" id="L55">        return scaleAndRotate(decoded, maxSide, readRotation(resolver, uri));</span>
+
+    }
+
+    public static Bitmap decodeBytes(byte[] data, int targetSide){
+<span class="fc" id="L60">        BitmapFactory.Options bounds = new BitmapFactory.Options();</span>
+<span class="fc" id="L61">        bounds.inJustDecodeBounds = true;</span>
+<span class="fc" id="L62">        BitmapFactory.decodeByteArray(data, 0, data.length, bounds);</span>
+
+<span class="fc" id="L64">        BitmapFactory.Options options = new BitmapFactory.Options();</span>
+<span class="fc" id="L65">        options.inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight, targetSide);</span>
+<span class="fc" id="L66">        return BitmapFactory.decodeByteArray(data, 0, data.length, options);</span>
+
+    }
+
+    public static byte[] toJPEG(Bitmap bitmap){
+<span class="fc" id="L71">        ByteArrayOutputStream out = new ByteArrayOutputStream();</span>
+<span class="fc" id="L72">        bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out);</span>
+<span class="fc" id="L73">        return out.toByteArray();</span>
+    }
+
+    public static Bitmap toGRAYSCALE(Bitmap source){
+<span class="fc" id="L77">        Bitmap result = Bitmap.createBitmap(source.getWidth(), source.getHeight(), Bitmap.Config.ARGB_8888);</span>
+<span class="fc" id="L78">        Canvas canvas = new Canvas(result);</span>
+<span class="fc" id="L79">        Paint paint = new Paint();</span>
+<span class="fc" id="L80">        ColorMatrix matrix = new ColorMatrix();</span>
+<span class="fc" id="L81">        matrix.setSaturation(0f);</span>
+<span class="fc" id="L82">        paint.setColorFilter(new ColorMatrixColorFilter(matrix));</span>
+<span class="fc" id="L83">        canvas.drawBitmap(source, 0,0, paint);</span>
+<span class="fc" id="L84">        return result;</span>
+    }
+
+    //SOME HELPER METHODS TO MAKE THIS GO SMOOTHER
+    private static InputStream open(ContentResolver resolver, Uri uri) throws IOException {
+<span class="fc" id="L89">        InputStream stream = resolver.openInputStream(uri);</span>
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">        if (stream == null){</span>
+<span class="nc" id="L91">            throw new IOException(&quot;can't open image&quot;);</span>
+        }
+<span class="fc" id="L93">        return stream;</span>
+    }
+
+
+    private static int sampleSizeFor(int width, int height, int targetSide){
+<span class="fc" id="L98">        int longest = Math.max(width, height);</span>
+<span class="fc" id="L99">        int sample = 1;</span>
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">        while (longest / (sample * 2) &gt;= targetSide){</span>
+<span class="nc" id="L101">            sample *= 2;</span>
+        }
+<span class="fc" id="L103">        return sample;</span>
+    }
+
+    private static int readRotation(ContentResolver resolver, Uri uri){
+<span class="fc" id="L107">        InputStream stream = null;</span>
+        try{
+<span class="fc" id="L109">            stream = open(resolver, uri);</span>
+<span class="fc" id="L110">            ExifInterface exif = new ExifInterface(stream);</span>
+<span class="fc" id="L111">            int orientation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);</span>
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">            if (orientation == ExifInterface.ORIENTATION_ROTATE_90){</span>
+<span class="nc" id="L113">                return 90;</span>
+<span class="pc bpc" id="L114" title="1 of 2 branches missed.">            }else if (orientation == ExifInterface.ORIENTATION_ROTATE_180){</span>
+<span class="nc" id="L115">                return 180;</span>
+<span class="pc bpc" id="L116" title="1 of 2 branches missed.">            }else if (orientation == ExifInterface.ORIENTATION_ROTATE_270){</span>
+<span class="nc" id="L117">                return 270;</span>
+            }
+<span class="fc" id="L119">            return 0;</span>
+<span class="nc" id="L120">        }catch (IOException e){</span>
+<span class="nc" id="L121">            return 0;</span>
+        } finally {
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">            if (stream != null){</span>
+                try {
+<span class="fc" id="L125">                    stream.close();</span>
+<span class="nc" id="L126">                } catch (IOException ignored){</span>
+
+<span class="fc" id="L128">                }</span>
+            }
+        }
+    }
+
+    private static Bitmap scaleAndRotate(Bitmap source, int maxSide, int rotationDegrees){
+<span class="fc" id="L134">        int longest = Math.max(source.getWidth(), source.getHeight());</span>
+<span class="fc" id="L135">        float scale = 1f;</span>
+
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">        if (longest &gt; maxSide){</span>
+<span class="nc" id="L138">            scale = (float) maxSide / longest;</span>
+        }
+
+<span class="pc bpc" id="L141" title="2 of 4 branches missed.">        if (scale == 1f &amp;&amp; rotationDegrees == 0){</span>
+<span class="fc" id="L142">            return source;</span>
+        }
+
+<span class="nc" id="L145">        Matrix matrix = new Matrix();</span>
+<span class="nc" id="L146">        matrix.postScale(scale, scale);</span>
+<span class="nc" id="L147">        matrix.postRotate(rotationDegrees);</span>
+<span class="nc" id="L148">        Bitmap result = Bitmap.createBitmap(source, 0, 0, source.getWidth(), source.getHeight(), matrix, true);</span>
+<span class="nc bnc" id="L149" title="All 2 branches missed.">        if (result != source){</span>
+<span class="nc" id="L150">            source.recycle();</span>
+        }
+<span class="nc" id="L152">        return result;</span>
+
+    }
+
+
+
+
+
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

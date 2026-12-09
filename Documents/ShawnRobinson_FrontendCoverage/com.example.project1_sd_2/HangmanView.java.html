@@ -10,8 +10,8 @@ import android.view.View;
 import com.google.android.material.color.MaterialColors;
 
 public class HangmanView extends View {
-<span class="nc" id="L13">    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);</span>
-<span class="nc" id="L14">    private int wrong_count = 0;</span>
+<span class="pc" id="L13">    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);</span>
+<span class="pc" id="L14">    private int wrong_count = 0;</span>
 
     public HangmanView(Context context) {
 <span class="nc" id="L17">        super(context);</span>
@@ -19,55 +19,55 @@ public class HangmanView extends View {
 <span class="nc" id="L19">    }</span>
 
     public HangmanView(Context context, AttributeSet attributes){
-<span class="nc" id="L22">        super(context, attributes);</span>
-<span class="nc" id="L23">        init(context);</span>
-<span class="nc" id="L24">    }</span>
+<span class="fc" id="L22">        super(context, attributes);</span>
+<span class="fc" id="L23">        init(context);</span>
+<span class="fc" id="L24">    }</span>
 
     private void init(Context context){
-<span class="nc" id="L27">        paint.setStyle(Paint.Style.STROKE);</span>
-<span class="nc" id="L28">        paint.setStrokeCap(Paint.Cap.ROUND);</span>
-<span class="nc" id="L29">        paint.setColor(MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, Color.BLACK));</span>
-<span class="nc" id="L30">    }</span>
+<span class="fc" id="L27">        paint.setStyle(Paint.Style.STROKE);</span>
+<span class="fc" id="L28">        paint.setStrokeCap(Paint.Cap.ROUND);</span>
+<span class="fc" id="L29">        paint.setColor(MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, Color.BLACK));</span>
+<span class="fc" id="L30">    }</span>
 
     public void setWrongCount(int count){
-<span class="nc" id="L33">        wrong_count = count;</span>
-<span class="nc" id="L34">        invalidate();</span>
-<span class="nc" id="L35">    }</span>
+<span class="fc" id="L33">        wrong_count = count;</span>
+<span class="fc" id="L34">        invalidate();</span>
+<span class="fc" id="L35">    }</span>
 
     @Override
     protected void onDraw(Canvas canvas){
-<span class="nc" id="L39">        super.onDraw(canvas);</span>
-<span class="nc" id="L40">        float w = getWidth();</span>
-<span class="nc" id="L41">        float h = getHeight();</span>
-<span class="nc" id="L42">        paint.setStrokeWidth(Math.max(4f, h * 0.02f));</span>
+<span class="fc" id="L39">        super.onDraw(canvas);</span>
+<span class="fc" id="L40">        float w = getWidth();</span>
+<span class="fc" id="L41">        float h = getHeight();</span>
+<span class="fc" id="L42">        paint.setStrokeWidth(Math.max(4f, h * 0.02f));</span>
 
         //I looked up what all the numbers would need to be for each of these shapes - Shawn
         //Gallows always gets drawn
-<span class="nc" id="L46">        canvas.drawLine(0.10f * w, 0.95f * h, 0.50f * w, 0.95f * h, paint);   // base</span>
-<span class="nc" id="L47">        canvas.drawLine(0.30f * w, 0.95f * h, 0.30f * w, 0.05f * h, paint);   // pole</span>
-<span class="nc" id="L48">        canvas.drawLine(0.30f * w, 0.05f * h, 0.70f * w, 0.05f * h, paint);   // beam</span>
-<span class="nc" id="L49">        canvas.drawLine(0.70f * w, 0.05f * h, 0.70f * w, 0.14f * h, paint);   // rope</span>
+<span class="fc" id="L46">        canvas.drawLine(0.10f * w, 0.95f * h, 0.50f * w, 0.95f * h, paint);   // base</span>
+<span class="fc" id="L47">        canvas.drawLine(0.30f * w, 0.95f * h, 0.30f * w, 0.05f * h, paint);   // pole</span>
+<span class="fc" id="L48">        canvas.drawLine(0.30f * w, 0.05f * h, 0.70f * w, 0.05f * h, paint);   // beam</span>
+<span class="fc" id="L49">        canvas.drawLine(0.70f * w, 0.05f * h, 0.70f * w, 0.14f * h, paint);   // rope</span>
 
-<span class="nc bnc" id="L51" title="All 2 branches missed.">        if (wrong_count &gt;= 1) {</span>
-<span class="nc" id="L52">            canvas.drawCircle(0.70f * w, 0.20f * h, 0.06f * h, paint);                       // head</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (wrong_count &gt;= 1) {</span>
+<span class="fc" id="L52">            canvas.drawCircle(0.70f * w, 0.20f * h, 0.06f * h, paint);                       // head</span>
         }
-<span class="nc bnc" id="L54" title="All 2 branches missed.">        if (wrong_count &gt;= 2) {</span>
-<span class="nc" id="L55">            canvas.drawLine(0.70f * w, 0.26f * h, 0.70f * w, 0.55f * h, paint);              // body</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (wrong_count &gt;= 2) {</span>
+<span class="fc" id="L55">            canvas.drawLine(0.70f * w, 0.26f * h, 0.70f * w, 0.55f * h, paint);              // body</span>
         }
-<span class="nc bnc" id="L57" title="All 2 branches missed.">        if (wrong_count &gt;= 3) {</span>
-<span class="nc" id="L58">            canvas.drawLine(0.70f * w, 0.33f * h, 0.60f * w, 0.45f * h, paint);              // left arm</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (wrong_count &gt;= 3) {</span>
+<span class="fc" id="L58">            canvas.drawLine(0.70f * w, 0.33f * h, 0.60f * w, 0.45f * h, paint);              // left arm</span>
         }
-<span class="nc bnc" id="L60" title="All 2 branches missed.">        if (wrong_count &gt;= 4) {</span>
-<span class="nc" id="L61">            canvas.drawLine(0.70f * w, 0.33f * h, 0.80f * w, 0.45f * h, paint);              // right arm</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (wrong_count &gt;= 4) {</span>
+<span class="fc" id="L61">            canvas.drawLine(0.70f * w, 0.33f * h, 0.80f * w, 0.45f * h, paint);              // right arm</span>
         }
-<span class="nc bnc" id="L63" title="All 2 branches missed.">        if (wrong_count &gt;= 5) {</span>
-<span class="nc" id="L64">            canvas.drawLine(0.70f * w, 0.55f * h, 0.60f * w, 0.78f * h, paint);              // left leg</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (wrong_count &gt;= 5) {</span>
+<span class="fc" id="L64">            canvas.drawLine(0.70f * w, 0.55f * h, 0.60f * w, 0.78f * h, paint);              // left leg</span>
         }
-<span class="nc bnc" id="L66" title="All 2 branches missed.">        if (wrong_count &gt;= 6) {</span>
-<span class="nc" id="L67">            canvas.drawLine(0.70f * w, 0.55f * h, 0.80f * w, 0.78f * h, paint);              // right leg</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (wrong_count &gt;= 6) {</span>
+<span class="fc" id="L67">            canvas.drawLine(0.70f * w, 0.55f * h, 0.80f * w, 0.78f * h, paint);              // right leg</span>
         }
 
-<span class="nc" id="L70">    }</span>
+<span class="fc" id="L70">    }</span>
 
 
 }

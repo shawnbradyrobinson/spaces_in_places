@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CreateRsvpinDialogFragment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.project1_sd_2</a> &gt; <span class="el_source">CreateRsvpinDialogFragment.java</span></div><h1>CreateRsvpinDialogFragment.java</h1><pre class="source lang-java linenums">package com.example.project1_sd_2;
+
+import android.content.Context;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.EditText;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.Volley;
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
+
+public class CreateRsvpinDialogFragment extends BottomSheetDialogFragment {
+    private static final String KEY_MAX = &quot;maxParticipants&quot;;
+    private static final int DEFAULT_FILTER_ID = 3; //social
+
+    private static final String ARG_LAT = &quot;lat&quot;;
+
+    private static final String ARG_LONG = &quot;long&quot;;
+    private static final String ARG_USERID = &quot;user_id&quot;;
+
+<span class="fc" id="L36">    private final String URL_JSON_OBJECT = ApiConfig.BASE_URL + &quot;/rsvpins&quot;;</span>
+
+    private AddPinDialogFragment.OnPinSaveListener listener;
+
+    private double mLat;
+    private double mLong;
+    private int mUserId;
+
+<span class="fc" id="L44">    public CreateRsvpinDialogFragment(){}</span>
+
+    public void setOnRsvpinSaveListener(AddPinDialogFragment.OnPinSaveListener listener){
+<span class="fc" id="L47">        this.listener = listener;</span>
+<span class="fc" id="L48">    }</span>
+
+    public static CreateRsvpinDialogFragment newInstance(double lat, double lng, int user_id){
+<span class="fc" id="L51">        CreateRsvpinDialogFragment fragment = new CreateRsvpinDialogFragment();</span>
+<span class="fc" id="L52">        Bundle args = new Bundle();</span>
+<span class="fc" id="L53">        args.putDouble(ARG_LAT, lat);</span>
+<span class="fc" id="L54">        args.putDouble(ARG_LONG, lng);</span>
+<span class="fc" id="L55">        args.putInt(ARG_USERID, user_id);</span>
+<span class="fc" id="L56">        fragment.setArguments(args);</span>
+<span class="fc" id="L57">        return fragment;</span>
+    }
+
+    @Override
+    public void onAttach(@NonNull Context context){
+<span class="fc" id="L62">        super.onAttach(context);</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">        if (context instanceof AddPinDialogFragment.OnPinSaveListener){</span>
+<span class="fc" id="L64">            listener = (AddPinDialogFragment.OnPinSaveListener) context;</span>
+        }
+<span class="fc" id="L66">    }</span>
+
+    @Override
+    public void onCreate(Bundle savedInstanceState){
+<span class="fc" id="L70">        super.onCreate(savedInstanceState);</span>
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">        if(getArguments() != null){</span>
+<span class="fc" id="L72">            mLat = getArguments().getDouble(ARG_LAT);</span>
+<span class="fc" id="L73">            mLong = getArguments().getDouble(ARG_LONG);</span>
+<span class="fc" id="L74">            mUserId = getArguments().getInt(ARG_USERID);</span>
+        }
+<span class="fc" id="L76">    }</span>
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState){
+<span class="fc" id="L80">        return inflater.inflate(R.layout.fragment_create_rsvpin_dialog, container, false);</span>
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState){
+<span class="fc" id="L85">        super.onViewCreated(view, savedInstanceState);</span>
+
+<span class="fc" id="L87">        final EditText title_field = view.findViewById(R.id.create_rsvp_title);</span>
+<span class="fc" id="L88">        final EditText description_field = view.findViewById(R.id.create_rsvp_description);</span>
+<span class="fc" id="L89">        final EditText max_field = view.findViewById(R.id.create_rsvp_max);</span>
+<span class="fc" id="L90">        Button cancelButton = view.findViewById(R.id.create_rsvp_cancel_button);</span>
+<span class="fc" id="L91">        final Button createButton = view.findViewById(R.id.create_rsvp_create_button);</span>
+
+<span class="fc" id="L93">        cancelButton.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="fc" id="L96">                dismiss();</span>
+<span class="fc" id="L97">            }</span>
+        });
+
+
+<span class="fc" id="L101">        createButton.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="fc" id="L104">                final String title = title_field.getText().toString().trim();</span>
+<span class="fc" id="L105">                String description = description_field.getText().toString().trim();</span>
+
+<span class="fc bfc" id="L107" title="All 2 branches covered.">                if (title.isEmpty()){</span>
+<span class="fc" id="L108">                    return;</span>
+                }
+
+                int maxSpots;
+
+                try{
+<span class="fc" id="L114">                    maxSpots = Integer.parseInt(max_field.getText().toString().trim());</span>
+<span class="fc" id="L115">                } catch(NumberFormatException e) {</span>
+<span class="fc" id="L116">                    maxSpots = 0;</span>
+<span class="fc" id="L117">                }</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">                if(maxSpots &lt; 1){</span>
+<span class="fc" id="L119">                    return ;</span>
+                }
+
+<span class="fc" id="L122">                JSONObject body = new JSONObject();</span>
+                try {
+<span class="fc" id="L124">                    JSONObject user_body = new JSONObject();</span>
+<span class="fc" id="L125">                    user_body.put(&quot;id&quot;, mUserId);</span>
+<span class="fc" id="L126">                    JSONObject  note_body = new JSONObject();</span>
+<span class="fc" id="L127">                    note_body.put(&quot;note&quot;, description);</span>
+<span class="fc" id="L128">                    note_body.put(&quot;user&quot;, user_body);</span>
+
+<span class="fc" id="L130">                    body.put(&quot;PinName&quot;, title);</span>
+<span class="fc" id="L131">                    body.put(&quot;Pin_Long&quot;, mLong);</span>
+<span class="fc" id="L132">                    body.put(&quot;Pin_Lat&quot;, mLat);</span>
+<span class="fc" id="L133">                    body.put(&quot;Duration&quot;, 100.0);</span>
+<span class="fc" id="L134">                    body.put(&quot;FilterId&quot;, DEFAULT_FILTER_ID);</span>
+<span class="fc" id="L135">                    body.put(&quot;Note&quot;, note_body);</span>
+<span class="fc" id="L136">                    body.put(KEY_MAX, maxSpots);</span>
+<span class="nc" id="L137">                } catch (JSONException e){</span>
+<span class="nc" id="L138">                    Log.e(&quot;RSVP PIN REQ&quot;, e.toString());</span>
+<span class="nc" id="L139">                    return;</span>
+<span class="fc" id="L140">                }</span>
+
+<span class="fc" id="L142">                createButton.setEnabled(false);</span>
+<span class="fc" id="L143">                createRsvpinRequest(body, title, createButton);</span>
+
+
+<span class="fc" id="L146">            }</span>
+        });
+
+<span class="fc" id="L149">    }</span>
+
+    private void createRsvpinRequest(JSONObject body, final String title, final Button createButton){
+<span class="fc" id="L152">        Log.d(&quot;RSVP PIN REQ&quot;, body.toString());</span>
+
+<span class="fc" id="L154">        JsonObjectRequest req = new JsonObjectRequest(</span>
+                Request.Method.POST,
+                URL_JSON_OBJECT,
+                body,
+<span class="fc" id="L158">                new Response.Listener&lt;JSONObject&gt;() {</span>
+                    @Override
+                    public void onResponse(JSONObject response) {
+<span class="fc" id="L161">                        Log.d(&quot;RSVP pin post worked&quot;, response.toString());</span>
+<span class="pc bpc" id="L162" title="1 of 2 branches missed.">                        if (listener != null) {</span>
+<span class="fc" id="L163">                            listener.onPinSave(title, mLat, mLong);</span>
+                        }
+<span class="fc" id="L165">                        dismissAllowingStateLoss();</span>
+<span class="fc" id="L166">                    }</span>
+                },
+<span class="fc" id="L168">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+<span class="nc" id="L171">                        int status = -1;</span>
+<span class="nc" id="L172">                        String responseBody = &quot;&quot;;</span>
+<span class="nc bnc" id="L173" title="All 2 branches missed.">                        if (volleyError.networkResponse != null){</span>
+<span class="nc" id="L174">                            status = volleyError.networkResponse.statusCode;</span>
+<span class="nc bnc" id="L175" title="All 2 branches missed.">                            if (volleyError.networkResponse.data != null){</span>
+<span class="nc" id="L176">                                responseBody = new String(volleyError.networkResponse.data, StandardCharsets.UTF_8);</span>
+                            }
+                        }
+<span class="nc" id="L179">                        Log.e(&quot;RSVP pin POST&quot;, &quot;status=&quot; + status + &quot;body=&quot; + responseBody);</span>
+<span class="nc" id="L180">                        createButton.setEnabled(true);</span>
+<span class="nc bnc" id="L181" title="All 2 branches missed.">                        if (isAdded()){</span>
+                            //
+                        }
+
+<span class="nc" id="L185">                    }</span>
+                });
+
+<span class="fc" id="L188">            VolleySingleton.getInstance(requireContext().getApplicationContext()).addToRequestQueue(req);</span>
+<span class="fc" id="L189">    }</span>
+
+    @Override
+    public void onDetach(){
+<span class="fc" id="L193">        super.onDetach();</span>
+<span class="fc" id="L194">        listener = null;</span>
+<span class="fc" id="L195">    }</span>
+
+    @Override
+    public void onResume(){
+<span class="fc" id="L199">        super.onResume();</span>
+<span class="fc" id="L200">        int width = (int) (getResources().getDisplayMetrics().widthPixels * .95);</span>
+<span class="pc bpc" id="L201" title="2 of 4 branches missed.">        if (getDialog() != null &amp;&amp; getDialog().getWindow() != null){</span>
+<span class="fc" id="L202">            getDialog().getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);</span>
+        }
+<span class="fc" id="L204">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

@@ -417,8 +417,8 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
                 }else{
                     //COLLAPSING
                     filterOptions.animate().alpha(0f).setDuration(150).withEndAction(() -> {
-                                filterOptions.setVisibility(View.GONE);
-                            }).start();
+                        filterOptions.setVisibility(View.GONE);
+                    }).start();
                     filterToggleButton.setText("Filters v");
                 }
             }
@@ -544,6 +544,11 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
         //loadPins();
 
+        //After a pin is edited (rename / extend), reload the pins so the markers carry the new data
+        getSupportFragmentManager().setFragmentResultListener(
+                EditPinDialogFragment.RESULT_KEY, this,
+                (requestKey, bundle) -> loadPins());
+
     }
 
     /**
@@ -647,8 +652,8 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
             m.setIcon(pollPinIcon);
             m.setInfoWindow(new PollPinInfoWindow(main_map, currentUserId));
         }else if(isRsvpin(pinJsonObject)){
-          m.setIcon(rsvPinIcon);
-          m.setInfoWindow(new RsvpinInfoWindow(main_map, currentUserId));
+            m.setIcon(rsvPinIcon);
+            m.setInfoWindow(new RsvpinInfoWindow(main_map, currentUserId));
         } else if(isGamePin(pinJsonObject)){
             m.setIcon(gamePinIcon);
             m.setInfoWindow( new GamePinInfoWindow(main_map, currentUserId));
@@ -663,7 +668,7 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
 
         //adding our custom pop up window stuff (edit button, delete button)
-       // m.setInfoWindow(new StaticPinInfoWindow(main_map));
+        // m.setInfoWindow(new StaticPinInfoWindow(main_map));
         int pin_id = pinJsonObject.optInt("id", -1);
         int filter_id = pinJsonObject.optInt("FilterId", 5000);
         //m.setRelatedObject(pin_id);

@@ -9,6 +9,7 @@ import android.widget.TextView;
 import androidx.fragment.app.FragmentActivity;
 
 import com.android.volley.Request;
+import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.StringRequest;
 
 import org.json.JSONObject;
@@ -51,6 +52,35 @@ public class StaticPinInfoWindow extends InfoWindow {
         static_pin_description_field.setText((pin.optString("PinDescription", "does this change?")));
         static_pin_subfilter_field.setText((pin.optString("subFilterId", "#fallback")));
 
+        JSONObject note = pin.optJSONObject("Note");
+        String description = (note != null) ? note.optString("note", "") : "";
+        static_pin_description_field.setText(description.isEmpty() ? "No description" : description);
+
+// Base filter name comes from the FilterId; the subfilter name needs a lookup
+        final String baseName = baseFilterName(pin.optInt("FilterId", -1));
+        static_pin_subfilter_field.setText(baseName);
+
+        final int subFilterId = pin.optInt("subFilterId", -1);
+        if (subFilterId != -1) {
+            String url = ApiConfig.BASE_URL + "/subFilter/all";
+            JsonArrayRequest req = new JsonArrayRequest(url,
+                    response -> {
+                        for (int i = 0; i < response.length(); i++) {
+                            JSONObject sub = response.optJSONObject(i);
+                            if (sub != null && sub.optInt("id", -1) == subFilterId) {
+                                static_pin_subfilter_field.setText(baseName + " > " + sub.optString("name", ""));
+                                break;
+                            }
+                        }
+                    },
+                    error -> Log.e("StaticPin", "subfilter lookup failed: " + error));
+            VolleySingleton.getInstance(getMapView().getContext().getApplicationContext())
+                    .addToRequestQueue(req);
+        }
+
+
+
+
         edit_icon.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -61,7 +91,8 @@ public class StaticPinInfoWindow extends InfoWindow {
 
                 if (ctx instanceof FragmentActivity && pinId != -1){
                     FragmentActivity activity = (FragmentActivity) ctx;
-                    EditPinDialogFragment edit_fragment = EditPinDialogFragment.newInstance(pinId);
+                    EditPinDialogFragment edit_fragment = EditPinDialogFragment.newInstance(
+                            pinId, pin.optString("PinName", ""), true);
 
                     edit_fragment.show(activity.getSupportFragmentManager(), "EditPinDialogFragment");
                 }
@@ -69,6 +100,10 @@ public class StaticPinInfoWindow extends InfoWindow {
                 close();
             }
         });
+
+
+
+
 
 
         delete_icon.setOnClickListener(new View.OnClickListener() {
@@ -106,5 +141,15 @@ public class StaticPinInfoWindow extends InfoWindow {
     @Override
     public void onClose() {
 
+    }
+
+    private String baseFilterName(int filterId) {
+        switch (filterId) {
+            case 1: return "Sports";
+            case 2: return "School";
+            case 3: return "Hobbies";
+            case 4: return "Social";
+            default: return "";
+        }
     }
 }

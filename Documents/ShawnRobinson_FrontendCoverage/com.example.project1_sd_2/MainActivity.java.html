@@ -38,19 +38,19 @@ import org.osmdroid.config.Configuration;
 <span class="fc" id="L38">        Button login_button = findViewById(R.id.login_button);</span>
 <span class="fc" id="L39">        Button signup_button = findViewById(R.id.signup_button);</span>
 
-        //Temporary Buttons to access deeper features that aren't fully implemented in the user experience
-<span class="fc" id="L42">        Button admin_button = findViewById(R.id.admin_button);</span>
-<span class="fc" id="L43">        Button map_button = findViewById(R.id.map_activity);</span>
-<span class="fc" id="L44">        Button notes_button = findViewById(R.id.notes_button);</span>
-<span class="fc" id="L45">        Button websocket_chat = findViewById(R.id.websocket_chat);</span>
+//        //Temporary Buttons to access deeper features that aren't fully implemented in the user experience
+//        Button admin_button = findViewById(R.id.admin_button);
+//        Button map_button = findViewById(R.id.map_activity);
+//        Button notes_button = findViewById(R.id.notes_button);
+//        Button websocket_chat = findViewById(R.id.websocket_chat);
 
 
         //Intents set up screen to screen navigation
 <span class="fc" id="L49">        Intent goToLogIn = new Intent(MainActivity.this, LogInActivity.class);</span>
 <span class="fc" id="L50">        Intent goToSignUp = new Intent(MainActivity.this, SignUpActivity.class);</span>
-<span class="fc" id="L51">        Intent goToNotes = new Intent(MainActivity.this, AddNoteActivity.class);</span>
-<span class="fc" id="L52">        Intent goToAdmin = new Intent(MainActivity.this, AdminActivity.class);</span>
-<span class="fc" id="L53">        Intent goToMap = new Intent(MainActivity.this, MapActivity.class);</span>
+//        Intent goToNotes = new Intent(MainActivity.this, AddNoteActivity.class);
+//        Intent goToAdmin = new Intent(MainActivity.this, AdminActivity.class);
+//        Intent goToMap = new Intent(MainActivity.this, MapActivity.class);
 
 
         //Button Listeners describe what should happen when that button is clicked
@@ -69,28 +69,28 @@ import org.osmdroid.config.Configuration;
 <span class="nc" id="L69">            }</span>
         });
 
-<span class="fc" id="L72">        notes_button.setOnClickListener(new View.OnClickListener() {</span>
-            @Override
-            public void onClick(View v) {
-<span class="nc" id="L75">                startActivity(goToNotes);</span>
-<span class="nc" id="L76">            }</span>
-        });
-
-
-<span class="fc" id="L80">        admin_button.setOnClickListener(new View.OnClickListener() {</span>
-            @Override
-            public void onClick(View v) {
-<span class="nc" id="L83">                startActivity(goToAdmin);</span>
-<span class="nc" id="L84">            }</span>
-        });
-
-
-<span class="fc" id="L88">        map_button.setOnClickListener(new View.OnClickListener() {</span>
-            @Override
-            public void onClick(View v) {
-<span class="nc" id="L91">                startActivity(goToMap);</span>
-<span class="nc" id="L92">            }</span>
-        });
+//        notes_button.setOnClickListener(new View.OnClickListener() {
+//            @Override
+//            public void onClick(View v) {
+//                startActivity(goToNotes);
+//            }
+//        });
+//
+//
+//        admin_button.setOnClickListener(new View.OnClickListener() {
+//            @Override
+//            public void onClick(View v) {
+//                startActivity(goToAdmin);
+//            }
+//        });
+//
+//
+//        map_button.setOnClickListener(new View.OnClickListener() {
+//            @Override
+//            public void onClick(View v) {
+//                startActivity(goToMap);
+//            }
+//        });
 
         //getWindow().setStatusBarColor(Color.TRANSPARENT);
 

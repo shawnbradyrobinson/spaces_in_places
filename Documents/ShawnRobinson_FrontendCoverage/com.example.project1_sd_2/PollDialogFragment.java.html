@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PollDialogFragment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.project1_sd_2</a> &gt; <span class="el_source">PollDialogFragment.java</span></div><h1>PollDialogFragment.java</h1><pre class="source lang-java linenums">package com.example.project1_sd_2;
+
+import android.graphics.Typeface;
+import android.os.Bundle;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+
+/**
+ * A simple {@link Fragment} subclass.
+ * Use the {@link PollDialogFragment#newInstance} factory method to
+ * create an instance of this fragment.
+ */
+public class PollDialogFragment extends BottomSheetDialogFragment {
+
+    private static final String ARG_PIN_ID = &quot;pin_id&quot;;
+    private static final String ARG_USER_ID = &quot;user_id&quot;;
+    private static final String ARG_AUTHOR = &quot;is_author&quot;;
+    private static final String ARG_QUESTION = &quot;question&quot;;
+
+    private int pinId;
+    private int userId;
+    private boolean isAuthor;
+    private String question;
+
+    private TextView statusView;
+    private LinearLayout container;
+
+
+
+
+
+
+
+    // TODO: Rename parameter arguments, choose names that match
+    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
+    private static final String ARG_PARAM1 = &quot;param1&quot;;
+    private static final String ARG_PARAM2 = &quot;param2&quot;;
+
+    // TODO: Rename and change types of parameters
+    private String mParam1;
+    private String mParam2;
+
+<span class="fc" id="L55">    public PollDialogFragment() {</span>
+        // Required empty public constructor
+<span class="fc" id="L57">    }</span>
+
+    /**
+     * Use this factory method to create a new instance of
+     * this fragment using the provided parameters.
+     *
+     * @param param1 Parameter 1.
+     * @param param2 Parameter 2.
+     * @return A new instance of fragment PollDialogFragment.
+     */
+    // TODO: Rename and change types and number of parameters
+    public static PollDialogFragment newInstance(int pinId, int userId, boolean isAuthor, String question) {
+<span class="fc" id="L69">        PollDialogFragment fragment = new PollDialogFragment();</span>
+<span class="fc" id="L70">        Bundle args = new Bundle();</span>
+<span class="fc" id="L71">        args.putInt(ARG_PIN_ID, pinId);</span>
+<span class="fc" id="L72">        args.putInt(ARG_USER_ID, userId);</span>
+<span class="fc" id="L73">        args.putBoolean(ARG_AUTHOR, isAuthor);</span>
+<span class="fc" id="L74">        args.putString(ARG_QUESTION, question);</span>
+<span class="fc" id="L75">        fragment.setArguments(args);</span>
+<span class="fc" id="L76">        return fragment;</span>
+    }
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+<span class="fc" id="L81">        super.onCreate(savedInstanceState);</span>
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">        if (getArguments() != null) {</span>
+<span class="fc" id="L83">            pinId = getArguments().getInt(ARG_PIN_ID);</span>
+<span class="fc" id="L84">            userId = getArguments().getInt(ARG_USER_ID);</span>
+<span class="fc" id="L85">            isAuthor = getArguments().getBoolean(ARG_AUTHOR);</span>
+<span class="fc" id="L86">            question = getArguments().getString(ARG_QUESTION, &quot;&quot;);</span>
+        }
+<span class="fc" id="L88">    }</span>
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
+        // Inflate the layout for this fragment
+<span class="fc" id="L94">        return inflater.inflate(R.layout.fragment_poll_dialog, container, false);</span>
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState){
+<span class="fc" id="L99">        super.onViewCreated(view, savedInstanceState);</span>
+
+<span class="fc" id="L101">        TextView questionView = view.findViewById(R.id.poll_dialog_question);</span>
+<span class="fc" id="L102">        statusView = view.findViewById(R.id.poll_dialog_status);</span>
+<span class="fc" id="L103">        container = view.findViewById(R.id.poll_dialog_container);</span>
+<span class="fc" id="L104">        Button closeButton = view.findViewById(R.id.poll_dialog_close_button);</span>
+
+<span class="fc" id="L106">        questionView.setText(question);</span>
+<span class="fc" id="L107">        statusView.setText(&quot;Loading...&quot;);</span>
+
+<span class="fc" id="L109">        closeButton.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="nc" id="L112">                dismiss();</span>
+<span class="nc" id="L113">            }</span>
+        });
+
+<span class="fc" id="L116">        load();</span>
+<span class="fc" id="L117">    }</span>
+
+    private void load(){
+<span class="fc" id="L120">        PollControls.getResults(requireContext().getApplicationContext(), pinId, userId, new PollControls.Callback&lt;PollResults&gt;(){</span>
+            @Override
+            public void onSuccess(PollResults results){
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">                if (isAdded()){</span>
+<span class="fc" id="L124">                    render(results);</span>
+                }
+<span class="fc" id="L126">            }</span>
+
+            @Override
+            public void OnError(String message){
+<span class="nc bnc" id="L130" title="All 2 branches missed.">                if (isAdded()){</span>
+<span class="nc" id="L131">                    statusView.setText(message);</span>
+                }
+<span class="nc" id="L133">            }</span>
+
+
+        });
+<span class="fc" id="L137">    }</span>
+
+    private void render(PollResults results){
+<span class="fc" id="L140">        container.removeAllViews();</span>
+
+<span class="pc bpc" id="L142" title="4 of 6 branches missed.">        boolean canVote = !isAuthor &amp;&amp; results.myVote == -1 &amp;&amp; !results.closed;</span>
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">        if(canVote){</span>
+<span class="nc" id="L144">            statusView.setText(&quot;choose carefully! you can only vote once&quot;);</span>
+<span class="nc" id="L145">            showVoting(results);</span>
+        }else{
+<span class="fc" id="L147">            String summary = results.totalVotes + &quot;vote(s)&quot;;</span>
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">            if (results.closed){</span>
+<span class="nc" id="L149">                summary += &quot; - poll closed&quot;;</span>
+<span class="pc bpc" id="L150" title="1 of 2 branches missed.">            } else if(isAuthor){</span>
+<span class="nc" id="L151">                summary += &quot; - you can't vote on your own poll, silly goose&quot;;</span>
+            }
+<span class="fc" id="L153">            statusView.setText(summary);</span>
+<span class="fc" id="L154">            showResults(results);</span>
+        }
+<span class="fc" id="L156">    }</span>
+
+    private void showVoting(PollResults results){
+<span class="nc bnc" id="L159" title="All 2 branches missed.">        for (int i = 0; i &lt; results.optionIds.size(); i++){</span>
+<span class="nc" id="L160">            final int optionId = results.optionIds.get(i);</span>
+
+<span class="nc" id="L162">            Button optionButton = new Button(requireContext());</span>
+<span class="nc" id="L163">            optionButton.setText(results.labels.get(i));</span>
+<span class="nc" id="L164">            optionButton.setAllCaps(false);</span>
+<span class="nc" id="L165">            optionButton.setOnClickListener(new View.OnClickListener(){</span>
+
+                @Override
+                public void onClick(View v) {
+<span class="nc" id="L169">                    submitVote(optionId);</span>
+<span class="nc" id="L170">                }</span>
+            });
+
+<span class="nc" id="L173">            LinearLayout.LayoutParams layout_params = new LinearLayout.LayoutParams(</span>
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+<span class="nc" id="L175">            layout_params.bottomMargin = dp(8);</span>
+<span class="nc" id="L176">            container.addView(optionButton, layout_params);</span>
+
+        }
+<span class="nc" id="L179">    }</span>
+
+    private void showResults(PollResults results){
+<span class="fc bfc" id="L182" title="All 2 branches covered.">        for (int i=0; i &lt; results.optionIds.size(); i++){</span>
+<span class="fc" id="L183">            View row = getLayoutInflater().inflate(R.layout.item_poll_bar, container, false);</span>
+<span class="fc" id="L184">            TextView labelView = row.findViewById(R.id.poll_bar_label);</span>
+<span class="fc" id="L185">            TextView countView = row.findViewById(R.id.poll_bar_count);</span>
+<span class="fc" id="L186">            ProgressBar bar = row.findViewById(R.id.poll_bar_progress);</span>
+
+<span class="fc" id="L188">            int votes = results.votes.get(i);</span>
+<span class="fc" id="L189">            int percent = 0;</span>
+<span class="pc bpc" id="L190" title="1 of 2 branches missed.">            if (results.totalVotes &gt; 0){</span>
+<span class="fc" id="L191">                percent = Math.round(100f * votes / results.totalVotes);</span>
+            }
+
+<span class="fc" id="L194">            String label = results.labels.get(i);</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">            if (results.optionIds.get(i) == results.myVote){</span>
+<span class="fc" id="L196">                label = label + &quot; (your vote)&quot;;</span>
+<span class="fc" id="L197">                labelView.setTypeface(null, Typeface.BOLD);</span>
+            }
+<span class="fc" id="L199">            labelView.setText(label);</span>
+<span class="fc" id="L200">            countView.setText(percent +&quot;%&quot;);</span>
+<span class="fc" id="L201">            bar.setProgress(percent);</span>
+
+<span class="fc" id="L203">            container.addView(row);</span>
+        }
+<span class="fc" id="L205">    }</span>
+
+    private void submitVote(int optionId){
+        //apparently this will help avoid double taps
+<span class="nc bnc" id="L209" title="All 2 branches missed.">        for (int i = 0; i &lt; container.getChildCount(); i++){</span>
+<span class="nc" id="L210">            container.getChildAt(i).setEnabled(false);</span>
+        }
+
+<span class="nc" id="L213">        statusView.setText(&quot;sending vote!&quot;);</span>
+
+<span class="nc" id="L215">        PollControls.vote(requireContext().getApplicationContext(), pinId, userId, optionId,</span>
+<span class="nc" id="L216">                new PollControls.Callback&lt;PollResults&gt;(){</span>
+                    @Override
+                    public void onSuccess(PollResults results){
+<span class="nc bnc" id="L219" title="All 2 branches missed.">                        if (isAdded()){</span>
+<span class="nc" id="L220">                            render(results);</span>
+                        }
+<span class="nc" id="L222">                    }</span>
+
+                    @Override
+                    public void OnError(String message) {
+<span class="nc bnc" id="L226" title="All 2 branches missed.">                        if(isAdded()){</span>
+<span class="nc" id="L227">                        load(); //resync with server!</span>
+                        }
+<span class="nc" id="L229">                    }</span>
+                });
+<span class="nc" id="L231">    }</span>
+
+    private int dp(int value){
+<span class="nc" id="L234">        return (int) (value * getResources().getDisplayMetrics().density);</span>
+    }
+
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

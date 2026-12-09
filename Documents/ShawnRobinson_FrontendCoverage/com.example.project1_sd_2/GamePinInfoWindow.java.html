@@ -35,84 +35,84 @@ public class GamePinInfoWindow extends InfoWindow {
 
     @Override
     public void onOpen(Object item) {
-<span class="nc" id="L38">        final Marker marker = (Marker) item;</span>
-<span class="nc" id="L39">        final JSONObject pin = (JSONObject) marker.getRelatedObject();</span>
-<span class="nc" id="L40">        final int pinId = pin.optInt(&quot;id&quot;, -1);</span>
+<span class="fc" id="L38">        final Marker marker = (Marker) item;</span>
+<span class="fc" id="L39">        final JSONObject pin = (JSONObject) marker.getRelatedObject();</span>
+<span class="fc" id="L40">        final int pinId = pin.optInt(&quot;id&quot;, -1);</span>
 
-<span class="nc" id="L42">        View m_view = getView();</span>
-<span class="nc" id="L43">        TextView titleField = m_view.findViewById(R.id.game_pin_title_text);</span>
-<span class="nc" id="L44">        TextView descriptionField = m_view.findViewById(R.id.game_pin_description_text);</span>
-<span class="nc" id="L45">        TextView statsField = m_view.findViewById(R.id.game_pin_stats_text);</span>
-<span class="nc" id="L46">        ImageView editIcon = m_view.findViewById(R.id.game_pin_editIcon);</span>
-<span class="nc" id="L47">        ImageView deleteIcon = m_view.findViewById(R.id.game_pin_deleteIcon);</span>
-<span class="nc" id="L48">        Button playButton = m_view.findViewById(R.id.game_pin_join);</span>
+<span class="fc" id="L42">        View m_view = getView();</span>
+<span class="fc" id="L43">        TextView titleField = m_view.findViewById(R.id.game_pin_title_text);</span>
+<span class="fc" id="L44">        TextView descriptionField = m_view.findViewById(R.id.game_pin_description_text);</span>
+<span class="fc" id="L45">        TextView statsField = m_view.findViewById(R.id.game_pin_stats_text);</span>
+<span class="fc" id="L46">        ImageView editIcon = m_view.findViewById(R.id.game_pin_editIcon);</span>
+<span class="fc" id="L47">        ImageView deleteIcon = m_view.findViewById(R.id.game_pin_deleteIcon);</span>
+<span class="fc" id="L48">        Button playButton = m_view.findViewById(R.id.game_pin_join);</span>
 
-<span class="nc" id="L50">        titleField.setText(pin.optString(&quot;PinName&quot;, &quot;Game&quot;));</span>
+<span class="fc" id="L50">        titleField.setText(pin.optString(&quot;PinName&quot;, &quot;Game&quot;));</span>
 
-<span class="nc" id="L52">        String description = &quot;&quot;;</span>
-<span class="nc" id="L53">        JSONObject note = pin.optJSONObject(&quot;Note&quot;);</span>
-<span class="nc bnc" id="L54" title="All 2 branches missed.">        if (note != null) {</span>
-<span class="nc" id="L55">            description = note.optString(&quot;note&quot;, &quot;&quot;);</span>
+<span class="fc" id="L52">        String description = &quot;&quot;;</span>
+<span class="fc" id="L53">        JSONObject note = pin.optJSONObject(&quot;Note&quot;);</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (note != null) {</span>
+<span class="fc" id="L55">            description = note.optString(&quot;note&quot;, &quot;&quot;);</span>
         }
-<span class="nc" id="L57">        descriptionField.setText(description);</span>
+<span class="fc" id="L57">        descriptionField.setText(description);</span>
 
-<span class="nc" id="L59">        final GameType game = GameType.fromKey(pin.optString(KEY_GAME, &quot;&quot;));</span>
-<span class="nc bnc" id="L60" title="All 2 branches missed.">        final boolean isCreator = creatorIdOf(pin) == userId;</span>
+<span class="fc" id="L59">        final GameType game = GameType.fromKey(pin.optString(KEY_GAME, &quot;&quot;));</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        final boolean isCreator = creatorIdOf(pin) == userId;</span>
 
         // ---------- creator vs guesser ----------
-<span class="nc bnc" id="L63" title="All 2 branches missed.">        if (isCreator) {</span>
-<span class="nc" id="L64">            playButton.setVisibility(View.GONE);</span>
-<span class="nc" id="L65">            editIcon.setVisibility(View.VISIBLE);</span>
-<span class="nc" id="L66">            deleteIcon.setVisibility(View.VISIBLE);</span>
-<span class="nc" id="L67">            statsField.setVisibility(View.VISIBLE);</span>
-<span class="nc" id="L68">            refreshStats(pinId, statsField);</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (isCreator) {</span>
+<span class="fc" id="L64">            playButton.setVisibility(View.GONE);</span>
+<span class="fc" id="L65">            editIcon.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L66">            deleteIcon.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L67">            statsField.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L68">            refreshStats(pinId, statsField);</span>
         } else {
-<span class="nc" id="L70">            statsField.setVisibility(View.GONE);</span>
-<span class="nc" id="L71">            editIcon.setVisibility(View.GONE);</span>
-<span class="nc" id="L72">            deleteIcon.setVisibility(View.GONE);</span>
-<span class="nc" id="L73">            playButton.setVisibility(View.VISIBLE);</span>
-<span class="nc bnc" id="L74" title="All 2 branches missed.">            if (game != null) {</span>
-<span class="nc" id="L75">                playButton.setText(&quot;Play &quot; + game.label);</span>
+<span class="fc" id="L70">            statsField.setVisibility(View.GONE);</span>
+<span class="fc" id="L71">            editIcon.setVisibility(View.GONE);</span>
+<span class="fc" id="L72">            deleteIcon.setVisibility(View.GONE);</span>
+<span class="fc" id="L73">            playButton.setVisibility(View.VISIBLE);</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">            if (game != null) {</span>
+<span class="fc" id="L75">                playButton.setText(&quot;Play &quot; + game.label);</span>
             }
         }
 
         // ---------- EDIT ----------
-<span class="nc" id="L80">        editIcon.setOnClickListener(new View.OnClickListener() {</span>
+<span class="fc" id="L80">        editIcon.setOnClickListener(new View.OnClickListener() {</span>
             @Override
             public void onClick(View v) {
-<span class="nc" id="L83">                Context ctx = getMapView().getContext();</span>
-<span class="nc bnc" id="L84" title="All 4 branches missed.">                if (ctx instanceof FragmentActivity &amp;&amp; pinId != -1) {</span>
-<span class="nc" id="L85">                    FragmentActivity activity = (FragmentActivity) ctx;</span>
-<span class="nc" id="L86">                    EditPinDialogFragment edit_fragment = EditPinDialogFragment.newInstance(pinId);</span>
-<span class="nc" id="L87">                    edit_fragment.show(activity.getSupportFragmentManager(), &quot;EditPinDialogFragment&quot;);</span>
+<span class="fc" id="L83">                Context ctx = getMapView().getContext();</span>
+<span class="pc bpc" id="L84" title="1 of 4 branches missed.">                if (ctx instanceof FragmentActivity &amp;&amp; pinId != -1) {</span>
+<span class="fc" id="L85">                    FragmentActivity activity = (FragmentActivity) ctx;</span>
+<span class="fc" id="L86">                    EditPinDialogFragment edit_fragment = EditPinDialogFragment.newInstance(pinId);</span>
+<span class="fc" id="L87">                    edit_fragment.show(activity.getSupportFragmentManager(), &quot;EditPinDialogFragment&quot;);</span>
                 }
-<span class="nc" id="L89">                close();</span>
-<span class="nc" id="L90">            }</span>
+<span class="fc" id="L89">                close();</span>
+<span class="fc" id="L90">            }</span>
         });
 
         // ---------- DELETE ----------
-<span class="nc" id="L94">        deleteIcon.setOnClickListener(new View.OnClickListener() {</span>
+<span class="fc" id="L94">        deleteIcon.setOnClickListener(new View.OnClickListener() {</span>
             @Override
             public void onClick(View v) {
-<span class="nc bnc" id="L97" title="All 2 branches missed.">                if (pinId == -1) {</span>
-<span class="nc" id="L98">                    return;</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">                if (pinId == -1) {</span>
+<span class="fc" id="L98">                    return;</span>
                 }
-<span class="nc" id="L100">                String url = ApiConfig.BASE_URL + &quot;/pins/&quot; + pinId;</span>
-<span class="nc" id="L101">                final Context ctx = getMapView().getContext().getApplicationContext();</span>
+<span class="fc" id="L100">                String url = ApiConfig.BASE_URL + &quot;/pins/&quot; + pinId;</span>
+<span class="fc" id="L101">                final Context ctx = getMapView().getContext().getApplicationContext();</span>
 
-<span class="nc" id="L103">                StringRequest delete_req = new StringRequest(</span>
+<span class="fc" id="L103">                StringRequest delete_req = new StringRequest(</span>
                         Request.Method.DELETE,
                         url,
-<span class="nc" id="L106">                        new Response.Listener&lt;String&gt;() {</span>
+<span class="fc" id="L106">                        new Response.Listener&lt;String&gt;() {</span>
                             @Override
                             public void onResponse(String response) {
-<span class="nc" id="L109">                                MapView mapView = getMapView();</span>
-<span class="nc" id="L110">                                mapView.getOverlays().remove(marker);</span>
-<span class="nc" id="L111">                                mapView.invalidate();</span>
-<span class="nc" id="L112">                                close();</span>
-<span class="nc" id="L113">                            }</span>
+<span class="fc" id="L109">                                MapView mapView = getMapView();</span>
+<span class="fc" id="L110">                                mapView.getOverlays().remove(marker);</span>
+<span class="fc" id="L111">                                mapView.invalidate();</span>
+<span class="fc" id="L112">                                close();</span>
+<span class="fc" id="L113">                            }</span>
                         },
-<span class="nc" id="L115">                        new Response.ErrorListener() {</span>
+<span class="fc" id="L115">                        new Response.ErrorListener() {</span>
                             @Override
                             public void onErrorResponse(VolleyError error) {
 <span class="nc" id="L118">                                Log.e(&quot;Volley error on pin delete&quot;, error.toString());</span>
@@ -124,101 +124,101 @@ public class GamePinInfoWindow extends InfoWindow {
 <span class="nc" id="L124">                                        Toast.LENGTH_SHORT).show();</span>
 <span class="nc" id="L125">                            }</span>
                         });
-<span class="nc" id="L127">                VolleySingleton.getInstance(ctx).addToRequestQueue(delete_req);</span>
-<span class="nc" id="L128">            }</span>
+<span class="fc" id="L127">                VolleySingleton.getInstance(ctx).addToRequestQueue(delete_req);</span>
+<span class="fc" id="L128">            }</span>
         });
 
         // ---------- PLAY (guessers only) ----------
-<span class="nc" id="L132">        playButton.setOnClickListener(new View.OnClickListener() {</span>
+<span class="fc" id="L132">        playButton.setOnClickListener(new View.OnClickListener() {</span>
             @Override
             public void onClick(View v) {
-<span class="nc bnc" id="L135" title="All 4 branches missed.">                if (pinId == -1 || game == null) {</span>
-<span class="nc" id="L136">                    return;</span>
+<span class="pc bpc" id="L135" title="1 of 4 branches missed.">                if (pinId == -1 || game == null) {</span>
+<span class="fc" id="L136">                    return;</span>
                 }
-<span class="nc" id="L138">                Context ctx = getMapView().getContext();</span>
-<span class="nc" id="L139">                launchGame(ctx, game, pinId, pin.optString(&quot;PinName&quot;, &quot;Game&quot;));</span>
-<span class="nc" id="L140">                close();</span>
-<span class="nc" id="L141">            }</span>
+<span class="fc" id="L138">                Context ctx = getMapView().getContext();</span>
+<span class="fc" id="L139">                launchGame(ctx, game, pinId, pin.optString(&quot;PinName&quot;, &quot;Game&quot;));</span>
+<span class="fc" id="L140">                close();</span>
+<span class="fc" id="L141">            }</span>
         });
-<span class="nc" id="L143">    }</span>
+<span class="fc" id="L143">    }</span>
 
     @Override
     public void onClose() {
-<span class="nc" id="L147">    }</span>
+<span class="fc" id="L147">    }</span>
 
     /** One place to decide which Activity each game opens. */
     private void launchGame(Context ctx, GameType game, int pinId, String title) {
         Intent intent;
-<span class="nc bnc" id="L152" title="All 2 branches missed.">        if (game == GameType.HANGMAN) {</span>
-<span class="nc" id="L153">            intent = new Intent(ctx, HangmanActivity.class);</span>
+<span class="pc bpc" id="L152" title="1 of 2 branches missed.">        if (game == GameType.HANGMAN) {</span>
+<span class="fc" id="L153">            intent = new Intent(ctx, HangmanActivity.class);</span>
         } else {
 <span class="nc" id="L155">            return;     // future games get their own branch</span>
         }
-<span class="nc" id="L157">        intent.putExtra(HangmanActivity.EXTRA_PIN_ID, pinId);</span>
-<span class="nc" id="L158">        intent.putExtra(HangmanActivity.EXTRA_USER_ID, userId);</span>
-<span class="nc" id="L159">        intent.putExtra(HangmanActivity.EXTRA_TITLE, title);</span>
-<span class="nc" id="L160">        ctx.startActivity(intent);</span>
-<span class="nc" id="L161">    }</span>
+<span class="fc" id="L157">        intent.putExtra(HangmanActivity.EXTRA_PIN_ID, pinId);</span>
+<span class="fc" id="L158">        intent.putExtra(HangmanActivity.EXTRA_USER_ID, userId);</span>
+<span class="fc" id="L159">        intent.putExtra(HangmanActivity.EXTRA_TITLE, title);</span>
+<span class="fc" id="L160">        ctx.startActivity(intent);</span>
+<span class="fc" id="L161">    }</span>
 
     /** The creator is whoever owns the pin's Note. */
     private int creatorIdOf(JSONObject pin) {
-<span class="nc" id="L165">        JSONObject note = pin.optJSONObject(&quot;Note&quot;);</span>
-<span class="nc bnc" id="L166" title="All 2 branches missed.">        if (note == null) {</span>
-<span class="nc" id="L167">            return -1;</span>
+<span class="fc" id="L165">        JSONObject note = pin.optJSONObject(&quot;Note&quot;);</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">        if (note == null) {</span>
+<span class="fc" id="L167">            return -1;</span>
         }
-<span class="nc" id="L169">        JSONObject user = note.optJSONObject(&quot;user&quot;);</span>
-<span class="nc bnc" id="L170" title="All 2 branches missed.">        if (user == null) {</span>
-<span class="nc" id="L171">            user = note.optJSONObject(&quot;User&quot;);</span>
+<span class="fc" id="L169">        JSONObject user = note.optJSONObject(&quot;user&quot;);</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">        if (user == null) {</span>
+<span class="fc" id="L171">            user = note.optJSONObject(&quot;User&quot;);</span>
         }
-<span class="nc bnc" id="L173" title="All 2 branches missed.">        if (user == null) {</span>
+<span class="pc bpc" id="L173" title="1 of 2 branches missed.">        if (user == null) {</span>
 <span class="nc" id="L174">            return -1;</span>
         }
-<span class="nc" id="L176">        return user.optInt(&quot;id&quot;, -1);</span>
+<span class="fc" id="L176">        return user.optInt(&quot;id&quot;, -1);</span>
     }
 
     private String formatStats(int[] counts) {
-<span class="nc" id="L180">        return &quot;Wins: &quot; + counts[0] + &quot;   Losses: &quot; + counts[1] + &quot;   Quits: &quot; + counts[2];</span>
+<span class="fc" id="L180">        return &quot;Wins: &quot; + counts[0] + &quot;   Losses: &quot; + counts[1] + &quot;   Quits: &quot; + counts[2];</span>
     }
 
     /** Fetches fresh numbers, since the marker's JSON is only a snapshot from map load. */
     private void refreshStats(int pinId, TextView statsField) {
-<span class="nc bnc" id="L185" title="All 2 branches missed.">        if (pinId == -1) {</span>
+<span class="pc bpc" id="L185" title="1 of 2 branches missed.">        if (pinId == -1) {</span>
 <span class="nc" id="L186">            return;</span>
         }
-<span class="nc" id="L188">        int[] counts = {0, 0, 0};   // wins, loses, rage quits</span>
-<span class="nc" id="L189">        statsField.setText(formatStats(counts));</span>
-<span class="nc" id="L190">        fetchCount(&quot;wins&quot;, pinId, 0, counts, statsField);</span>
-<span class="nc" id="L191">        fetchCount(&quot;loses&quot;, pinId, 1, counts, statsField);</span>
-<span class="nc" id="L192">        fetchCount(&quot;rageQuits&quot;, pinId, 2, counts, statsField);</span>
-<span class="nc" id="L193">    }</span>
+<span class="fc" id="L188">        int[] counts = {0, 0, 0};   // wins, loses, rage quits</span>
+<span class="fc" id="L189">        statsField.setText(formatStats(counts));</span>
+<span class="fc" id="L190">        fetchCount(&quot;wins&quot;, pinId, 0, counts, statsField);</span>
+<span class="fc" id="L191">        fetchCount(&quot;loses&quot;, pinId, 1, counts, statsField);</span>
+<span class="fc" id="L192">        fetchCount(&quot;rageQuits&quot;, pinId, 2, counts, statsField);</span>
+<span class="fc" id="L193">    }</span>
 
     private void fetchCount(String path, int pinId, final int slot,
                             final int[] counts, final TextView statsField) {
-<span class="nc" id="L197">        Context ctx = getMapView().getContext().getApplicationContext();</span>
+<span class="fc" id="L197">        Context ctx = getMapView().getContext().getApplicationContext();</span>
 
-<span class="nc" id="L199">        StringRequest req = new StringRequest(</span>
+<span class="fc" id="L199">        StringRequest req = new StringRequest(</span>
                 Request.Method.GET,
                 ApiConfig.BASE_URL + &quot;/gamePins/&quot; + path + &quot;/&quot; + pinId,
-<span class="nc" id="L202">                new Response.Listener&lt;String&gt;() {</span>
+<span class="fc" id="L202">                new Response.Listener&lt;String&gt;() {</span>
                     @Override
                     public void onResponse(String response) {
                         try {
-<span class="nc" id="L206">                            counts[slot] = Integer.parseInt(response.trim());</span>
+<span class="fc" id="L206">                            counts[slot] = Integer.parseInt(response.trim());</span>
 <span class="nc" id="L207">                        } catch (NumberFormatException e) {</span>
 <span class="nc" id="L208">                            return;</span>
-<span class="nc" id="L209">                        }</span>
-<span class="nc bnc" id="L210" title="All 2 branches missed.">                        if (isOpen()) {</span>
-<span class="nc" id="L211">                            statsField.setText(formatStats(counts));</span>
+<span class="fc" id="L209">                        }</span>
+<span class="pc bpc" id="L210" title="1 of 2 branches missed.">                        if (isOpen()) {</span>
+<span class="fc" id="L211">                            statsField.setText(formatStats(counts));</span>
                         }
-<span class="nc" id="L213">                    }</span>
+<span class="fc" id="L213">                    }</span>
                 },
-<span class="nc" id="L215">                new Response.ErrorListener() {</span>
+<span class="fc" id="L215">                new Response.ErrorListener() {</span>
                     @Override
                     public void onErrorResponse(VolleyError error) {
-<span class="nc" id="L218">                        Log.e(&quot;Game stats&quot;, error.toString());</span>
-<span class="nc" id="L219">                    }</span>
+<span class="fc" id="L218">                        Log.e(&quot;Game stats&quot;, error.toString());</span>
+<span class="fc" id="L219">                    }</span>
                 });
-<span class="nc" id="L221">        VolleySingleton.getInstance(ctx).addToRequestQueue(req);</span>
-<span class="nc" id="L222">    }</span>
+<span class="fc" id="L221">        VolleySingleton.getInstance(ctx).addToRequestQueue(req);</span>
+<span class="fc" id="L222">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

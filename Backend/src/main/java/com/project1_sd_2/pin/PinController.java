@@ -13,6 +13,7 @@ import com.project1_sd_2.pin.dynamicPins.DynamicPinController;
 import com.project1_sd_2.pin.dynamicPins.gamePin.GamePin;
 import com.project1_sd_2.pin.dynamicPins.gamePin.GamePinController;
 import com.project1_sd_2.user.User;
+import com.project1_sd_2.savedPins.SavedPinNotificationService;
 import com.project1_sd_2.notes.Note;
 import com.project1_sd_2.notes.NoteController;
 import com.project1_sd_2.notes.NoteRepository;
@@ -59,6 +60,9 @@ public class PinController {
 
     @Autowired
     private SubFilterRepository subFilterRepository;
+
+    @Autowired
+    private SavedPinNotificationService savedPinNotificationService;
 
 
     //  private static final String success = "{\"message\":\"success\"}";
@@ -228,10 +232,13 @@ public class PinController {
     // @Operation(summary = "Delete Pin")
     @DeleteMapping(path = "/pins/{id}")
     // @Transactional
-    String deletePin(@PathVariable int id) {
+    public String deletePin(@PathVariable int id) {
 
         Pin pin = pinRepository.findById(id);
         if (pin == null) { return failureFromPinDelete; }
+
+        // Archive saved copies before deleting the original pin
+        savedPinNotificationService.archiveDeletedPin(id);
 
         // https://www.w3schools.com/java/ref_keyword_instanceof.asp
         // If pin is actually a Dynamic Pin, make sure it goes to correct delete method
@@ -250,11 +257,18 @@ public class PinController {
 
         // Delete Pin
         pinRepository.deleteById(id);
+        pinRepository.flush();
 
         // Delete Note
         String noteString;
         noteString = noteController.deleteNote(note.getId());
-        if (!noteString.equals(success)) { return noteString; }
+        if (!noteString.equals(success))
+            {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Could not delete pin note"
+                );
+            }
 
         return success;
     }

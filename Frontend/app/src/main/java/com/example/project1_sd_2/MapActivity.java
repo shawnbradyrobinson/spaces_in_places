@@ -1,6 +1,8 @@
 package com.example.project1_sd_2;
 
 
+import static android.view.View.VISIBLE;
+
 import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
@@ -14,7 +16,6 @@ import android.view.View;
 import android.view.animation.OvershootInterpolator;
 import android.widget.Button;
 import android.widget.CheckBox;
-import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -22,12 +23,10 @@ import android.widget.TextView;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.preference.PreferenceManager;
 
@@ -43,8 +42,6 @@ import org.json.JSONObject;
 import org.osmdroid.api.IMapController;
 import org.osmdroid.config.Configuration;
 import org.osmdroid.events.MapEventsReceiver;
-import org.osmdroid.tileprovider.tilesource.ITileSource;
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
 import org.osmdroid.tileprovider.tilesource.XYTileSource;
 import org.osmdroid.util.GeoPoint;
 import org.osmdroid.views.MapView;
@@ -53,11 +50,9 @@ import org.osmdroid.views.overlay.Marker;
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider;
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay;
 
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 
 /**
  * The "main hub" after successful login of a user
@@ -125,7 +120,14 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
     Button rsvpin_subbutton;
 
+    Button filterToggleButton;
+    LinearLayout filterOptions;
 
+    ImageButton userProfileToggleButton;
+    LinearLayout profileOptions;
+    Button logout_button;
+    TextView userProfileUsername;
+    Button tasks_button;
 
 
 
@@ -345,13 +347,14 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         }
 
 
-        Button filterToggleButton = findViewById(R.id.filter_toggle_button);
-        LinearLayout filterOptions = findViewById(R.id.filter_options);
+        filterToggleButton = findViewById(R.id.filter_toggle_button);
+        filterOptions = findViewById(R.id.filter_options);
 
-        ImageButton userProfileToggleButton = findViewById(R.id.user_profile_toggle_button);
-        LinearLayout profileOptions = findViewById(R.id.map_act_user_profile_options);
-        Button logout_button = findViewById(R.id.map_act_logout_button);
-        TextView userProfileUsername = findViewById(R.id.map_act_user_profile_username);
+        userProfileToggleButton = findViewById(R.id.user_profile_toggle_button);
+        profileOptions = findViewById(R.id.map_act_user_profile_options);
+        logout_button = findViewById(R.id.map_act_logout_button);
+        userProfileUsername = findViewById(R.id.map_act_user_profile_username);
+        tasks_button = findViewById(R.id.map_act_mod_tasks_button);
 
 
         userProfileUsername.setText(username);
@@ -369,13 +372,15 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
             }
         });
 
+        checkForModStatus(user_id);
+
 
         userProfileToggleButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if(profileOptions.getVisibility() == View.GONE){
                     //Expanding
-                    profileOptions.setVisibility(View.VISIBLE);
+                    profileOptions.setVisibility(VISIBLE);
                     profileOptions.setAlpha(0f);
                     profileOptions.animate().alpha(1f).setDuration(200).start();
                 }else{
@@ -393,7 +398,7 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
             public void onClick(View v) {
                 if (filterOptions.getVisibility() == View.GONE){
                     //EXPANDING
-                    filterOptions.setVisibility(View.VISIBLE);
+                    filterOptions.setVisibility(VISIBLE);
                     filterOptions.setAlpha(0f);
                     filterOptions.animate().alpha(1f).setDuration(200).start();
                     filterToggleButton.setText("Filters ^");
@@ -743,7 +748,7 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         float dx = (float) (radius * Math.cos(Math.toRadians(angle)));
         float dy = (float) (-radius * Math.sin(Math.toRadians(angle)));
 
-        button.setVisibility(View.VISIBLE);
+        button.setVisibility(VISIBLE);
         button.setAlpha(0f);
         button.setScaleX(0.6f);
         button.setScaleY(0.6f);
@@ -830,5 +835,68 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         main_map.getOverlays().add(marker);
         main_map.invalidate();
     }
+    /**
+     * Checks if the user passed in to this activity is a mod
+     * @param userId the id of the current user
+     * @return true if the backend determines it is a mod, false if not
+     */
+    private void checkForModStatus(int userId){
+        String url = ApiConfig.BASE_URL + "/moderator/userId/" + userId + "/modCheck";
+        //final boolean[] modFound = {false};
+
+        Bundle bundle = getIntent().getExtras();
+        Bundle b = new Bundle();
+        b.putAll(bundle);
+        //show the tasks button
+        Runnable showTasksButton = () -> {
+            tasks_button.setVisibility(VISIBLE);
+            tasks_button.setOnClickListener(new View.OnClickListener() {
+                /**
+                 * activate the mod tasks button
+                 *
+                 * @param view tasks_button
+                 */
+                @Override
+                public void onClick(View view) {
+                    Intent goToMod = new Intent(MapActivity.this, ModeratorMenuActivity.class);
+                    b.putAll(getIntent().getExtras());
+                    goToMod.putExtras(b);
+                    MapActivity.this.startActivity(goToMod);
+                }
+            });
+        };
+
+        JsonObjectRequest checkIfModRequest = new JsonObjectRequest(
+                Request.Method.GET,
+                url,
+                null,
+                new Response.Listener<JSONObject>() {
+                    @Override
+                    public void onResponse(JSONObject jsonObject) {
+                        //modFound[0] = true;
+                        try {
+                            b.putInt("modId", jsonObject.getInt("id"));
+                            b.putInt("filterId", jsonObject.getInt("FilterId"));
+                        } catch (JSONException e) {
+                            Log.d("Mod Check JSONException when trying to load tasks button", e.toString());
+                        }
+                        showTasksButton.run();
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+                        Log.d("Mod Check Failed", volleyError.toString());
+                    }
+                }
+        ){};
+        //calls ModeratorController.checkIfMod(userId)
+        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(checkIfModRequest);
+        //if this method always returns false, it may be because it
+        // returned before the response was received (i.e. the request queue hadn't gotten to it)
+        //return modFound[0];
+    }
+
+
 
 }

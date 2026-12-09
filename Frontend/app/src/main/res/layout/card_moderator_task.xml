@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="250dp"
+    android:checkable="false"
+    android:clickable="true">
+
+    <TextView
+        android:id="@+id/mod_task_card_id_text"
+        android:layout_width="wrap_content"
+        android:layout_height="33dp"
+        android:textSize="24sp"
+        android:translationX="30dp"
+        android:translationY="20dp"
+        tools:text="{objectType} # {id}" />
+
+    <TextView
+        android:id="@+id/mod_task_card_posted_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="16sp"
+        android:translationX="30dp"
+        android:translationY="70dp"
+        tools:text="Posted By: {user_name}" />
+
+    <TextView
+        android:id="@+id/mod_task_card_reported_user_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="16sp"
+        android:translationX="30dp"
+        android:translationY="100dp"
+        tools:text="Reported By: {user_name}" />
+
+    <TextView
+        android:id="@+id/mod_task_card_reported_date_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="16sp"
+        android:translationX="30dp"
+        android:translationY="130dp"
+        tools:text="Time Reported: {timeStamp}" />
+
+    <EditText
+        android:id="@+id/mod_task_card_reason_text"
+        android:layout_width="wrap_content"
+        android:layout_height="85dp"
+        android:editable="false"
+        android:inputType="text|textMultiLine"
+        android:textSize="16sp"
+        android:translationX="30dp"
+        android:translationY="160dp"
+        tools:text="Reason for Reporting" />
+
+</com.google.android.material.card.MaterialCardView>

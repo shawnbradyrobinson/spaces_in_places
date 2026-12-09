@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RsvpinInfoWindow.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.project1_sd_2</a> &gt; <span class="el_source">RsvpinInfoWindow.java</span></div><h1>RsvpinInfoWindow.java</h1><pre class="source lang-java linenums">package com.example.project1_sd_2;
+
+import android.content.Context;
+import android.util.Log;
+import android.view.View;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonArrayRequest;
+import com.android.volley.toolbox.StringRequest;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.osmdroid.views.MapView;
+import org.osmdroid.views.overlay.Marker;
+import org.osmdroid.views.overlay.infowindow.InfoWindow;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+public class RsvpinInfoWindow extends InfoWindow {
+    private static final String RSVPIN_URL = ApiConfig.BASE_URL + &quot;/rsvpins&quot;;
+
+    private final int userId;
+
+    //State for the guest buttons
+
+<span class="fc" id="L37">    private boolean attending = false;</span>
+<span class="fc" id="L38">    private int spotsLeft = -1;</span>
+
+    private TextView spotsView;
+    private Button rsvpButton;
+    private Button declineButton;
+
+    public RsvpinInfoWindow(MapView map_view, int userId){
+<span class="fc" id="L45">        super(R.layout.rsvpin, map_view);</span>
+<span class="fc" id="L46">        this.userId = userId;</span>
+
+<span class="fc" id="L48">    }</span>
+
+    @Override
+    public void onOpen(Object item){
+<span class="fc" id="L52">        final Marker marker = (Marker) item;</span>
+<span class="fc" id="L53">        final JSONObject pin = (JSONObject) marker.getRelatedObject();</span>
+<span class="fc" id="L54">        final int pinId = pin.optInt(&quot;id&quot;, -1);</span>
+
+<span class="fc" id="L56">        View view = getView();</span>
+<span class="fc" id="L57">        TextView titleView = view.findViewById(R.id.rsvp_pin_title_text);</span>
+<span class="fc" id="L58">        TextView descriptionView = view.findViewById(R.id.rsvp_pin_description_text);</span>
+<span class="fc" id="L59">        spotsView = view.findViewById(R.id.rsvp_pin_spots_text);</span>
+<span class="fc" id="L60">        ImageView deleteIcon = view.findViewById(R.id.rsvp_pin_deleteIcon);</span>
+<span class="fc" id="L61">        View hostGroup = view.findViewById(R.id.rsvp_pin_host_group);</span>
+<span class="fc" id="L62">        View guestGroup = view.findViewById(R.id.rsvp_pin_guest_group);</span>
+<span class="fc" id="L63">        Button attendeesButton = view.findViewById(R.id.rsvp_pin_attendees_button);</span>
+<span class="fc" id="L64">        rsvpButton = view.findViewById(R.id.rsvp_pin_rsvp_button);</span>
+<span class="fc" id="L65">        declineButton = view.findViewById(R.id.rsvp_pin_decline_button);</span>
+<span class="fc" id="L66">        Button cancelButton = view.findViewById(R.id.rsvp_pin_cancel_button);</span>
+
+<span class="fc" id="L68">        titleView.setText(pin.optString(&quot;PinName&quot;, &quot;RSVP&quot;));</span>
+
+<span class="fc" id="L70">        String description = &quot;&quot;;</span>
+<span class="fc" id="L71">        JSONObject note = pin.optJSONObject(&quot;Note&quot;);</span>
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">        if (note != null){</span>
+<span class="fc" id="L73">            description = note.optString(&quot;note&quot;, &quot;&quot;);</span>
+        }
+<span class="fc" id="L75">        descriptionView.setText(description);</span>
+
+<span class="fc" id="L77">        attending = false;</span>
+<span class="fc" id="L78">        spotsLeft = -1;</span>
+
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        final boolean isHost = creatorIdOf(pin) == userId;</span>
+
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        if (isHost){</span>
+<span class="fc" id="L83">            hostGroup.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L84">            guestGroup.setVisibility(View.GONE);</span>
+<span class="fc" id="L85">            deleteIcon.setVisibility(View.VISIBLE);</span>
+        }else {
+<span class="fc" id="L87">            hostGroup.setVisibility(View.GONE);</span>
+<span class="fc" id="L88">            guestGroup.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L89">            deleteIcon.setVisibility(View.GONE);</span>
+<span class="fc" id="L90">            updateGuestButtons();</span>
+<span class="fc" id="L91">            refreshAttending(pinId);</span>
+        }
+<span class="fc" id="L93">        refreshSpots(pinId);</span>
+
+<span class="fc" id="L95">        cancelButton.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="fc" id="L98">                close();</span>
+<span class="fc" id="L99">            }</span>
+        });
+
+<span class="fc" id="L102">        attendeesButton.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="fc" id="L105">                showAttendees(pinId);</span>
+<span class="fc" id="L106">            }</span>
+        });
+
+<span class="fc" id="L109">        deleteIcon.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="fc bfc" id="L112" title="All 2 branches covered.">                if(pinId == -1){</span>
+<span class="fc" id="L113">                    return;</span>
+                }
+<span class="fc" id="L115">                send(Request.Method.DELETE, ApiConfig.BASE_URL + &quot;/pins/&quot; + pinId,</span>
+<span class="fc" id="L116">                        new Response.Listener&lt;String&gt;(){</span>
+                            @Override
+                            public void onResponse(String response){
+<span class="fc" id="L119">                                MapView map_view = getMapView();</span>
+<span class="fc" id="L120">                                map_view.getOverlays().remove(marker);</span>
+<span class="fc" id="L121">                                map_view.invalidate();</span>
+<span class="fc" id="L122">                                close();</span>
+<span class="fc" id="L123">                            }</span>
+                        },
+<span class="fc" id="L125">                        new Response.ErrorListener(){</span>
+                            @Override
+                            public void onErrorResponse(VolleyError error){
+<span class="nc" id="L128">                                Log.d(&quot;RSVPIN DELETE ERROR&quot;, error.toString());</span>
+                                //toast(&quot;Delete failed&quot;);
+<span class="nc" id="L130">                            }</span>
+                        });
+<span class="fc" id="L132">            }</span>
+        });
+
+        // ---------- GUEST: Decline (= leave the list) ----------
+<span class="fc" id="L136">        declineButton.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View view) {
+<span class="fc bfc" id="L139" title="All 2 branches covered.">                if (pinId == -1) {</span>
+<span class="fc" id="L140">                    return;</span>
+                }
+<span class="fc" id="L142">                send(Request.Method.DELETE, RSVPIN_URL + &quot;/&quot; + pinId + &quot;/leave/&quot; + userId,</span>
+<span class="fc" id="L143">                        new Response.Listener&lt;String&gt;() {</span>
+                            @Override
+                            public void onResponse(String response) {
+<span class="fc" id="L146">                                attending = false;</span>
+<span class="fc" id="L147">                                updateGuestButtons();</span>
+<span class="fc" id="L148">                                refreshSpots(pinId);</span>
+                               // toast(&quot;You've been removed from the list&quot;);
+<span class="fc" id="L150">                            }</span>
+                        },
+<span class="fc" id="L152">                        new Response.ErrorListener() {</span>
+                            @Override
+                            public void onErrorResponse(VolleyError error) {
+                               // toast(&quot;Couldn't update (HTTP &quot; + statusOf(error) + &quot;)&quot;);
+<span class="fc" id="L156">                                refreshAttending(pinId);</span>
+<span class="fc" id="L157">                            }</span>
+                        });
+<span class="fc" id="L159">            }</span>
+        });
+
+        // ---------- GUEST: RSVP ----------
+<span class="fc" id="L163">        rsvpButton.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="fc bfc" id="L166" title="All 2 branches covered.">                if (pinId == -1) {</span>
+<span class="fc" id="L167">                    return;</span>
+                }
+<span class="fc" id="L169">                send(Request.Method.POST, RSVPIN_URL + &quot;/&quot; + pinId + &quot;/join/&quot; + userId,</span>
+<span class="fc" id="L170">                        new Response.Listener&lt;String&gt;() {</span>
+                            @Override
+                            public void onResponse(String response) {
+<span class="fc" id="L173">                                attending = true;</span>
+<span class="fc" id="L174">                                updateGuestButtons();</span>
+<span class="fc" id="L175">                                refreshSpots(pinId);</span>
+                              //  toast(&quot;You're on the list&quot;);
+<span class="fc" id="L177">                            }</span>
+                        },
+<span class="fc" id="L179">                        new Response.ErrorListener() {</span>
+                            @Override
+                            public void onErrorResponse(VolleyError error) {
+<span class="fc" id="L182">                                int status = statusOf(error);</span>
+<span class="pc bpc" id="L183" title="1 of 2 branches missed.">                                if (status == 409) {</span>
+                                   // toast(&quot;The list is full, or you're already on it&quot;);
+<span class="fc" id="L185">                                    refreshAttending(pinId);   // re-sync with the server</span>
+<span class="fc" id="L186">                                    refreshSpots(pinId);</span>
+<span class="nc bnc" id="L187" title="All 2 branches missed.">                                } else if (status == 404) {</span>
+                                    //toast(&quot;User not found&quot;);
+                                } else {
+                                   // toast(&quot;RSVP failed (HTTP &quot; + status + &quot;)&quot;);
+                                }
+<span class="fc" id="L192">                            }</span>
+                        });
+<span class="fc" id="L194">            }</span>
+        });
+
+<span class="fc" id="L197">    }</span>
+
+    @Override
+<span class="fc" id="L200">    public void onClose(){}</span>
+
+    private void updateGuestButtons() {
+<span class="pc bpc" id="L203" title="2 of 4 branches missed.">        if (rsvpButton == null || declineButton == null) {</span>
+<span class="nc" id="L204">            return;</span>
+        }
+<span class="pc bpc" id="L206" title="1 of 4 branches missed.">        rsvpButton.setEnabled(!attending &amp;&amp; spotsLeft != 0);</span>
+<span class="fc" id="L207">        declineButton.setEnabled(attending);</span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">        if (attending) {</span>
+<span class="fc" id="L209">            rsvpButton.setText(&quot;You're going&quot;);</span>
+        } else {
+<span class="fc" id="L211">            rsvpButton.setText(&quot;RSVP&quot;);</span>
+        }
+<span class="fc" id="L213">    }</span>
+
+    private void refreshSpots(int pinId) {
+<span class="fc bfc" id="L216" title="All 2 branches covered.">        if (pinId == -1) {</span>
+<span class="fc" id="L217">            return;</span>
+        }
+<span class="fc" id="L219">        send(Request.Method.GET, RSVPIN_URL + &quot;/&quot; + pinId + &quot;/available&quot;,</span>
+<span class="fc" id="L220">                new Response.Listener&lt;String&gt;() {</span>
+                    @Override
+                    public void onResponse(String response) {
+                        try {
+<span class="fc" id="L224">                            spotsLeft = Integer.parseInt(response.trim());</span>
+<span class="nc" id="L225">                        } catch (NumberFormatException e) {</span>
+<span class="nc" id="L226">                            return;</span>
+<span class="fc" id="L227">                        }</span>
+<span class="pc bpc" id="L228" title="1 of 2 branches missed.">                        if (!isOpen()) {</span>
+<span class="nc" id="L229">                            return;</span>
+                        }
+<span class="pc bpc" id="L231" title="1 of 2 branches missed.">                        if (spotsLeft == 0) {</span>
+<span class="nc" id="L232">                            spotsView.setText(&quot;Full&quot;);</span>
+                        } else {
+<span class="fc" id="L234">                            spotsView.setText(&quot;Spots left: &quot; + spotsLeft);</span>
+                        }
+<span class="fc" id="L236">                        updateGuestButtons();</span>
+<span class="fc" id="L237">                    }</span>
+                },
+<span class="fc" id="L239">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+<span class="fc" id="L242">                        Log.e(&quot;RSVP spots&quot;, error.toString());</span>
+<span class="fc" id="L243">                    }</span>
+                });
+<span class="fc" id="L245">    }</span>
+
+    private void refreshAttending(int pinId) {
+<span class="fc bfc" id="L248" title="All 2 branches covered.">        if (pinId == -1) {</span>
+<span class="fc" id="L249">            return;</span>
+        }
+<span class="fc" id="L251">        send(Request.Method.GET, RSVPIN_URL + &quot;/&quot; + pinId + &quot;/check/&quot; + userId,</span>
+<span class="fc" id="L252">                new Response.Listener&lt;String&gt;() {</span>
+                    @Override
+                    public void onResponse(String response) {
+<span class="fc" id="L255">                        attending = &quot;true&quot;.equalsIgnoreCase(response.trim());</span>
+<span class="pc bpc" id="L256" title="1 of 2 branches missed.">                        if (isOpen()) {</span>
+<span class="fc" id="L257">                            updateGuestButtons();</span>
+                        }
+<span class="fc" id="L259">                    }</span>
+                },
+<span class="fc" id="L261">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+<span class="nc" id="L264">                        Log.e(&quot;RSVP check&quot;, error.toString());</span>
+<span class="nc" id="L265">                    }</span>
+                });
+<span class="fc" id="L267">    }</span>
+
+    private void showAttendees(int pinId) {
+<span class="fc bfc" id="L270" title="All 2 branches covered.">        if (pinId == -1) {</span>
+<span class="fc" id="L271">            return;</span>
+        }
+<span class="fc" id="L273">        Context appCtx = getMapView().getContext().getApplicationContext();</span>
+
+<span class="fc" id="L275">        JsonArrayRequest idsReq = new JsonArrayRequest(</span>
+                RSVPIN_URL + &quot;/&quot; + pinId + &quot;/participants&quot;,
+<span class="fc" id="L277">                new Response.Listener&lt;JSONArray&gt;() {</span>
+                    @Override
+                    public void onResponse(JSONArray ids) {
+<span class="fc" id="L280">                        lookUpNames(ids);</span>
+<span class="fc" id="L281">                    }</span>
+                },
+<span class="fc" id="L283">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+<span class="nc" id="L286">                       Log.d(&quot;ERROR-showattendeeds&quot;, error.toString());</span>
+                        //toast(&quot;Couldn't load attendees (HTTP &quot; + statusOf(error) + &quot;)&quot;);
+<span class="nc" id="L288">                    }</span>
+                });
+<span class="fc" id="L290">        VolleySingleton.getInstance(appCtx).addToRequestQueue(idsReq);</span>
+<span class="fc" id="L291">    }</span>
+
+    private void lookUpNames(final JSONArray ids) {
+<span class="pc bpc" id="L294" title="1 of 2 branches missed.">        if (ids.length() == 0) {</span>
+<span class="nc" id="L295">            showNameDialog(new ArrayList&lt;String&gt;());</span>
+<span class="nc" id="L296">            return;</span>
+        }
+<span class="fc" id="L298">        Context appCtx = getMapView().getContext().getApplicationContext();</span>
+
+<span class="fc" id="L300">        JsonArrayRequest usersReq = new JsonArrayRequest(</span>
+                ApiConfig.BASE_URL + &quot;/users&quot;,
+<span class="fc" id="L302">                new Response.Listener&lt;JSONArray&gt;() {</span>
+                    @Override
+                    public void onResponse(JSONArray users) {
+<span class="fc" id="L305">                        Map&lt;Integer, String&gt; namesById = new HashMap&lt;Integer, String&gt;();</span>
+<span class="fc bfc" id="L306" title="All 2 branches covered.">                        for (int i = 0; i &lt; users.length(); i++) {</span>
+<span class="fc" id="L307">                            JSONObject user = users.optJSONObject(i);</span>
+<span class="pc bpc" id="L308" title="1 of 2 branches missed.">                            if (user != null) {</span>
+<span class="fc" id="L309">                                namesById.put(user.optInt(&quot;id&quot;, -1), user.optString(&quot;name&quot;, &quot;&quot;));</span>
+                            }
+                        }
+
+<span class="fc" id="L313">                        List&lt;String&gt; names = new ArrayList&lt;String&gt;();</span>
+<span class="fc bfc" id="L314" title="All 2 branches covered.">                        for (int i = 0; i &lt; ids.length(); i++) {</span>
+<span class="fc" id="L315">                            int id = ids.optInt(i, -1);</span>
+<span class="fc" id="L316">                            String name = namesById.get(id);</span>
+<span class="pc bpc" id="L317" title="2 of 4 branches missed.">                            if (name == null || name.isEmpty()) {</span>
+<span class="nc" id="L318">                                name = &quot;User #&quot; + id;</span>
+                            }
+<span class="fc" id="L320">                            names.add(name);</span>
+                        }
+<span class="fc" id="L322">                        Collections.sort(names);</span>
+<span class="fc" id="L323">                        showNameDialog(names);</span>
+<span class="fc" id="L324">                    }</span>
+                },
+<span class="fc" id="L326">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+<span class="nc" id="L329">                        Log.d(&quot;ERRORLOOKUP&quot;, error.toString());</span>
+
+                        //toast(&quot;Couldn't load names (HTTP &quot; + statusOf(error) + &quot;)&quot;);
+<span class="nc" id="L332">                    }</span>
+                });
+<span class="fc" id="L334">        VolleySingleton.getInstance(appCtx).addToRequestQueue(usersReq);</span>
+<span class="fc" id="L335">    }</span>
+
+    private void showNameDialog(List&lt;String&gt; names) {
+<span class="fc" id="L338">        Context ctx = getMapView().getContext();      // the MapActivity</span>
+<span class="fc" id="L339">        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(ctx)</span>
+<span class="fc" id="L340">                .setTitle(&quot;Attendees (&quot; + names.size() + &quot;)&quot;);</span>
+<span class="pc bpc" id="L341" title="1 of 2 branches missed.">        if (names.isEmpty()) {</span>
+<span class="nc" id="L342">            builder.setMessage(&quot;Nobody has RSVP'd yet.&quot;);</span>
+        } else {
+<span class="fc" id="L344">            builder.setItems(names.toArray(new String[0]), null);</span>
+        }
+<span class="fc" id="L346">        builder.setPositiveButton(&quot;Close&quot;, null).show();</span>
+<span class="fc" id="L347">    }</span>
+
+    private int creatorIdOf(JSONObject pin) {
+<span class="fc" id="L350">        JSONObject note = pin.optJSONObject(&quot;Note&quot;);</span>
+<span class="pc bpc" id="L351" title="1 of 2 branches missed.">        if (note != null) {</span>
+<span class="fc" id="L352">            JSONObject noteUser = firstObject(note, &quot;user&quot;, &quot;User&quot;);</span>
+<span class="fc bfc" id="L353" title="All 2 branches covered.">            if (noteUser != null) {</span>
+<span class="fc" id="L354">                return noteUser.optInt(&quot;id&quot;, -1);</span>
+            }
+        }
+<span class="fc" id="L357">        JSONObject pinUser = firstObject(pin, &quot;user&quot;, &quot;User&quot;);</span>
+<span class="pc bpc" id="L358" title="1 of 2 branches missed.">        if (pinUser != null) {</span>
+<span class="fc" id="L359">            return pinUser.optInt(&quot;id&quot;, -1);</span>
+        }
+<span class="nc" id="L361">        return -1;</span>
+    }
+
+    private JSONObject firstObject(JSONObject parent, String keyA, String keyB) {
+<span class="fc" id="L365">        JSONObject found = parent.optJSONObject(keyA);</span>
+<span class="fc bfc" id="L366" title="All 2 branches covered.">        if (found == null) {</span>
+<span class="fc" id="L367">            found = parent.optJSONObject(keyB);</span>
+        }
+<span class="fc" id="L369">        return found;</span>
+    }
+
+    private int statusOf(VolleyError error) {
+<span class="pc bpc" id="L373" title="1 of 2 branches missed.">        if (error.networkResponse != null) {</span>
+<span class="fc" id="L374">            return error.networkResponse.statusCode;</span>
+        }
+<span class="nc" id="L376">        return -1;</span>
+    }
+
+    /** One StringRequest builder for all the plain GET/POST/DELETE calls. */
+    private void send(int method, String url, Response.Listener&lt;String&gt; ok,
+                      Response.ErrorListener failed) {
+<span class="fc bfc" id="L382" title="All 2 branches covered.">        final boolean needsEmptyBody = (method == Request.Method.POST);</span>
+<span class="fc" id="L383">        StringRequest req = new StringRequest(method, url, ok, failed) {</span>
+            @Override
+            public byte[] getBody() {
+<span class="pc bpc" id="L386" title="1 of 2 branches missed.">                if (needsEmptyBody) {</span>
+<span class="fc" id="L387">                    return new byte[0];     // some HTTP stacks refuse a POST with no body</span>
+                }
+<span class="nc" id="L389">                return null;</span>
+            }
+        };
+<span class="fc" id="L392">        Context appCtx = getMapView().getContext().getApplicationContext();</span>
+<span class="fc" id="L393">        VolleySingleton.getInstance(appCtx).addToRequestQueue(req);</span>
+<span class="fc" id="L394">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

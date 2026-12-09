@@ -1,5 +1,6 @@
 package com.project1_sd_2.moderation.moderationTask;
 
+import com.project1_sd_2.moderation.Moderator;
 import com.project1_sd_2.moderation.ModeratorRepository;
 import com.project1_sd_2.notes.NoteRepository;
 import com.project1_sd_2.pin.dynamicPins.chat.ChatRepository;
@@ -30,7 +31,7 @@ public class ModeratorTaskService {
     ModeratorRepository modRepository;
 
     // Existing (Hard Coded) filter IDs. Use this to check input filter ID for methods that need it.
-    private static final Set<Integer> VALID_FILTERS = Set.of(1,2,3,4);
+    private static final Set<Integer> VALID_FILTERS = Set.of(1,2,3,4,5);
 
     public ModeratorTask postMethod(ModeratorTask task) {
 
@@ -72,6 +73,11 @@ public class ModeratorTaskService {
         return taskRepository.findAll();
     }
 
+    // Get all Queued Tasks by their Filter ID
+    List<ModeratorTask> getAvailableTasksByFilter(int filterId) {
+        checkFilter(filterId);
+        return taskRepository.findByFilterIdAndStatus(filterId, ModeratorTask.TaskStatus.QUEUED);
+    }
 
     // Get next task in queue (by Filter ID)    (also make sure they are queued and not assigned).
     public ModeratorTask getNextTask(int filterId) {

@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.project1_sd_2.notes.*;
 import com.project1_sd_2.user.*;
 import com.project1_sd_2.subfilter.SubFilter;
+import com.project1_sd_2.user.photos.Photo;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -78,6 +79,13 @@ public class Pin {
     @JoinColumn(name = "note_id")
     @JsonProperty("Note")
     private Note note;
+
+
+    // Each* Pin has a photo
+    @OneToOne
+    @JoinColumn(name = "photo_id")
+    @JsonProperty("Photo")
+    private Photo photo;
 
     // Getters and Setters:
 
@@ -154,4 +162,8 @@ public class Pin {
     public void setSubFilter(SubFilter subFilter) {
         this.subFilter = subFilter;
     }
+
+    // Photos
+    public Photo getPhoto() { return photo; }
+    public void setPhoto(Photo photo) { this.photo = photo; }
 }

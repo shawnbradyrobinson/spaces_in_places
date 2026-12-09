@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CreatePollPinDialogFragment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.project1_sd_2</a> &gt; <span class="el_source">CreatePollPinDialogFragment.java</span></div><h1>CreatePollPinDialogFragment.java</h1><pre class="source lang-java linenums">package com.example.project1_sd_2;
+
+import android.content.Context;
+import android.os.Bundle;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.EditText;
+
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * A simple {@link Fragment} subclass.
+ * Use the {@link CreatePollPinDialogFragment#newInstance} factory method to
+ * create an instance of this fragment.
+ */
+public class CreatePollPinDialogFragment extends BottomSheetDialogFragment {
+
+    // TODO: Rename parameter arguments, choose names that match
+    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
+    private static final String ARG_PARAM1 = &quot;param1&quot;;
+    private static final String ARG_PARAM2 = &quot;param2&quot;;
+
+    // TODO: Rename and change types of parameters
+    private String mParam1;
+    private String mParam2;
+
+
+
+    private static final String KEY_OPTIONS = &quot;Options&quot;;
+    private static final int DEFAULT_FILTER_ID = 3; //social by default
+
+<span class="fc" id="L56">    private static final String[] DURATION_LABELS = {&quot;1 hour&quot;, &quot;6 hours&quot;, &quot;24 hours&quot;, &quot;3 days&quot;};</span>
+<span class="fc" id="L57">    private static final double[] DURATION_HOURS = {1.0, 6.0, 24.0, 72.0};</span>
+
+    private static final int DEFAULT_DURATION_INDEX = 2; //24 hours by default
+
+<span class="fc" id="L61">    private static final int[] OPTION_IDS = {</span>
+            R.id.poll_option_1, R.id.poll_option_2, R.id.poll_option_3, R.id.poll_option_4
+    };
+
+    private static final String ARG_LAT = &quot;lat&quot;;
+    private static final String ARG_LONG = &quot;long&quot;;
+    private static final String ARG_USERID = &quot;user_id&quot;;
+
+    private AddPinDialogFragment.OnPinSaveListener listener;
+
+    private double mLat;
+    private double mLong;
+    private int mUserId;
+<span class="fc" id="L74">    private int visibleOptions = 2;</span>
+
+
+
+
+<span class="fc" id="L79">    public CreatePollPinDialogFragment() {</span>
+        // Required empty public constructor
+<span class="fc" id="L81">    }</span>
+
+    /**
+     * Use this factory method to create a new instance of
+     * this fragment using the provided parameters.
+     *
+     * @param param1 Parameter 1.
+     * @param param2 Parameter 2.
+     * @return A new instance of fragment CreatePollPinDialogFragment.
+     */
+    // TODO: Rename and change types and number of parameters
+    public static CreatePollPinDialogFragment newInstance(double lat, double lng, int user_id) {
+<span class="fc" id="L93">        CreatePollPinDialogFragment fragment = new CreatePollPinDialogFragment();</span>
+<span class="fc" id="L94">        Bundle args = new Bundle();</span>
+<span class="fc" id="L95">        args.putDouble(ARG_LAT, lat);</span>
+<span class="fc" id="L96">        args.putDouble(ARG_LONG, lng);</span>
+<span class="fc" id="L97">        args.putInt(ARG_USERID, user_id);</span>
+<span class="fc" id="L98">        fragment.setArguments(args);</span>
+<span class="fc" id="L99">        return fragment;</span>
+    }
+
+    @Override
+    public void onAttach(@NonNull Context context){
+<span class="fc" id="L104">        super.onAttach(context);</span>
+<span class="pc bpc" id="L105" title="1 of 2 branches missed.">        if (context instanceof AddPinDialogFragment.OnPinSaveListener){</span>
+<span class="fc" id="L106">            listener = (AddPinDialogFragment.OnPinSaveListener) context;</span>
+        }
+<span class="fc" id="L108">    }</span>
+
+
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+<span class="fc" id="L114">        super.onCreate(savedInstanceState);</span>
+<span class="pc bpc" id="L115" title="1 of 2 branches missed.">        if (getArguments() != null) {</span>
+<span class="fc" id="L116">            mLat = getArguments().getDouble(ARG_LAT);</span>
+<span class="fc" id="L117">            mLong = getArguments().getDouble(ARG_LONG);</span>
+<span class="fc" id="L118">            mUserId = getArguments().getInt(ARG_USERID);</span>
+        }
+<span class="fc" id="L120">    }</span>
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
+        // Inflate the layout for this fragment
+<span class="fc" id="L126">        return inflater.inflate(R.layout.fragment_create_poll_pin_dialog, container, false);</span>
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState){
+<span class="fc" id="L131">        super.onViewCreated(view, savedInstanceState);</span>
+
+<span class="fc" id="L133">        final EditText questionField = view.findViewById(R.id.poll_question_input);</span>
+<span class="fc" id="L134">        final EditText[] optionFields = new EditText[OPTION_IDS.length];</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">        for (int i =0; i &lt; OPTION_IDS.length; i++){</span>
+<span class="fc" id="L136">            optionFields[i] = view.findViewById(OPTION_IDS[i]);</span>
+        }
+<span class="fc" id="L138">        final Button addOptionButton = view.findViewById(R.id.poll_add_option_button);</span>
+<span class="fc" id="L139">        final ChipGroup durationChips = view.findViewById(R.id.poll_duration_chip_group);</span>
+<span class="fc" id="L140">        Button cancelButton = view.findViewById(R.id.poll_cancel_button);</span>
+<span class="fc" id="L141">        final Button createButton = view.findViewById(R.id.poll_create_button);</span>
+
+<span class="fc bfc" id="L143" title="All 2 branches covered.">        for (int i =0; i &lt; DURATION_LABELS.length; i++){</span>
+<span class="fc" id="L144">            Chip chip = new Chip(requireContext());</span>
+<span class="fc" id="L145">            chip.setId(View.generateViewId());</span>
+<span class="fc" id="L146">            chip.setText(DURATION_LABELS[i]);</span>
+<span class="fc" id="L147">            chip.setCheckable(true);</span>
+<span class="fc" id="L148">            chip.setTag(DURATION_HOURS[i]);</span>
+<span class="fc" id="L149">            durationChips.addView(chip);</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">            if (i == DEFAULT_DURATION_INDEX){</span>
+<span class="fc" id="L151">                chip.setChecked(true);</span>
+            }
+        }
+
+<span class="fc" id="L155">        addOptionButton.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="fc bfc" id="L158" title="All 2 branches covered.">                if (visibleOptions &lt; optionFields.length){</span>
+<span class="fc" id="L159">                    optionFields[visibleOptions].setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L160">                    visibleOptions++;</span>
+                }
+<span class="fc bfc" id="L162" title="All 2 branches covered.">                if (visibleOptions &gt;= optionFields.length){</span>
+<span class="fc" id="L163">                    addOptionButton.setVisibility(View.GONE);</span>
+                }
+<span class="fc" id="L165">            }</span>
+        });
+
+<span class="fc" id="L168">        cancelButton.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="fc" id="L171">                dismiss();</span>
+<span class="fc" id="L172">            }</span>
+        });
+
+<span class="fc" id="L175">        createButton.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="fc" id="L178">                final String question = questionField.getText().toString().trim();</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">                if (question.isEmpty()){</span>
+<span class="fc" id="L180">                    return;</span>
+                }
+
+<span class="fc" id="L183">                List&lt;String&gt; options = new ArrayList&lt;String&gt;();</span>
+<span class="fc" id="L184">                Set&lt;String&gt; seen = new HashSet&lt;String&gt;();</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">                for (int i =0; i &lt; visibleOptions; i++){</span>
+<span class="fc" id="L186">                    String label = optionFields[i].getText().toString().trim();</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">                    if(label.isEmpty()){</span>
+<span class="fc" id="L188">                        continue;</span>
+                    }
+<span class="fc bfc" id="L190" title="All 2 branches covered.">                    if (!seen.add(label.toLowerCase())){</span>
+<span class="fc" id="L191">                        return;</span>
+                    }
+<span class="fc" id="L193">                    options.add(label);</span>
+                }
+<span class="fc bfc" id="L195" title="All 2 branches covered.">                if (options.size() &lt; 2){</span>
+<span class="fc" id="L196">                    return;</span>
+                }
+
+<span class="fc" id="L199">                double hours = DURATION_HOURS[DEFAULT_DURATION_INDEX];</span>
+<span class="fc" id="L200">                int checkedId = durationChips.getCheckedChipId();</span>
+<span class="pc bpc" id="L201" title="1 of 2 branches missed.">                if(checkedId != View.NO_ID){</span>
+<span class="fc" id="L202">                    Chip chip = durationChips.findViewById(checkedId);</span>
+<span class="fc" id="L203">                    hours = (Double) chip.getTag();</span>
+                }
+<span class="fc" id="L205">                JSONObject body = new JSONObject();</span>
+                try {
+<span class="fc" id="L207">                    JSONObject user_body = new JSONObject();</span>
+<span class="fc" id="L208">                    user_body.put(&quot;id&quot;, mUserId);</span>
+<span class="fc" id="L209">                    JSONObject note_body = new JSONObject();</span>
+<span class="fc" id="L210">                    note_body.put(&quot;note&quot;, question);</span>
+<span class="fc" id="L211">                    note_body.put(&quot;user&quot;, user_body);</span>
+
+<span class="fc" id="L213">                    JSONArray optionArray = new JSONArray();</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">                    for (String label : options) {</span>
+<span class="fc" id="L215">                        optionArray.put(label);</span>
+<span class="fc" id="L216">                    }</span>
+
+<span class="fc" id="L218">                    body.put(&quot;PinName&quot;, question);</span>
+<span class="fc" id="L219">                    body.put(&quot;Pin_Long&quot;, mLong);</span>
+<span class="fc" id="L220">                    body.put(&quot;Pin_Lat&quot;, mLat);</span>
+<span class="fc" id="L221">                    body.put(&quot;Duration&quot;, hours);</span>
+<span class="fc" id="L222">                    body.put(&quot;FilterId&quot;, DEFAULT_FILTER_ID);</span>
+<span class="fc" id="L223">                    body.put(&quot;Note&quot;, note_body);</span>
+<span class="fc" id="L224">                    body.put(PollResults.KEY_QUESTION, question);</span>
+<span class="fc" id="L225">                    body.put(KEY_OPTIONS, optionArray);</span>
+<span class="nc" id="L226">                } catch (JSONException e) {</span>
+<span class="nc" id="L227">                    Log.e(&quot;POLL_PIN_REQ&quot;, e.toString());</span>
+<span class="nc" id="L228">                    return;</span>
+<span class="fc" id="L229">                }</span>
+
+<span class="fc" id="L231">                Log.d(&quot;POLL_PIN_REQ&quot;, body.toString());</span>
+
+                if(PollControls.SAMPLE_DATA){
+                    dismissAllowingStateLoss();
+                    return;
+                }
+
+<span class="fc" id="L238">                createButton.setEnabled(false);</span>
+<span class="fc" id="L239">                postPoll(body, question, createButton);</span>
+
+
+
+
+
+
+
+
+
+
+
+
+<span class="fc" id="L252">            }</span>
+        });
+
+<span class="fc" id="L255">    }</span>
+
+    private void postPoll(JSONObject body, final String question, final Button createButton) {
+<span class="fc" id="L258">        JsonObjectRequest req = new JsonObjectRequest(</span>
+                Request.Method.POST,
+                PollControls.POLL_URL,
+                body,
+<span class="fc" id="L262">                new Response.Listener&lt;JSONObject&gt;() {</span>
+                    @Override
+                    public void onResponse(JSONObject response) {
+<span class="fc" id="L265">                        Log.d(&quot;Poll pin post worked&quot;, response.toString());</span>
+<span class="pc bpc" id="L266" title="1 of 2 branches missed.">                        if (listener != null) {</span>
+<span class="fc" id="L267">                            listener.onPinSave(question, mLat, mLong);</span>
+                        }
+<span class="fc" id="L269">                        dismissAllowingStateLoss();</span>
+<span class="fc" id="L270">                    }</span>
+                },
+<span class="fc" id="L272">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+<span class="nc" id="L275">                        int status = -1;</span>
+<span class="nc" id="L276">                        String responseBody = &quot;&quot;;</span>
+<span class="nc bnc" id="L277" title="All 2 branches missed.">                        if (error.networkResponse != null) {</span>
+<span class="nc" id="L278">                            status = error.networkResponse.statusCode;</span>
+<span class="nc bnc" id="L279" title="All 2 branches missed.">                            if (error.networkResponse.data != null) {</span>
+<span class="nc" id="L280">                                responseBody = new String(error.networkResponse.data,</span>
+                                        StandardCharsets.UTF_8);
+                            }
+                        }
+<span class="nc" id="L284">                        Log.e(&quot;Poll pin POST&quot;, &quot;status=&quot; + status + &quot; body=&quot; + responseBody);</span>
+<span class="nc" id="L285">                        createButton.setEnabled(true);</span>
+<span class="nc" id="L286">                    }</span>
+                });
+<span class="fc" id="L288">        VolleySingleton.getInstance(requireContext().getApplicationContext()).addToRequestQueue(req);</span>
+<span class="fc" id="L289">    }</span>
+
+
+
+    @Override
+    public void onDetach() {
+<span class="fc" id="L295">        super.onDetach();</span>
+<span class="fc" id="L296">        listener = null;</span>
+<span class="fc" id="L297">    }</span>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

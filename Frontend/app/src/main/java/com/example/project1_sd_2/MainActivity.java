@@ -38,19 +38,19 @@ public class MainActivity extends AppCompatActivity {
         Button login_button = findViewById(R.id.login_button);
         Button signup_button = findViewById(R.id.signup_button);
 
-        //Temporary Buttons to access deeper features that aren't fully implemented in the user experience
-        Button admin_button = findViewById(R.id.admin_button);
-        Button map_button = findViewById(R.id.map_activity);
-        Button notes_button = findViewById(R.id.notes_button);
-        Button websocket_chat = findViewById(R.id.websocket_chat);
+//        //Temporary Buttons to access deeper features that aren't fully implemented in the user experience
+//        Button admin_button = findViewById(R.id.admin_button);
+//        Button map_button = findViewById(R.id.map_activity);
+//        Button notes_button = findViewById(R.id.notes_button);
+//        Button websocket_chat = findViewById(R.id.websocket_chat);
 
 
         //Intents set up screen to screen navigation
         Intent goToLogIn = new Intent(MainActivity.this, LogInActivity.class);
         Intent goToSignUp = new Intent(MainActivity.this, SignUpActivity.class);
-        Intent goToNotes = new Intent(MainActivity.this, AddNoteActivity.class);
-        Intent goToAdmin = new Intent(MainActivity.this, AdminActivity.class);
-        Intent goToMap = new Intent(MainActivity.this, MapActivity.class);
+//        Intent goToNotes = new Intent(MainActivity.this, AddNoteActivity.class);
+//        Intent goToAdmin = new Intent(MainActivity.this, AdminActivity.class);
+//        Intent goToMap = new Intent(MainActivity.this, MapActivity.class);
 
 
         //Button Listeners describe what should happen when that button is clicked
@@ -69,28 +69,28 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        notes_button.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(goToNotes);
-            }
-        });
-
-
-        admin_button.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(goToAdmin);
-            }
-        });
-
-
-        map_button.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(goToMap);
-            }
-        });
+//        notes_button.setOnClickListener(new View.OnClickListener() {
+//            @Override
+//            public void onClick(View v) {
+//                startActivity(goToNotes);
+//            }
+//        });
+//
+//
+//        admin_button.setOnClickListener(new View.OnClickListener() {
+//            @Override
+//            public void onClick(View v) {
+//                startActivity(goToAdmin);
+//            }
+//        });
+//
+//
+//        map_button.setOnClickListener(new View.OnClickListener() {
+//            @Override
+//            public void onClick(View v) {
+//                startActivity(goToMap);
+//            }
+//        });
 
         //getWindow().setStatusBarColor(Color.TRANSPARENT);
 

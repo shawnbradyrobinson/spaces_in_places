@@ -70,13 +70,28 @@
                 >
 
             </Button>
+
+            <Button
+                android:id="@+id/map_act_my_photos_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="PHOTOS">
+
+            </Button>
+            <Button
+                android:id="@+id/map_act_mod_tasks_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="TASKS"
+                android:visibility="gone"
+                >
+
+            </Button>
             <Button
                 android:id="@+id/map_act_logout_button"
                 android:layout_height="wrap_content"
                 android:layout_width="wrap_content"
-                android:text="LOG OUT"
-
-                >
+                android:text="LOG OUT">
             </Button>
 
         </LinearLayout>

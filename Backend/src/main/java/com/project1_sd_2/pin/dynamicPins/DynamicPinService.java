@@ -14,6 +14,7 @@ import com.project1_sd_2.user.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
@@ -68,6 +69,7 @@ public class DynamicPinService {
         dPin.setNote(note);
         dPin.setUser(note.getUser());
         dPin.setLobby(dPin.getLobby());
+        dPin.setPhoto(null);
 
         dynamicPinRepository.save(dPin);
         return dPin;
@@ -104,6 +106,7 @@ public class DynamicPinService {
 
 
     // Delete A Dynamic Pin
+    @Transactional
     public String deleteDynamicPin(int id) {
 
         // Get Dynamic Pin
@@ -168,6 +171,7 @@ public class DynamicPinService {
         gPin.setNumWins(0);     // Default Value
         gPin.setNumLoses(0);    // Default Value
         gPin.setRageQuits(0);   // Default Value
+        gPin.setPhoto(null);    // Default Value
 
         gamePinRepository.save(gPin);
         return gPin;
@@ -391,7 +395,7 @@ public class DynamicPinService {
      * @return changedTime
      */
     // This method is purposefully longer than needed to make it easier to understand
-    LocalDateTime changeTime(LocalDateTime baseTime, Double duration) {
+    public LocalDateTime changeTime(LocalDateTime baseTime, Double duration) {
 
         if (duration == null) { // Set expiration time for the last second of the year 9999. i.e. it doesn't expire
             return MAX_TIME;

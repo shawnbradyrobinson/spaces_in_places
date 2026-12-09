@@ -83,7 +83,8 @@ public class GamePinInfoWindow extends InfoWindow {
                 Context ctx = getMapView().getContext();
                 if (ctx instanceof FragmentActivity && pinId != -1) {
                     FragmentActivity activity = (FragmentActivity) ctx;
-                    EditPinDialogFragment edit_fragment = EditPinDialogFragment.newInstance(pinId);
+                    EditPinDialogFragment edit_fragment = EditPinDialogFragment.newInstance(
+                            pinId, pin.optString("PinName", ""), false);
                     edit_fragment.show(activity.getSupportFragmentManager(), "EditPinDialogFragment");
                 }
                 close();

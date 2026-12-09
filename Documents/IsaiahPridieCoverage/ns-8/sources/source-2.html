@@ -1,0 +1,544 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > ChatController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.project1_sd_2.pin.dynamicPins.chat</a>
+</div>
+
+<h1>Coverage Summary for Class: ChatController (com.project1_sd_2.pin.dynamicPins.chat)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">ChatController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    61.5%
+  </span>
+  <span class="absValue">
+    (8/13)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    29.4%
+  </span>
+  <span class="absValue">
+    (30/102)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    60.5%
+  </span>
+  <span class="absValue">
+    (69/114)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.project1_sd_2.pin.dynamicPins.chat;
+&nbsp;
+&nbsp;import com.project1_sd_2.moderation.moderationTask.ModeratorTask;
+&nbsp;import com.project1_sd_2.moderation.moderationTask.ModeratorTaskController;
+&nbsp;import com.project1_sd_2.moderation.moderationTask.ModeratorTaskRepository;
+&nbsp;import com.project1_sd_2.moderation.moderationTask.ModeratorTaskService;
+&nbsp;import com.project1_sd_2.pin.dynamicPins.DynamicPin;
+&nbsp;import com.project1_sd_2.pin.dynamicPins.DynamicPinRepository;
+&nbsp;import com.project1_sd_2.pin.dynamicPins.lobby.Lobby;
+&nbsp;import com.project1_sd_2.pin.dynamicPins.lobby.LobbyRepository;
+&nbsp;import com.project1_sd_2.pin.dynamicPins.lobbyParticipant.LobbyParticipant;
+&nbsp;import com.project1_sd_2.pin.dynamicPins.lobbyParticipant.LobbyParticipantRepository;
+&nbsp;import com.project1_sd_2.user.UserRepository;
+&nbsp;import io.swagger.v3.oas.annotations.Operation;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;import org.springframework.web.server.ResponseStatusException;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;/**
+&nbsp; * Class used to control functionality of chats
+&nbsp; * 
+&nbsp; * @author Isaiah Pridie
+&nbsp; */
+&nbsp;
+&nbsp;@RestController
+<b class="fc">&nbsp;public class ChatController {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    ChatRepository chatRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    LobbyRepository lobbyRepository;
+&nbsp;
+&nbsp;    private static final String success = &quot;{\&quot;message\&quot;:\&quot;success\&quot;}&quot;;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private UserRepository userRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private LobbyParticipantRepository lobbyParticipantRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private DynamicPinRepository dynamicPinRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private ModeratorTaskRepository modTaskRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private ModeratorTaskController modTaskController;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private ModeratorTaskService modTaskService;
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get ALL Chats
+&nbsp;     * @return A list of Chats from all Lobbies
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Get ALL Chats&quot;)
+&nbsp;    @GetMapping(path = &quot;/chats&quot;)
+&nbsp;    List&lt;Chat&gt; getAllChats() {
+<b class="nc">&nbsp;        return chatRepository.findAll();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get All Chats with a specified Sub-String in it
+&nbsp;     * @param keyword Keyword is a substring to look for in the notes. Think of as argument for CTRL + F
+&nbsp;     * @return A list of Chat(s) that contains this keyword
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Get All Chats with a specified Sub-String in it&quot;)
+&nbsp;    @GetMapping(path = &quot;/chats/keyword/{keyword}&quot;)
+&nbsp;    List&lt;Chat&gt; getChatsByNote(@PathVariable String keyword) {
+<b class="nc">&nbsp;        return chatRepository.findAllByNoteContainingIgnoreCase(keyword);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Create a new Chat.
+&nbsp;     * &lt;br&gt;Request Body Syntax:
+&nbsp;     * &lt;br&gt;     {                                           &lt;ul&gt;
+&nbsp;     *              &quot;LobbyId&quot;: int,
+&nbsp;     * &lt;br&gt;         &quot;UserId&quot;:  int,
+&nbsp;     * &lt;br&gt;         &quot;Note&quot;:    &quot;String&quot;
+&nbsp;     * &lt;/ul&gt;    }
+&nbsp;     *
+&nbsp;     * @param chat Request Body sent from Frontend to create a new chat
+&nbsp;     * @return A new Chat
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Create a new Chat.&quot;)
+&nbsp;    @PostMapping(path = &quot;/chats&quot;)
+&nbsp;    Chat newChat(@RequestBody Chat chat) {
+&nbsp;
+&nbsp;        // Check if chat even exists
+<b class="pc">&nbsp;        if (chat == null) { return null; }</b>
+<b class="pc">&nbsp;        if (chat.getId() != 0) { return null; }</b>
+<b class="pc">&nbsp;        if (chat.getNote() == null) { return null; }</b>
+&nbsp;
+&nbsp;        // Check inputs
+<b class="pc">&nbsp;        if (chat.getUserId() == 0) { return null; }</b>
+<b class="pc">&nbsp;        if (chat.getLobbyId() == 0) { return null; }</b>
+&nbsp;
+&nbsp;        // Check if lobby object even exists
+<b class="fc">&nbsp;        Lobby lobby = lobbyRepository.findById(chat.getLobbyId());</b>
+<b class="pc">&nbsp;        if (lobby == null) { return null; }</b>
+&nbsp;
+&nbsp;        // Check if user is in the correct Lobby  (Check for user in Lobby Participant table
+<b class="pc">&nbsp;        if (userRepository.findById(chat.getUserId()) == null) { return null; }</b>
+<b class="fc">&nbsp;        LobbyParticipant participant = lobbyParticipantRepository.findFirstByUser_Id(chat.getUserId());</b>
+<b class="pc">&nbsp;        if (participant == null) { return null; }</b>
+<b class="pc">&nbsp;        if (participant.getLobby().getId() != chat.getLobbyId()) { return null; }   // if the two IDs do not match</b>
+&nbsp;
+<b class="fc">&nbsp;        chat.setIsFlagged(false);   // By default, a chat is (intuitively) not flagged for moderation</b>
+<b class="fc">&nbsp;        chatRepository.save(chat);</b>
+<b class="fc">&nbsp;        return chat;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Flag a chat as needing to be moderated.
+&nbsp;     * &lt;br&gt;This method sets the &quot;isFlagged&quot; variable to true.
+&nbsp;     * @param chatId ID of the Chat needing to be flagged
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Flag a chat as needing to be moderated.&quot;)
+&nbsp;    @PatchMapping(path = &quot;/chats/flag/{chatId}&quot;)
+&nbsp;    void flagChat(@PathVariable int chatId) {
+<b class="pc">&nbsp;        if (chatId &gt; 0) {   // Check chatId is valid</b>
+<b class="fc">&nbsp;            Chat chat = chatRepository.findById(chatId);</b>
+<b class="pc">&nbsp;            if (chat != null) { // Check Chat is valid</b>
+<b class="fc">&nbsp;                chat.setIsFlagged(true);</b>
+<b class="fc">&nbsp;                chatRepository.save(chat);</b>
+&nbsp;
+<b class="fc">&nbsp;                chatFlagHandler(chatId);    // Call method directly below me to handle the flag</b>
+&nbsp;            }
+&nbsp;        } // end initial if statement
+&nbsp;    } // end method
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Flag a chat as needing to be moderated.
+&nbsp;     * @param chatId ID of the Chat needing to be flagged.
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Flag a chat as needing to be moderated.&quot;)
+&nbsp;//    @PatchMapping(path = &quot;/chats/unFlag/{chatId}&quot;)
+&nbsp;    void chatFlagHandler(@PathVariable int chatId) {
+<b class="pc">&nbsp;        if (chatId != 0) {   // Check chatId is valid</b>
+<b class="fc">&nbsp;            Chat chat = chatRepository.findById(chatId);</b>
+<b class="pc">&nbsp;            if (chat != null) { // Check Chat is valid</b>
+&nbsp;
+&nbsp;                // Check if a moderator task already exists for this object
+&nbsp;                ModeratorTask taskCheck;
+<b class="fc">&nbsp;                taskCheck = modTaskRepository.findByObjectTypeAndObjectId(ModeratorTask.ObjectType.CHAT, chatId);</b>
+<b class="fc">&nbsp;                if (taskCheck != null) { return; }   // A report task has already been created</b>
+&nbsp;
+&nbsp;
+&nbsp;                // Make post to Moderator Task Table
+<b class="fc">&nbsp;                ModeratorTask task = new ModeratorTask();</b>
+&nbsp;
+&nbsp;                // Set Filter ID:
+&nbsp;                    // Get Dynamic Pin
+<b class="fc">&nbsp;                    int lobbyId = chat.getLobbyId();    // Get Lobby ID</b>
+<b class="pc">&nbsp;                    if (lobbyId &lt;= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Flagging a Chat Failed. Lobby ID of Chat does not exist. (was 0 or negative) &quot;) ;}</b>
+<b class="fc">&nbsp;                    DynamicPin dynPin = dynamicPinRepository.findByLobby_Id(lobbyId);</b>
+<b class="pc">&nbsp;                    if (dynPin == null) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Flagging a Chat Failed. DynamicPin of Chat does not exist. (was null) &quot;); }</b>
+<b class="fc">&nbsp;                    int filterId = dynPin.getFilterId();</b>
+<b class="pc">&nbsp;                    if (filterId &lt;= 0) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Flagging a Chat Failed. FilterID of DynamicPin of Chat does not exist. (was 0 or negative) &quot;); }</b>
+&nbsp;
+<b class="fc">&nbsp;                task.setFilterId(filterId);</b>
+&nbsp;
+&nbsp;                // Set Object Type (chat)
+<b class="fc">&nbsp;                task.setObjectType(ModeratorTask.ObjectType.CHAT);</b>
+&nbsp;
+&nbsp;                // Set Object ID
+<b class="fc">&nbsp;                task.setObjectId(chatId);</b>
+&nbsp;
+&nbsp;                // Set default fields and save to task repository
+<b class="fc">&nbsp;                modTaskService.postMethod(task);</b>
+&nbsp;
+<b class="fc">&nbsp;            chat.setIsFlagged(false);</b>
+<b class="fc">&nbsp;            chatRepository.save(chat);</b>
+&nbsp;            }
+&nbsp;        } // end initial if statement
+&nbsp;    } // end method
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Patch a Chat note.
+&nbsp;     * @param chatId ID of the chat needing to be changed
+&nbsp;     * @return The updated Chat
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Patch a Chat note.&quot;)
+&nbsp;    @PatchMapping(path = &quot;/chats/note/{chatId}&quot;)
+&nbsp;    String patchNoteChat(@PathVariable int chatId, @RequestBody String newNote){
+<b class="pc">&nbsp;        if (chatId == 0) { return null; }</b>
+<b class="pc">&nbsp;        if (newNote == null) { newNote = &quot;&quot;; }  // Make the note blank</b>
+&nbsp;
+<b class="fc">&nbsp;        Chat chat = chatRepository.findById(chatId);</b>
+<b class="pc">&nbsp;        if (chat == null) { return null; }</b>
+&nbsp;
+<b class="fc">&nbsp;        chat.setNote(newNote);</b>
+<b class="fc">&nbsp;        chatRepository.save(chat);</b>
+<b class="fc">&nbsp;        return newNote;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Change the Lobby a chat is in.
+&nbsp;     * &lt;br&gt;Not helpful currently. May be in the future if merging pins/lobbies can be a future feature or somehow useful.
+&nbsp;     * @param chatId ID of the chat being moved.
+&nbsp;     * @param newLobbyId ID of the lobby the chat is being moved to.
+&nbsp;     * @return An updated Chat object.
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Change the Lobby a chat is in.&quot;)
+&nbsp;    @PatchMapping(path = &quot;/chats/{chatId}/newLobby/{newLobbyId}&quot;)
+&nbsp;    Chat changeChatLobby(@PathVariable int chatId, @PathVariable int newLobbyId) {
+&nbsp;
+&nbsp;        // Check if IDs are passed in correctly
+<b class="nc">&nbsp;        if (newLobbyId == 0) { return null; }</b>
+<b class="nc">&nbsp;        if (chatId == 0) { return null; }</b>
+&nbsp;
+&nbsp;        // Check if Objects referenced by given IDs exist
+<b class="nc">&nbsp;        Chat chat = chatRepository.findById(chatId);</b>
+<b class="nc">&nbsp;        if (chat == null) { return null; }</b>
+<b class="nc">&nbsp;        Lobby lobby = lobbyRepository.findById(newLobbyId);</b>
+<b class="nc">&nbsp;        if (lobby == null) { return null; }</b>
+&nbsp;
+<b class="nc">&nbsp;        chat.setLobbyId(newLobbyId);</b>
+<b class="nc">&nbsp;        chatRepository.save(chat);</b>
+<b class="nc">&nbsp;        return chat;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Delete a Chat.
+&nbsp;     * @param chatId ID of the chat to be deleted
+&nbsp;     * @return A string saying &quot;success&quot; OR a string saying &quot;failure&quot; and why it failed.
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Delete a Chat.&quot;)
+&nbsp;    @DeleteMapping(path = &quot;/chats/{chatId}&quot;)
+&nbsp;    public String deleteChat(@PathVariable int chatId) {    // Needs to be public so service classes can call it
+<b class="pc">&nbsp;        if (chatId &lt;= 0) {</b>
+&nbsp;//          return failureChatIdDNE;
+<b class="nc">&nbsp;            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to Delete Chat. Chat ID is not recognized. (was 0 or negative) &quot; );</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        Chat chat = chatRepository.findById(chatId);</b>
+<b class="pc">&nbsp;        if (chat == null) {</b>
+<b class="nc">&nbsp;            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Failed to Delete Chat. No Existing Chat has the entered Chat ID. (was null) &quot; );</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Check if chat to be deleted is in the moderation queue
+<b class="fc">&nbsp;        ModeratorTask task = modTaskRepository.findByObjectTypeAndObjectId(ModeratorTask.ObjectType.CHAT, chatId);</b>
+<b class="fc">&nbsp;        if (task != null) { // If there is a task for it inside the queue</b>
+<b class="fc">&nbsp;            modTaskService.deleteTask(task.getId());</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        chatRepository.deleteById(chatId);</b>
+&nbsp;
+<b class="fc">&nbsp;        return success;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    // The methods below might not work?
+&nbsp;        // An undisclosed resource tipped me off that Android Volley doesn&#39;t reliably
+&nbsp;        // support Request Bodies for GET and DELETE like it does for POST methods
+&nbsp;
+&nbsp;
+&nbsp;    // TODO: For deletes - Check dependencies first! Specifically in the context of moderation
+&nbsp;        // TEMPORARY (or permanent?) FIX: CONTINUOUSLY CHECK TASKS WHEN MODERATING
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Dynamic Get Chat(s)
+&nbsp;     *&lt;br&gt; My excuse for having this:
+&nbsp;     *     A potential consequence of have ALL chats from ALL lobbies in ONE table is difficulty finding
+&nbsp;     *     a specific chat. This method, as inefficient as it looks, should help resolve this issue.
+&nbsp;     *&lt;br&gt;
+&nbsp;     *&lt;br&gt; Frontend enters 1, 2, 3, or 4 values for the fields listed below in the table.
+&nbsp;     *&lt;br&gt; This method finds a Chat(s) fitting the fields and returns it to the frontend.
+&nbsp;     *     Each field has an assigned number. If a field is not null (zero), it is used to search.
+&nbsp;     *     Fields used have their number added to a sum such that no combination will have the same sum.
+&nbsp;     *     This allows the sum to be used in a switch-case and return the correct Chat(s). There are 4
+&nbsp;     *     fields that can be used. 2^4 is 16, thus 16 combinations exist. However, if the id field is
+&nbsp;     *     null, the other fields are &quot;Don&#39;t Care&quot;. This cuts the combinations down to 16/2 + 1.
+&nbsp;     *&lt;br&gt;
+&nbsp;     *&lt;br&gt; Reminder: You only have to provide at least one of the fields below. Example: If you want to get a Chat by
+&nbsp;     *     its ID, only write &quot; { &quot;id&quot;: int } &quot; and NOTHING else. Do NOT write &quot; { &quot;id&quot;: int, &quot;LobbyId&quot;: &quot;null&quot;, ...} &quot;
+&nbsp;     *&lt;br&gt; Request Body Syntax:
+&nbsp;     *&lt;br&gt;      {                                           &lt;pre&gt;
+&nbsp;     *          &quot;id&quot;:      int
+&nbsp;     *          &quot;LobbyId&quot;: int,
+&nbsp;     *          &quot;UserId&quot;:  int,
+&nbsp;     *          &quot;Note&quot;:    &quot;String&quot;
+&nbsp;     *&lt;/pre&gt;     }
+&nbsp;     *&lt;br&gt;
+&nbsp;     *&lt;br&gt; Assigned numbers are as followed:
+&nbsp;     *&lt;br&gt; id: 1,  userId: 3,  lobbyId: 5,  keyword: 7
+&nbsp;     *&lt;br&gt;
+&nbsp;     *&lt;br&gt; Return Table:
+&nbsp;     *&lt;br&gt;  | id | userId | lobbyId | keyword || sum | Search By:
+&nbsp;     *&lt;br&gt;  |__0_|___0___|____0____|_____0____||__0___| null
+&nbsp;     *&lt;br&gt;  |__0_|___0___|____0____|_____1____||__7___| Sub-String (In a Chat)
+&nbsp;     *&lt;br&gt;  |__0_|___0___|____1____|_____0____||__5___| Lobby
+&nbsp;     *&lt;br&gt;  |__0_|___0___|____1____|_____1____||__12__| Lobby + Sub-String
+&nbsp;     *&lt;br&gt;  |__0_|___1___|____0____|_____0____||__3___| User
+&nbsp;     *&lt;br&gt;  |__0_|___1___|____0____|_____1____||__10__| User + Sub-String
+&nbsp;     *&lt;br&gt;  |__0_|___1___|____1____|_____0____||__8___| User + Lobby
+&nbsp;     *&lt;br&gt;  |__0_|___1___|____1____|_____1____||__15__| User + Lobby + Sub-String
+&nbsp;     *&lt;br&gt;  |__1_|___0___|____0____|_____0____||__1___| Chat ID
+&nbsp;     * @param chat A Request Body for a Chat Object. All inputs (except one) are optional.
+&nbsp;     * @return A Chat(s) meeting the input variable filters
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Get method returning a list of chat(s). Variable inputs used to filter which chats to get.&quot;)
+&nbsp;    @GetMapping(path = &quot;/chats/choose&quot;)
+&nbsp;    List&lt;Chat&gt; getChosenChats(@RequestBody Chat chat) {
+<b class="fc">&nbsp;        int sum = 0;</b>
+<b class="fc">&nbsp;        int id = chat.getId();              // id = 1</b>
+<b class="fc">&nbsp;        int userId = chat.getUserId();      // userId = 3</b>
+<b class="fc">&nbsp;        int lobbyId = chat.getLobbyId();    // lobbyId = 5</b>
+<b class="fc">&nbsp;        String keyword = chat.getNote();        // keyword = 7</b>
+&nbsp;
+<b class="pc">&nbsp;        if (userId != 0) { sum += 3; }</b>
+<b class="pc">&nbsp;        if (lobbyId != 0) { sum += 5; }</b>
+<b class="pc">&nbsp;        if (keyword != null) { sum += 7; }</b>
+&nbsp;
+&nbsp;        // Case Switch to choose correct return
+<b class="pc">&nbsp;        if (id != 0) { return swGet(1, chat); } // If one of the filled out fields was an ID</b>
+<b class="nc">&nbsp;        else { return swGet(sum, chat); }</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Same exact logic as the method above except for mass DELETES instead of mass GETS
+&nbsp;     * @param chat Object
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Delete method delete potentially several chat(s). Variable inputs used to filter which chats to delete. i.e. delete by ID, Lobby, User, etc.&quot;)
+&nbsp;    @DeleteMapping(path = &quot;/chats/choose&quot;)
+&nbsp;    void deleteChosenChats(@RequestBody Chat chat) {
+<b class="nc">&nbsp;        int sum = 0;</b>
+<b class="nc">&nbsp;        int id = chat.getId();              // id = 1</b>
+<b class="nc">&nbsp;        int userId = chat.getUserId();      // userId = 3</b>
+<b class="nc">&nbsp;        int lobbyId = chat.getLobbyId();    // lobbyId = 5</b>
+<b class="nc">&nbsp;        String keyword = chat.getNote();        // keyword = 7</b>
+&nbsp;
+<b class="nc">&nbsp;        if (userId != 0) { sum += 3; }</b>
+<b class="nc">&nbsp;        if (lobbyId != 0) { sum += 5; }</b>
+<b class="nc">&nbsp;        if ( (keyword != null) &amp;&amp; (!keyword.isBlank()) ) { sum += 7; } // If a keyword is not null nor a bunch of white space, delete</b>
+&nbsp;
+&nbsp;        // Case Switch to choose correct option
+<b class="nc">&nbsp;        if (id != 0) { swDel(1, chat); }</b>
+<b class="nc">&nbsp;        else { swDel(sum, chat); }</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Helper Methods
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Used in Dynamic Get Method
+&nbsp;     * &lt;br&gt;SHUT UP! IT&#39;S BEAUTIFUL!!
+&nbsp;     * @param sum Value used as the argument for the switch statement
+&nbsp;     * @param chat Chat Object passed from frontend into method
+&nbsp;     * @return A List of Chats that meet the input criteria/filters
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Helper method for Get Method with filtered input/output. Fetches correct list of Chats.&quot;)
+&nbsp;    private List&lt;Chat&gt; swGet(int sum, Chat chat) {
+&nbsp;
+<b class="fc">&nbsp;        int id = chat.getId();</b>
+<b class="fc">&nbsp;        int userId = chat.getUserId();</b>
+<b class="fc">&nbsp;        int lobbyId = chat.getLobbyId();</b>
+<b class="fc">&nbsp;        String keyword = chat.getNote();</b>
+&nbsp;
+<b class="pc">&nbsp;            switch (sum) {</b>
+<b class="fc">&nbsp;                case 1:  return chatRepository.findAllById(id);</b>
+<b class="nc">&nbsp;                case 7:  return chatRepository.findAllByNoteContainingIgnoreCase(keyword);</b>
+<b class="nc">&nbsp;                case 5:  return chatRepository.findAllByLobbyId(lobbyId);</b>
+<b class="nc">&nbsp;                case 12: return chatRepository.findAllByLobbyIdAndNoteContainingIgnoreCase(lobbyId, keyword);</b>
+<b class="nc">&nbsp;                case 3:  return chatRepository.findAllByUserId(userId);</b>
+<b class="nc">&nbsp;                case 10: return chatRepository.findAllByUserIdAndNoteContainingIgnoreCase(userId, keyword);</b>
+<b class="nc">&nbsp;                case 8:  return chatRepository.findAllByUserIdAndLobbyId(userId, lobbyId);</b>
+<b class="nc">&nbsp;                case 15: return chatRepository.findAllByUserIdAndLobbyIdAndNoteContainingIgnoreCase(userId, lobbyId, keyword);</b>
+<b class="nc">&nbsp;                default: return null;</b>
+&nbsp;            } // end switch
+&nbsp;
+&nbsp;    } // end helper method
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Used in Dynamic Delete Method
+&nbsp;     * @param sum Value used as the argument for the switch statement
+&nbsp;     * @param chat Chat Object passed from frontend into method
+&nbsp;     */
+&nbsp;    @Operation(summary = &quot;Helper method for Delete Method with filtered input. Deletes correct list of Chats.&quot;)
+&nbsp;    private void swDel(int sum, Chat chat) {
+&nbsp;
+<b class="nc">&nbsp;        int id = chat.getId();</b>
+<b class="nc">&nbsp;        int userId = chat.getUserId();</b>
+<b class="nc">&nbsp;        int lobbyId = chat.getLobbyId();</b>
+<b class="nc">&nbsp;        String keyword = chat.getNote();</b>
+&nbsp;
+<b class="nc">&nbsp;        switch (sum) {</b>
+&nbsp;            case 1:
+<b class="nc">&nbsp;                chatRepository.deleteAllById(id);</b>
+&nbsp;                break;
+&nbsp;            case 7:
+<b class="nc">&nbsp;                chatRepository.deleteAllByNoteContainingIgnoreCase(keyword);</b>
+&nbsp;                break;
+&nbsp;            case 5:
+<b class="nc">&nbsp;                chatRepository.deleteAllByLobbyId(lobbyId);</b>
+&nbsp;                break;
+&nbsp;            case 12:
+<b class="nc">&nbsp;                chatRepository.deleteAllByLobbyIdAndNoteContainingIgnoreCase(lobbyId, keyword);</b>
+&nbsp;                break;
+&nbsp;            case 3:
+<b class="nc">&nbsp;                chatRepository.deleteAllByUserId(userId);</b>
+&nbsp;                break;
+&nbsp;            case 10:
+<b class="nc">&nbsp;                chatRepository.deleteAllByUserIdAndNoteContainingIgnoreCase(userId, keyword);</b>
+&nbsp;                break;
+&nbsp;            case 8:
+<b class="nc">&nbsp;                chatRepository.deleteAllByUserIdAndLobbyId(userId, lobbyId);</b>
+&nbsp;                break;
+&nbsp;            case 15:
+<b class="nc">&nbsp;                chatRepository.deleteAllByUserIdAndLobbyIdAndNoteContainingIgnoreCase(userId, lobbyId, keyword);</b>
+&nbsp;                break;
+&nbsp;        }
+&nbsp;    } // end helper method
+&nbsp;
+&nbsp;} // end class
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-04 14:13</div>
+</div>
+</body>
+</html>

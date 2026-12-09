@@ -57,7 +57,7 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
     //Create an instance of that interface we just defined
     private OnPinSaveListener listener;
     //The HTTP path for this specific set of functions, in communication with backend
-<span class="nc" id="L60">    private String URL_JSON_OBJECT = ApiConfig.BASE_URL + &quot;/pins&quot;;</span>
+<span class="fc" id="L60">    private String URL_JSON_OBJECT = ApiConfig.BASE_URL + &quot;/pins&quot;;</span>
 
 
 
@@ -75,18 +75,18 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
     private int mUserId;
 
     //putting this in as a system to ignore out of date requests
-<span class="nc" id="L78">    private int subfilterRequestCounter = 0;</span>
+<span class="fc" id="L78">    private int subfilterRequestCounter = 0;</span>
 
 
-<span class="nc" id="L81">    public AddPinDialogFragment() {</span>
+<span class="fc" id="L81">    public AddPinDialogFragment() {</span>
         // Required empty public constructor
-<span class="nc" id="L83">    }</span>
+<span class="fc" id="L83">    }</span>
 
 
     //Linking the listener variable to the actual listener instance
     public void setOnPinSaveListener(OnPinSaveListener listener){
-<span class="nc" id="L88">        this.listener = listener;</span>
-<span class="nc" id="L89">    }</span>
+<span class="fc" id="L88">        this.listener = listener;</span>
+<span class="fc" id="L89">    }</span>
 
     /**
      * Constructor for a new &quot;Create Pin&quot; dialog box
@@ -95,13 +95,13 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
      * @return a &quot;fragment&quot; (pop up box) that is represented on MapActivity's screen
      */
     public static AddPinDialogFragment newInstance(double lat, double lng, int user_id) {
-<span class="nc" id="L98">        AddPinDialogFragment fragment = new AddPinDialogFragment();</span>
-<span class="nc" id="L99">        Bundle args = new Bundle();</span>
-<span class="nc" id="L100">        args.putDouble(ARG_LAT, lat);</span>
-<span class="nc" id="L101">        args.putDouble(ARG_LONG, lng);</span>
-<span class="nc" id="L102">        args.putInt(ARG_USERID, user_id);</span>
-<span class="nc" id="L103">        fragment.setArguments(args);</span>
-<span class="nc" id="L104">        return fragment;</span>
+<span class="fc" id="L98">        AddPinDialogFragment fragment = new AddPinDialogFragment();</span>
+<span class="fc" id="L99">        Bundle args = new Bundle();</span>
+<span class="fc" id="L100">        args.putDouble(ARG_LAT, lat);</span>
+<span class="fc" id="L101">        args.putDouble(ARG_LONG, lng);</span>
+<span class="fc" id="L102">        args.putInt(ARG_USERID, user_id);</span>
+<span class="fc" id="L103">        fragment.setArguments(args);</span>
+<span class="fc" id="L104">        return fragment;</span>
     }
 
     /**
@@ -110,11 +110,11 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
      */
     @Override
     public void onAttach(@NonNull Context context){
-<span class="nc" id="L113">        super.onAttach(context);</span>
-<span class="nc bnc" id="L114" title="All 2 branches missed.">        if (context instanceof OnPinSaveListener){</span>
-<span class="nc" id="L115">            listener = (OnPinSaveListener) context;</span>
+<span class="fc" id="L113">        super.onAttach(context);</span>
+<span class="pc bpc" id="L114" title="1 of 2 branches missed.">        if (context instanceof OnPinSaveListener){</span>
+<span class="fc" id="L115">            listener = (OnPinSaveListener) context;</span>
         }
-<span class="nc" id="L117">    }</span>
+<span class="fc" id="L117">    }</span>
 
     /**
      *
@@ -124,14 +124,14 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-<span class="nc" id="L127">        super.onCreate(savedInstanceState);</span>
-<span class="nc bnc" id="L128" title="All 2 branches missed.">        if (getArguments() != null) {</span>
-<span class="nc" id="L129">            mLat = getArguments().getDouble(ARG_LAT);</span>
-<span class="nc" id="L130">            mLong = getArguments().getDouble(ARG_LONG);</span>
-<span class="nc" id="L131">            mUserId = getArguments().getInt(ARG_USERID);</span>
+<span class="fc" id="L127">        super.onCreate(savedInstanceState);</span>
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">        if (getArguments() != null) {</span>
+<span class="fc" id="L129">            mLat = getArguments().getDouble(ARG_LAT);</span>
+<span class="fc" id="L130">            mLong = getArguments().getDouble(ARG_LONG);</span>
+<span class="fc" id="L131">            mUserId = getArguments().getInt(ARG_USERID);</span>
         }
 
-<span class="nc" id="L134">    }</span>
+<span class="fc" id="L134">    }</span>
 
     /**
      *
@@ -150,7 +150,7 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
                              Bundle savedInstanceState) {
 
         // Inflate the layout for this fragment
-<span class="nc" id="L153">        return inflater.inflate(R.layout.fragment_add_pin_dialog, container, false);</span>
+<span class="fc" id="L153">        return inflater.inflate(R.layout.fragment_add_pin_dialog, container, false);</span>
     }
 
 
@@ -163,38 +163,38 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState){
-<span class="nc" id="L166">        super.onViewCreated(view, savedInstanceState);</span>
+<span class="fc" id="L166">        super.onViewCreated(view, savedInstanceState);</span>
 
 
         //Java references to the xml layout
-<span class="nc" id="L170">        EditText create_pin_title_field = view.findViewById(R.id.create_pin_pin_title);</span>
-<span class="nc" id="L171">        EditText create_pin_description_field = view.findViewById(R.id.create_pin_description_for_note);</span>
-<span class="nc" id="L172">        RadioGroup create_pin_base_filter_radio_group = view.findViewById(R.id.create_pin_base_filter_radio_group);</span>
-<span class="nc" id="L173">        ChipGroup subfilter_chip_group = view.findViewById(R.id.subfilter_chip_group);</span>
-<span class="nc" id="L174">        EditText new_subfilter_title_field = view.findViewById(R.id.subfilter_custom_input);</span>
-<span class="nc" id="L175">        View subfilterLabel = view.findViewById(R.id.subfilter_label);</span>
+<span class="fc" id="L170">        EditText create_pin_title_field = view.findViewById(R.id.create_pin_pin_title);</span>
+<span class="fc" id="L171">        EditText create_pin_description_field = view.findViewById(R.id.create_pin_description_for_note);</span>
+<span class="fc" id="L172">        RadioGroup create_pin_base_filter_radio_group = view.findViewById(R.id.create_pin_base_filter_radio_group);</span>
+<span class="fc" id="L173">        ChipGroup subfilter_chip_group = view.findViewById(R.id.subfilter_chip_group);</span>
+<span class="fc" id="L174">        EditText new_subfilter_title_field = view.findViewById(R.id.subfilter_custom_input);</span>
+<span class="fc" id="L175">        View subfilterLabel = view.findViewById(R.id.subfilter_label);</span>
 
-<span class="nc" id="L177">        subfilter_chip_group.setSingleSelection(true);</span>
+<span class="fc" id="L177">        subfilter_chip_group.setSingleSelection(true);</span>
 
-<span class="nc" id="L179">        create_pin_base_filter_radio_group.setOnCheckedChangeListener((group, checkedId) -&gt; {</span>
-<span class="nc bnc" id="L180" title="All 2 branches missed.">            if (checkedId == -1){</span>
+<span class="fc" id="L179">        create_pin_base_filter_radio_group.setOnCheckedChangeListener((group, checkedId) -&gt; {</span>
+<span class="pc bpc" id="L180" title="1 of 2 branches missed.">            if (checkedId == -1){</span>
 <span class="nc" id="L181">                return;</span>
             }
-<span class="nc" id="L183">            int baseId = group.indexOfChild(group.findViewById(checkedId));</span>
-<span class="nc" id="L184">            loadSubfilters(baseId, subfilter_chip_group, subfilterLabel, new_subfilter_title_field);</span>
-<span class="nc" id="L185">        });</span>
+<span class="fc" id="L183">            int baseId = group.indexOfChild(group.findViewById(checkedId));</span>
+<span class="fc" id="L184">            loadSubfilters(baseId, subfilter_chip_group, subfilterLabel, new_subfilter_title_field);</span>
+<span class="fc" id="L185">        });</span>
 
         //These function calls make sure that the text box doesn't start off selected with the cursor already
-<span class="nc" id="L188">        create_pin_title_field.clearFocus();</span>
-<span class="nc" id="L189">        create_pin_description_field.clearFocus();</span>
-<span class="nc" id="L190">        view.requestFocus();</span>
+<span class="fc" id="L188">        create_pin_title_field.clearFocus();</span>
+<span class="fc" id="L189">        create_pin_description_field.clearFocus();</span>
+<span class="fc" id="L190">        view.requestFocus();</span>
 
 
-<span class="nc bnc" id="L193" title="All 2 branches missed.">        if (android.os.Build.VERSION.SDK_INT &gt;= 34) {</span>
-<span class="nc" id="L194">            create_pin_title_field.setHandwritingBoundsOffsets(0f, 0f, 0f, 0f);</span>
-<span class="nc" id="L195">            create_pin_title_field.setHandwritingDelegatorCallback(null);</span>
-<span class="nc" id="L196">            create_pin_description_field.setHandwritingBoundsOffsets(0f, 0f, 0f, 0f);</span>
-<span class="nc" id="L197">            create_pin_description_field.setHandwritingDelegatorCallback(null);</span>
+<span class="pc bpc" id="L193" title="1 of 2 branches missed.">        if (android.os.Build.VERSION.SDK_INT &gt;= 34) {</span>
+<span class="fc" id="L194">            create_pin_title_field.setHandwritingBoundsOffsets(0f, 0f, 0f, 0f);</span>
+<span class="fc" id="L195">            create_pin_title_field.setHandwritingDelegatorCallback(null);</span>
+<span class="fc" id="L196">            create_pin_description_field.setHandwritingBoundsOffsets(0f, 0f, 0f, 0f);</span>
+<span class="fc" id="L197">            create_pin_description_field.setHandwritingDelegatorCallback(null);</span>
         }
 
 
@@ -204,86 +204,86 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
 
 
 
-<span class="nc" id="L207">        Button cancelButton = view.findViewById(R.id.add_pin_cancel_button);</span>
-<span class="nc" id="L208">        Button saveButton = view.findViewById(R.id.add_pin_create_button);</span>
+<span class="fc" id="L207">        Button cancelButton = view.findViewById(R.id.add_pin_cancel_button);</span>
+<span class="fc" id="L208">        Button saveButton = view.findViewById(R.id.add_pin_create_button);</span>
 
-<span class="nc" id="L210">        cancelButton.setOnClickListener(new View.OnClickListener() {</span>
+<span class="fc" id="L210">        cancelButton.setOnClickListener(new View.OnClickListener() {</span>
             @Override
             public void onClick(View v) {
-<span class="nc" id="L213">                dismiss();</span>
-<span class="nc" id="L214">            }</span>
+<span class="fc" id="L213">                dismiss();</span>
+<span class="fc" id="L214">            }</span>
         });
 
-<span class="nc" id="L217">        saveButton.setOnClickListener(new View.OnClickListener() {</span>
+<span class="fc" id="L217">        saveButton.setOnClickListener(new View.OnClickListener() {</span>
             @Override
             public void onClick(View v) {
-<span class="nc" id="L220">                int checkedId = create_pin_base_filter_radio_group.getCheckedRadioButtonId();</span>
-<span class="nc bnc" id="L221" title="All 2 branches missed.">                if (checkedId == -1) {</span>
-<span class="nc" id="L222">                    Toast.makeText(requireContext(), &quot;Pick a category first&quot;, Toast.LENGTH_SHORT).show();</span>
-<span class="nc" id="L223">                    return;</span>
+<span class="fc" id="L220">                int checkedId = create_pin_base_filter_radio_group.getCheckedRadioButtonId();</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">                if (checkedId == -1) {</span>
+<span class="fc" id="L222">                    Toast.makeText(requireContext(), &quot;Pick a category first&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="fc" id="L223">                    return;</span>
                 }
-<span class="nc" id="L225">                final int baseId = create_pin_base_filter_radio_group</span>
-<span class="nc" id="L226">                        .indexOfChild(create_pin_base_filter_radio_group.findViewById(checkedId));</span>
+<span class="fc" id="L225">                final int baseId = create_pin_base_filter_radio_group</span>
+<span class="fc" id="L226">                        .indexOfChild(create_pin_base_filter_radio_group.findViewById(checkedId));</span>
 
-<span class="nc" id="L228">                final String pin_name = create_pin_title_field.getText().toString().trim();</span>
-<span class="nc bnc" id="L229" title="All 2 branches missed.">                if (pin_name.isEmpty()) {</span>
-<span class="nc" id="L230">                    Toast.makeText(requireContext(), &quot;Give your pin a title&quot;, Toast.LENGTH_SHORT).show();</span>
-<span class="nc" id="L231">                    return;</span>
+<span class="fc" id="L228">                final String pin_name = create_pin_title_field.getText().toString().trim();</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">                if (pin_name.isEmpty()) {</span>
+<span class="fc" id="L230">                    Toast.makeText(requireContext(), &quot;Give your pin a title&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="fc" id="L231">                    return;</span>
                 }
-<span class="nc" id="L233">                String descriptionText = create_pin_description_field.getText().toString();</span>
+<span class="fc" id="L233">                String descriptionText = create_pin_description_field.getText().toString();</span>
 
-<span class="nc" id="L235">                final JSONObject pin_body = new JSONObject();</span>
+<span class="fc" id="L235">                final JSONObject pin_body = new JSONObject();</span>
                 try {
-<span class="nc" id="L237">                    JSONObject user_body = new JSONObject();</span>
-<span class="nc" id="L238">                    user_body.put(&quot;id&quot;, mUserId);</span>
-<span class="nc" id="L239">                    JSONObject note_body = new JSONObject();</span>
-<span class="nc" id="L240">                    note_body.put(&quot;note&quot;, descriptionText);</span>
-<span class="nc" id="L241">                    note_body.put(&quot;user&quot;, user_body);</span>
+<span class="fc" id="L237">                    JSONObject user_body = new JSONObject();</span>
+<span class="fc" id="L238">                    user_body.put(&quot;id&quot;, mUserId);</span>
+<span class="fc" id="L239">                    JSONObject note_body = new JSONObject();</span>
+<span class="fc" id="L240">                    note_body.put(&quot;note&quot;, descriptionText);</span>
+<span class="fc" id="L241">                    note_body.put(&quot;user&quot;, user_body);</span>
 
-<span class="nc" id="L243">                    pin_body.put(&quot;PinName&quot;, pin_name);</span>
-<span class="nc" id="L244">                    pin_body.put(&quot;Pin_Long&quot;, mLong);</span>
-<span class="nc" id="L245">                    pin_body.put(&quot;Pin_Lat&quot;, mLat);</span>
-<span class="nc" id="L246">                    pin_body.put(&quot;FilterId&quot;, baseId);</span>
-<span class="nc" id="L247">                    pin_body.put(&quot;Note&quot;, note_body);</span>
-<span class="nc" id="L248">                    pin_body.put(&quot;Duration&quot;, 100.0);</span>
+<span class="fc" id="L243">                    pin_body.put(&quot;PinName&quot;, pin_name);</span>
+<span class="fc" id="L244">                    pin_body.put(&quot;Pin_Long&quot;, mLong);</span>
+<span class="fc" id="L245">                    pin_body.put(&quot;Pin_Lat&quot;, mLat);</span>
+<span class="fc" id="L246">                    pin_body.put(&quot;FilterId&quot;, baseId);</span>
+<span class="fc" id="L247">                    pin_body.put(&quot;Note&quot;, note_body);</span>
+<span class="fc" id="L248">                    pin_body.put(&quot;Duration&quot;, 100.0);</span>
 <span class="nc" id="L249">                } catch (JSONException e) {</span>
 <span class="nc" id="L250">                    e.printStackTrace();</span>
 <span class="nc" id="L251">                    return;</span>
-<span class="nc" id="L252">                }</span>
+<span class="fc" id="L252">                }</span>
 
-<span class="nc" id="L254">                saveButton.setEnabled(false);   // stops double-taps creating duplicate subfilters</span>
+<span class="fc" id="L254">                saveButton.setEnabled(false);   // stops double-taps creating duplicate subfilters</span>
 
-<span class="nc" id="L256">                String new_subfilter = new_subfilter_title_field.getText().toString().trim();</span>
-<span class="nc" id="L257">                int chipId = subfilter_chip_group.getCheckedChipId();</span>
+<span class="fc" id="L256">                String new_subfilter = new_subfilter_title_field.getText().toString().trim();</span>
+<span class="fc" id="L257">                int chipId = subfilter_chip_group.getCheckedChipId();</span>
 
-<span class="nc bnc" id="L259" title="All 2 branches missed.">                if (!new_subfilter.isEmpty()) {</span>
-<span class="nc" id="L260">                    JSONObject subfilter_body = new JSONObject();</span>
+<span class="fc bfc" id="L259" title="All 2 branches covered.">                if (!new_subfilter.isEmpty()) {</span>
+<span class="fc" id="L260">                    JSONObject subfilter_body = new JSONObject();</span>
                     try {
-<span class="nc" id="L262">                        subfilter_body.put(&quot;name&quot;, new_subfilter);</span>
-<span class="nc" id="L263">                        subfilter_body.put(&quot;baseId&quot;, baseId);</span>
+<span class="fc" id="L262">                        subfilter_body.put(&quot;name&quot;, new_subfilter);</span>
+<span class="fc" id="L263">                        subfilter_body.put(&quot;baseId&quot;, baseId);</span>
 <span class="nc" id="L264">                    } catch (JSONException e) {</span>
 <span class="nc" id="L265">                        saveButton.setEnabled(true);</span>
 <span class="nc" id="L266">                        return;</span>
-<span class="nc" id="L267">                    }</span>
+<span class="fc" id="L267">                    }</span>
 
-<span class="nc" id="L269">                    JsonObjectRequest subfilter_request = new JsonObjectRequest(</span>
+<span class="fc" id="L269">                    JsonObjectRequest subfilter_request = new JsonObjectRequest(</span>
                             Request.Method.POST,
                             ApiConfig.BASE_URL + &quot;/subFilter&quot;,
                             subfilter_body,
-<span class="nc" id="L273">                            new Response.Listener&lt;JSONObject&gt;() {</span>
+<span class="fc" id="L273">                            new Response.Listener&lt;JSONObject&gt;() {</span>
                                 @Override
                                 public void onResponse(JSONObject subfilter_response) {
-<span class="nc bnc" id="L276" title="All 2 branches missed.">                                    if (!isAdded()) { return; }</span>
-<span class="nc" id="L277">                                    int newId = subfilter_response.optInt(&quot;id&quot;, -1);</span>
-<span class="nc bnc" id="L278" title="All 2 branches missed.">                                    if (newId == -1) {</span>
+<span class="pc bpc" id="L276" title="1 of 2 branches missed.">                                    if (!isAdded()) { return; }</span>
+<span class="fc" id="L277">                                    int newId = subfilter_response.optInt(&quot;id&quot;, -1);</span>
+<span class="pc bpc" id="L278" title="1 of 2 branches missed.">                                    if (newId == -1) {</span>
 <span class="nc" id="L279">                                        saveButton.setEnabled(true);</span>
 <span class="nc" id="L280">                                        return;</span>
                                     }
-<span class="nc" id="L282">                                    attachSubfilter(pin_body, newId);</span>
-<span class="nc" id="L283">                                    createPinObjRequest(pin_body, pin_name, saveButton);</span>
-<span class="nc" id="L284">                                }</span>
+<span class="fc" id="L282">                                    attachSubfilter(pin_body, newId);</span>
+<span class="fc" id="L283">                                    createPinObjRequest(pin_body, pin_name, saveButton);</span>
+<span class="fc" id="L284">                                }</span>
                             },
-<span class="nc" id="L286">                            new Response.ErrorListener() {</span>
+<span class="fc" id="L286">                            new Response.ErrorListener() {</span>
                                 @Override
                                 public void onErrorResponse(VolleyError error) {
 <span class="nc" id="L289">                                    Log.e(&quot;volley error - subfilter post&quot;, error.toString());</span>
@@ -294,78 +294,78 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
                                     }
 <span class="nc" id="L295">                                }</span>
                             });
-<span class="nc" id="L297">                    VolleySingleton.getInstance(requireContext().getApplicationContext())</span>
-<span class="nc" id="L298">                            .addToRequestQueue(subfilter_request);</span>
-<span class="nc" id="L299">                } else {</span>
-<span class="nc bnc" id="L300" title="All 2 branches missed.">                    if (chipId != View.NO_ID) {</span>
-<span class="nc" id="L301">                        Chip chip = subfilter_chip_group.findViewById(chipId);</span>
-<span class="nc" id="L302">                        int subId = (Integer) chip.getTag();</span>
-<span class="nc bnc" id="L303" title="All 2 branches missed.">                        if (subId != -1) { attachSubfilter(pin_body, subId); }</span>
+<span class="fc" id="L297">                    VolleySingleton.getInstance(requireContext().getApplicationContext())</span>
+<span class="fc" id="L298">                            .addToRequestQueue(subfilter_request);</span>
+<span class="fc" id="L299">                } else {</span>
+<span class="fc bfc" id="L300" title="All 2 branches covered.">                    if (chipId != View.NO_ID) {</span>
+<span class="fc" id="L301">                        Chip chip = subfilter_chip_group.findViewById(chipId);</span>
+<span class="fc" id="L302">                        int subId = (Integer) chip.getTag();</span>
+<span class="pc bpc" id="L303" title="1 of 2 branches missed.">                        if (subId != -1) { attachSubfilter(pin_body, subId); }</span>
                     }
-<span class="nc" id="L305">                    createPinObjRequest(pin_body, pin_name, saveButton);</span>
+<span class="fc" id="L305">                    createPinObjRequest(pin_body, pin_name, saveButton);</span>
                 }
-<span class="nc" id="L307">            }</span>
+<span class="fc" id="L307">            }</span>
         });
 
 
-<span class="nc" id="L311">        ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -&gt; {</span>
+<span class="fc" id="L311">        ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -&gt; {</span>
 
             //The following lines are to make sure that the little built-in text overlay
             //doesn't block the &quot;create pin&quot; view...
             //ime = Input Method Editor
-<span class="nc" id="L316">            Insets imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime());</span>
+<span class="fc" id="L316">            Insets imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime());</span>
 
-<span class="nc" id="L318">            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), imeInsets.bottom);</span>
+<span class="fc" id="L318">            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), imeInsets.bottom);</span>
 
-<span class="nc" id="L320">            return insets;</span>
+<span class="fc" id="L320">            return insets;</span>
         });
 
 
-<span class="nc" id="L324">    }</span>
+<span class="fc" id="L324">    }</span>
 
     public void onDetach(){
-<span class="nc" id="L327">     super.onDetach();</span>
-<span class="nc" id="L328">     listener = null;</span>
-<span class="nc" id="L329">    }</span>
+<span class="fc" id="L327">     super.onDetach();</span>
+<span class="fc" id="L328">     listener = null;</span>
+<span class="fc" id="L329">    }</span>
 
     public void onResume(){
-<span class="nc" id="L332">        super.onResume();</span>
+<span class="fc" id="L332">        super.onResume();</span>
         //NOTE: THIS!!! is how we should adjust to custom UI widths/heights if they go against
         //what Android's presets desire
         //get the resource, rescale it --&gt; widthPixels * (%) of screen width
-<span class="nc" id="L336">        int width = (int) (getResources().getDisplayMetrics().widthPixels * .95);</span>
-<span class="nc bnc" id="L337" title="All 4 branches missed.">        if(getDialog() != null &amp;&amp; getDialog().getWindow() != null){</span>
-<span class="nc" id="L338">            getDialog().getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);</span>
+<span class="fc" id="L336">        int width = (int) (getResources().getDisplayMetrics().widthPixels * .95);</span>
+<span class="pc bpc" id="L337" title="2 of 4 branches missed.">        if(getDialog() != null &amp;&amp; getDialog().getWindow() != null){</span>
+<span class="fc" id="L338">            getDialog().getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);</span>
         }
-<span class="nc" id="L340">    }</span>
+<span class="fc" id="L340">    }</span>
 
     public void onStart(){
-<span class="nc" id="L343">        super.onStart();</span>
+<span class="fc" id="L343">        super.onStart();</span>
 
-<span class="nc bnc" id="L345" title="All 4 branches missed.">        if(getDialog() != null &amp;&amp; getDialog().getWindow() != null){</span>
+<span class="pc bpc" id="L345" title="2 of 4 branches missed.">        if(getDialog() != null &amp;&amp; getDialog().getWindow() != null){</span>
             //Make the blocky white box that shows up by default disappear
-<span class="nc" id="L347">            getDialog().getWindow().setBackgroundDrawableResource(android.R.color.transparent);</span>
+<span class="fc" id="L347">            getDialog().getWindow().setBackgroundDrawableResource(android.R.color.transparent);</span>
 
             //hide toolbars
-<span class="nc" id="L350">            getDialog().getWindow().setSoftInputMode(</span>
+<span class="fc" id="L350">            getDialog().getWindow().setSoftInputMode(</span>
                     WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
             );
         }
-<span class="nc" id="L354">    }</span>
+<span class="fc" id="L354">    }</span>
 
 
 
     private void createPinObjRequest(JSONObject assembled_body, final String pinName, final Button saveButton) {
-<span class="nc" id="L359">        JsonObjectRequest createPinObjReq = new JsonObjectRequest(</span>
+<span class="fc" id="L359">        JsonObjectRequest createPinObjReq = new JsonObjectRequest(</span>
                 Request.Method.POST, URL_JSON_OBJECT, assembled_body,
-<span class="nc" id="L361">                new Response.Listener&lt;JSONObject&gt;() {</span>
+<span class="fc" id="L361">                new Response.Listener&lt;JSONObject&gt;() {</span>
                     @Override
                     public void onResponse(JSONObject jsonObject) {
-<span class="nc bnc" id="L364" title="All 2 branches missed.">                        if (listener != null) { listener.onPinSave(pinName, mLat, mLong); }</span>
-<span class="nc" id="L365">                        dismissAllowingStateLoss();</span>
-<span class="nc" id="L366">                    }</span>
+<span class="pc bpc" id="L364" title="1 of 2 branches missed.">                        if (listener != null) { listener.onPinSave(pinName, mLat, mLong); }</span>
+<span class="fc" id="L365">                        dismissAllowingStateLoss();</span>
+<span class="fc" id="L366">                    }</span>
                 },
-<span class="nc" id="L368">                new Response.ErrorListener() {</span>
+<span class="fc" id="L368">                new Response.ErrorListener() {</span>
                     @Override
                     public void onErrorResponse(VolleyError volleyError) {
 <span class="nc" id="L371">                        Log.e(&quot;Volley error - pin creation&quot;, volleyError.toString());</span>
@@ -375,47 +375,47 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
                         }
 <span class="nc" id="L376">                    }</span>
                 });
-<span class="nc" id="L378">        VolleySingleton.getInstance(requireContext().getApplicationContext()).addToRequestQueue(createPinObjReq);</span>
-<span class="nc" id="L379">    }</span>
+<span class="fc" id="L378">        VolleySingleton.getInstance(requireContext().getApplicationContext()).addToRequestQueue(createPinObjReq);</span>
+<span class="fc" id="L379">    }</span>
 
     private void loadSubfilters(int baseId, ChipGroup chips, View label, View subfilter_title){
-<span class="nc" id="L382">        final int requestNumber = ++subfilterRequestCounter;</span>
-<span class="nc" id="L383">        chips.removeAllViews();</span>
-<span class="nc" id="L384">        label.setVisibility(View.VISIBLE);</span>
-<span class="nc" id="L385">        chips.setVisibility(View.VISIBLE);</span>
-<span class="nc" id="L386">        subfilter_title.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L382">        final int requestNumber = ++subfilterRequestCounter;</span>
+<span class="fc" id="L383">        chips.removeAllViews();</span>
+<span class="fc" id="L384">        label.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L385">        chips.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L386">        subfilter_title.setVisibility(View.VISIBLE);</span>
 
-<span class="nc" id="L388">        String url = ApiConfig.BASE_URL + &quot;/subFilter/&quot; + baseId;</span>
+<span class="fc" id="L388">        String url = ApiConfig.BASE_URL + &quot;/subFilter/&quot; + baseId;</span>
 
-<span class="nc" id="L390">        JsonArrayRequest array_request = new JsonArrayRequest(url, response -&gt; {</span>
-<span class="nc bnc" id="L391" title="All 4 branches missed.">            if (requestNumber != subfilterRequestCounter || getView() == null){</span>
+<span class="fc" id="L390">        JsonArrayRequest array_request = new JsonArrayRequest(url, response -&gt; {</span>
+<span class="pc bpc" id="L391" title="2 of 4 branches missed.">            if (requestNumber != subfilterRequestCounter || getView() == null){</span>
 <span class="nc" id="L392">                return;</span>
             }
 
-<span class="nc" id="L395">            int count = Math.min(3, response.length());</span>
+<span class="fc" id="L395">            int count = Math.min(3, response.length());</span>
 
-<span class="nc bnc" id="L397" title="All 2 branches missed.">            for (int i = 0; i &lt; count; i++){</span>
-<span class="nc" id="L398">                JSONObject subfilter = response.optJSONObject(i);</span>
-<span class="nc bnc" id="L399" title="All 2 branches missed.">                if (subfilter == null){</span>
+<span class="fc bfc" id="L397" title="All 2 branches covered.">            for (int i = 0; i &lt; count; i++){</span>
+<span class="fc" id="L398">                JSONObject subfilter = response.optJSONObject(i);</span>
+<span class="pc bpc" id="L399" title="1 of 2 branches missed.">                if (subfilter == null){</span>
 <span class="nc" id="L400">                    continue;</span>
                 }
 
-<span class="nc" id="L403">                Chip chip = new Chip(requireContext());</span>
-<span class="nc" id="L404">                chip.setId(View.generateViewId());</span>
-<span class="nc" id="L405">                chip.setText(subfilter.optString(&quot;name&quot;, &quot;fallback&quot;));</span>
-<span class="nc" id="L406">                chip.setCheckable(true);</span>
-<span class="nc" id="L407">                chip.setTag(subfilter.optInt(&quot;id&quot;, -1));</span>
-<span class="nc" id="L408">                chips.addView(chip);</span>
+<span class="fc" id="L403">                Chip chip = new Chip(requireContext());</span>
+<span class="fc" id="L404">                chip.setId(View.generateViewId());</span>
+<span class="fc" id="L405">                chip.setText(subfilter.optString(&quot;name&quot;, &quot;fallback&quot;));</span>
+<span class="fc" id="L406">                chip.setCheckable(true);</span>
+<span class="fc" id="L407">                chip.setTag(subfilter.optInt(&quot;id&quot;, -1));</span>
+<span class="fc" id="L408">                chips.addView(chip);</span>
 
 
             }
 
 
 
-<span class="nc" id="L415">        },</span>
+<span class="fc" id="L415">        },</span>
 <span class="nc" id="L416">                error -&gt; Log.e(&quot;Volley error -subfilter get&quot;, error.toString()));</span>
-<span class="nc" id="L417">        VolleySingleton.getInstance(requireContext().getApplicationContext()).addToRequestQueue(array_request);</span>
-<span class="nc" id="L418">    }</span>
+<span class="fc" id="L417">        VolleySingleton.getInstance(requireContext().getApplicationContext()).addToRequestQueue(array_request);</span>
+<span class="fc" id="L418">    }</span>
 
     /**
      * Helper method for attaching subfilter when in the midst of adding a pin with the CREATE Button
@@ -424,11 +424,11 @@ public class AddPinDialogFragment extends BottomSheetDialogFragment {
 
     private void attachSubfilter(JSONObject pinBody, int subfilterId){
         try{
-<span class="nc" id="L427">            pinBody.put(&quot;subFilterId&quot;, subfilterId);</span>
+<span class="fc" id="L427">            pinBody.put(&quot;subFilterId&quot;, subfilterId);</span>
 <span class="nc" id="L428">        } catch (JSONException e){</span>
 <span class="nc" id="L429">            Log.e(&quot;STATIC_PIN_REQUEST&quot;, e.toString());</span>
-<span class="nc" id="L430">        }</span>
-<span class="nc" id="L431">    }</span>
+<span class="fc" id="L430">        }</span>
+<span class="fc" id="L431">    }</span>
 
 
 }

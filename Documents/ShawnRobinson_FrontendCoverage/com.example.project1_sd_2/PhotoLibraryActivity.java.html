@@ -1,0 +1,376 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PhotoLibraryActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.project1_sd_2</a> &gt; <span class="el_source">PhotoLibraryActivity.java</span></div><h1>PhotoLibraryActivity.java</h1><pre class="source lang-java linenums">package com.example.project1_sd_2;
+
+import android.content.DialogInterface;
+import android.graphics.Bitmap;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContract;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import org.json.JSONArray;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+<span class="fc" id="L38">public class PhotoLibraryActivity extends AppCompatActivity {</span>
+
+
+    public static final String EXTRA_USER_ID = &quot;extra_user_id&quot;;
+
+    private static final int SPAN = 3;
+
+    private static final int MAX_PHOTOS = 12;
+
+    private int userId;
+
+<span class="fc" id="L49">    private final List&lt;PhotoObject&gt; photos = new ArrayList&lt;PhotoObject&gt;();</span>
+    private PhotoGridAdapter adapter;
+
+    private TextView title_view;
+
+    private TextView status_view;
+
+    private Button add_button;
+
+<span class="fc" id="L58">    private boolean busy = false;</span>
+
+    //Image decoding and compression isn't allowed to run on the main thread
+<span class="fc" id="L61">    private final ExecutorService executor = Executors.newSingleThreadExecutor();</span>
+    private ActivityResultLauncher&lt;PickVisualMediaRequest&gt; pick_media;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState){
+<span class="fc" id="L66">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L67">        EdgeToEdge.enable(this);</span>
+<span class="fc" id="L68">        setContentView(R.layout.activity_photo_library);</span>
+
+<span class="fc" id="L70">        userId = getIntent().getIntExtra(EXTRA_USER_ID, -1);</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (userId == -1){</span>
+<span class="fc" id="L72">            finish();</span>
+<span class="fc" id="L73">            return;</span>
+        }
+
+<span class="fc" id="L76">        title_view = findViewById(R.id.photo_lib_title);</span>
+<span class="fc" id="L77">        status_view = findViewById(R.id.photo_lib_status);</span>
+<span class="fc" id="L78">        add_button = findViewById(R.id.photo_lib_add_button);</span>
+<span class="fc" id="L79">        Button back_button = findViewById(R.id.photo_lib_back_button);</span>
+<span class="fc" id="L80">        RecyclerView grid = findViewById(R.id.photo_lib_grid);</span>
+
+
+<span class="fc" id="L83">        adapter = new PhotoGridAdapter(SPAN, new PhotoGridAdapter.OnPhotoClickListener() {</span>
+            @Override
+            public void onPhotoClick(PhotoObject photo_object) {
+<span class="fc" id="L86">                showViewer(photo_object);</span>
+<span class="fc" id="L87">            }</span>
+        });
+<span class="fc" id="L89">        grid.setLayoutManager(new GridLayoutManager(this, SPAN));</span>
+<span class="fc" id="L90">        grid.setAdapter(adapter);</span>
+
+        //Google says this has to be registered &quot;before the Activity starts&quot;
+<span class="fc" id="L93">        pick_media = registerForActivityResult(new ActivityResultContracts.PickVisualMedia(),</span>
+<span class="fc" id="L94">                new ActivityResultCallback&lt;Uri&gt;() {</span>
+                    @Override
+                    public void onActivityResult(Uri o) {
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">                        if (o != null){</span>
+<span class="fc" id="L98">                            handlePickedImage(o);</span>
+                    }
+<span class="fc" id="L100">                }</span>
+        });
+
+<span class="fc" id="L103">        back_button.setOnClickListener(new View.OnClickListener(){</span>
+            @Override
+            public void onClick(View view){
+<span class="fc" id="L106">                finish();</span>
+<span class="fc" id="L107">            }</span>
+        });
+
+<span class="fc" id="L110">        add_button.setOnClickListener(new View.OnClickListener(){</span>
+            @Override
+            public void onClick(View view){
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">                if (busy){</span>
+<span class="nc" id="L114">                    return;</span>
+                }
+<span class="pc bpc" id="L116" title="1 of 2 branches missed.">                if(photos.size() &gt;= MAX_PHOTOS){</span>
+                   // Toast.makeText(this, &quot;TOO MANY PHOTOS, YOU PHOTO-MANIAC. TOUCH SOME GRASS.&quot;, Toast.LENGTH_SHORT).show();
+<span class="nc" id="L118">                    return;</span>
+                }
+<span class="fc" id="L120">                pick_media.launch(new PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build());</span>
+<span class="fc" id="L121">            }</span>
+        });
+
+<span class="fc" id="L124">        loadPhotos(); //similar to loadPins()!!!!!!!!!!</span>
+
+<span class="fc" id="L126">        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -&gt; {</span>
+<span class="fc" id="L127">            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());</span>
+<span class="fc" id="L128">            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);</span>
+<span class="fc" id="L129">            return insets;</span>
+        });
+
+
+<span class="fc" id="L133">    }</span>
+
+    @Override
+    protected void onDestroy(){
+<span class="fc" id="L137">        super.onDestroy();</span>
+<span class="fc" id="L138">        executor.shutdownNow();</span>
+<span class="fc" id="L139">    }</span>
+
+    private void loadPhotos(){
+<span class="fc" id="L142">        setBusy(true, &quot;Cooking fresh photos from our computational server-oven...don't think too deep about the analogy please, it breaks down upon deep inspection&quot;);</span>
+<span class="fc" id="L143">        PhotoControls.list(getApplicationContext(), userId,</span>
+<span class="fc" id="L144">                new PhotoControls.Callback&lt;JSONArray&gt;(){</span>
+                    @Override
+                    public void onSuccess(final JSONArray array){
+<span class="fc" id="L147">                        executor.execute(new Runnable(){</span>
+                            @Override
+                            public void run(){
+<span class="fc" id="L150">                                final List&lt;PhotoObject&gt; parsed = PhotoControls.parse(array);</span>
+<span class="fc" id="L151">                                runOnUiThread(new Runnable() {</span>
+                                    @Override
+                                    public void run() {
+<span class="pc bpc" id="L154" title="2 of 4 branches missed.">                                        if (isFinishing() || isDestroyed()){</span>
+<span class="nc" id="L155">                                            return;</span>
+                                        }
+<span class="fc" id="L157">                                        showPhotos(parsed);</span>
+<span class="fc" id="L158">                                    }</span>
+                                });
+<span class="fc" id="L160">                            }</span>
+                        });
+<span class="fc" id="L162">                    }</span>
+
+                    @Override
+                    public void onError(String message) {
+<span class="nc" id="L166">                        setBusy(false, message);</span>
+<span class="nc" id="L167">                    }</span>
+                });
+<span class="fc" id="L169">    }</span>
+
+    private void showPhotos(List&lt;PhotoObject&gt; loaded){
+<span class="fc" id="L172">        photos.clear();</span>
+<span class="fc" id="L173">        photos.addAll(loaded);</span>
+<span class="fc" id="L174">        adapter.setItems(photos);</span>
+<span class="fc" id="L175">        title_view.setText(&quot;PHOTO LIBRARY&quot;);</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">        setBusy(false, photos.isEmpty() ? &quot;NO PHOTOS YET, ADD ONE ALREADY!&quot; : null);</span>
+<span class="fc" id="L177">    }</span>
+
+    private void handlePickedImage(final Uri uri){
+<span class="fc" id="L180">        setBusy(true, &quot;SHRINKING&quot;);</span>
+<span class="fc" id="L181">        executor.execute((new Runnable(){</span>
+            @Override
+            public void run(){
+                try{
+<span class="fc" id="L185">                    Bitmap bitmap = ImageUtilities.decodeFromUri(getContentResolver(), uri, ImageUtilities.MAX_SIDE);</span>
+<span class="fc" id="L186">                    final byte[] JPEG = ImageUtilities.toJPEG(bitmap);</span>
+<span class="fc" id="L187">                    bitmap.recycle();</span>
+<span class="fc" id="L188">                    runOnUiThread(new Runnable() {</span>
+                        @Override
+                        public void run() {
+<span class="pc bpc" id="L191" title="1 of 2 branches missed.">                            if (!isFinishing()){</span>
+<span class="fc" id="L192">                                uploadNewPhoto(JPEG);</span>
+                            }
+<span class="fc" id="L194">                        }</span>
+                    });
+<span class="nc" id="L196">                }catch(IOException e){</span>
+<span class="nc" id="L197">                    failOnUi(&quot;couldn't read that one, sorry&quot;);</span>
+<span class="nc" id="L198">                } catch (OutOfMemoryError e){</span>
+<span class="nc" id="L199">                    failOnUi(&quot;ERROR: IMAGE IS TOO CHUNGUS&quot;);</span>
+<span class="pc" id="L200">                }</span>
+<span class="fc" id="L201">            }</span>
+        }));
+<span class="fc" id="L203">    }</span>
+
+    private void uploadNewPhoto(byte[] JPEG){
+<span class="fc" id="L206">        setBusy(true, &quot;Uploading!&quot;);</span>
+<span class="fc" id="L207">        PhotoControls.upload(getApplicationContext(), userId, JPEG,</span>
+<span class="fc" id="L208">                new PhotoControls.Callback&lt;Void&gt;() {</span>
+                    @Override
+                    public void onSuccess(Void result) {
+<span class="fc" id="L211">                        loadPhotos();</span>
+<span class="fc" id="L212">                    }</span>
+
+                    @Override
+                    public void onError(String message) {
+                      //  Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+<span class="nc" id="L217">                        restoreStatus();</span>
+<span class="nc" id="L218">                    }</span>
+                });
+<span class="fc" id="L220">    }</span>
+
+    private void showViewer(final PhotoObject photo_object){
+<span class="fc" id="L223">        Bitmap big = ImageUtilities.decodeBytes(photo_object.data, ImageUtilities.MAX_SIDE);</span>
+<span class="pc bpc" id="L224" title="1 of 2 branches missed.">        if (big == null){</span>
+<span class="nc" id="L225">            Toast.makeText(this, &quot;couldn't open it, sorry&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L226">            return;</span>
+        }
+
+<span class="fc" id="L229">        ImageView image_view = new ImageView(this);</span>
+<span class="fc" id="L230">        image_view.setAdjustViewBounds(true);</span>
+<span class="fc" id="L231">        image_view.setImageBitmap(big);</span>
+
+<span class="fc" id="L233">        int pad = (int) (16 * getResources().getDisplayMetrics().density);</span>
+<span class="fc" id="L234">        FrameLayout box = new FrameLayout(this);</span>
+<span class="fc" id="L235">        box.setPadding(pad, pad, pad, 0);</span>
+<span class="fc" id="L236">        box.addView(image_view, new FrameLayout.LayoutParams(</span>
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
+
+<span class="fc" id="L240">        new MaterialAlertDialogBuilder(this).setView(box).setPositiveButton(&quot;Close&quot;, null).setNegativeButton(&quot;Delete&quot;,</span>
+<span class="fc" id="L241">                new DialogInterface.OnClickListener(){</span>
+                    @Override
+                    public void onClick(DialogInterface dialog, int which){
+<span class="fc" id="L244">                        deletePhoto(photo_object);</span>
+<span class="fc" id="L245">                    }</span>
+<span class="fc" id="L246">                }).setNeutralButton(&quot;Black and White&quot;, new DialogInterface.OnClickListener(){</span>
+                    @Override
+                    public void onClick(DialogInterface dialog, int which){
+<span class="fc" id="L249">                        convertToBlackAndWhite(photo_object);</span>
+<span class="fc" id="L250">                    }</span>
+<span class="fc" id="L251">        }).show();</span>
+
+<span class="fc" id="L253">    }</span>
+
+
+    private void deletePhoto(PhotoObject photo_object){
+<span class="pc bpc" id="L257" title="1 of 2 branches missed.">        if (busy){</span>
+<span class="nc" id="L258">            return;</span>
+        }
+<span class="fc" id="L260">        setBusy(true, &quot;Deleting!&quot;);</span>
+<span class="fc" id="L261">        PhotoControls.delete(getApplicationContext(), photo_object.id,</span>
+<span class="fc" id="L262">                new PhotoControls.Callback&lt;Void&gt;() {</span>
+                    @Override
+                    public void onSuccess(Void result) {
+<span class="fc" id="L265">                        loadPhotos();</span>
+<span class="fc" id="L266">                    }</span>
+
+                    @Override
+                    public void onError(String message) {
+<span class="nc" id="L270">                        restoreStatus();</span>
+<span class="nc" id="L271">                    }</span>
+                });
+
+<span class="fc" id="L274">    }</span>
+
+    private void convertToBlackAndWhite(final PhotoObject photo){
+<span class="pc bpc" id="L277" title="1 of 2 branches missed.">        if (busy){</span>
+<span class="nc" id="L278">            return;</span>
+        }
+
+<span class="fc" id="L281">        setBusy(true, &quot;Converting to black and white!&quot;);</span>
+<span class="fc" id="L282">        executor.execute(new Runnable(){</span>
+            @Override
+            public void run(){
+                try{
+<span class="fc" id="L286">                    Bitmap color = ImageUtilities.decodeBytes(photo.data, ImageUtilities.MAX_SIDE);</span>
+<span class="pc bpc" id="L287" title="1 of 2 branches missed.">                    if (color == null){</span>
+<span class="nc" id="L288">                        failOnUi(&quot;Couldn't read that one, buck-o&quot;);</span>
+<span class="nc" id="L289">                        return;</span>
+                    }
+<span class="fc" id="L291">                    Bitmap gray = ImageUtilities.toGRAYSCALE(color);</span>
+<span class="fc" id="L292">                    final byte[] JPEG = ImageUtilities.toJPEG(gray);</span>
+<span class="fc" id="L293">                    color.recycle();</span>
+<span class="fc" id="L294">                    gray.recycle();</span>
+<span class="fc" id="L295">                    runOnUiThread(new Runnable() {</span>
+                        @Override
+                        public void run() {
+<span class="pc bpc" id="L298" title="1 of 2 branches missed.">                            if (!isFinishing()){</span>
+<span class="fc" id="L299">                                replacePhoto(photo, JPEG);</span>
+                            }
+<span class="fc" id="L301">                        }</span>
+                    });
+<span class="nc" id="L303">                }catch (OutOfMemoryError e){</span>
+<span class="nc" id="L304">                    failOnUi(&quot;NOT ENOUGH MEMORY&quot;);</span>
+<span class="fc" id="L305">                }</span>
+<span class="fc" id="L306">            }</span>
+        });
+<span class="fc" id="L308">    }</span>
+
+    private void replacePhoto(final PhotoObject original, byte[] newJPEG) {
+<span class="fc" id="L311">        setBusy(true, &quot;Saving...&quot;);</span>
+<span class="fc" id="L312">        final android.content.Context appContext = getApplicationContext();</span>
+
+<span class="fc" id="L314">        PhotoControls.upload(appContext, userId, newJPEG, new PhotoControls.Callback&lt;Void&gt;() {</span>
+            @Override
+            public void onSuccess(Void result) {
+<span class="fc" id="L317">                PhotoControls.delete(appContext, original.id, new PhotoControls.Callback&lt;Void&gt;() {</span>
+                    @Override
+                    public void onSuccess(Void deleted) {
+<span class="fc" id="L320">                        loadPhotos();</span>
+<span class="fc" id="L321">                    }</span>
+
+                    @Override
+                    public void onError(String message) {
+                        //toast(&quot;Saved the new copy, but couldn't remove the original&quot;);
+<span class="nc" id="L326">                        loadPhotos();</span>
+<span class="nc" id="L327">                    }</span>
+                });
+<span class="fc" id="L329">            }</span>
+
+            @Override
+            public void onError(String message) {
+               // toast(message);
+<span class="nc" id="L334">                restoreStatus();</span>
+<span class="nc" id="L335">            }</span>
+        });
+<span class="fc" id="L337">    }</span>
+
+    // ALL THE HELPERS IM USING IN THIS FILE
+
+    private void setBusy(boolean isBusy, String status){
+<span class="fc" id="L342">        busy = isBusy;</span>
+<span class="fc bfc" id="L343" title="All 2 branches covered.">        add_button.setEnabled(!isBusy);</span>
+<span class="fc bfc" id="L344" title="All 2 branches covered.">        if (status == null){</span>
+<span class="fc" id="L345">            status_view.setVisibility(View.GONE);</span>
+        }else{
+<span class="fc" id="L347">            status_view.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L348">            status_view.setText(status);</span>
+        }
+<span class="fc" id="L350">    }</span>
+
+    private void restoreStatus(){
+<span class="nc bnc" id="L353" title="All 2 branches missed.">        if (photos.isEmpty()){</span>
+<span class="nc" id="L354">            setBusy(false, &quot;No photos yet. Tap to add a photo!!!!!!!!&quot;);</span>
+        }else{
+<span class="nc" id="L356">            setBusy(false, null);</span>
+        }
+<span class="nc" id="L358">    }</span>
+
+    private void failOnUi(final String message){
+<span class="nc" id="L361">        runOnUiThread(new Runnable(){</span>
+            @Override
+            public void run(){
+<span class="nc bnc" id="L364" title="All 2 branches missed.">                if (isFinishing()){</span>
+<span class="nc" id="L365">                    return;</span>
+                }
+               // Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+<span class="nc" id="L368">                restoreStatus();</span>
+<span class="nc" id="L369">            }</span>
+        });
+<span class="nc" id="L371">    }</span>
+
+
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

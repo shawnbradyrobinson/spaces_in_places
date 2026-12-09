@@ -1,78 +1,133 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:fitsSystemWindows="true"
+    android:gravity="center_horizontal"
     android:orientation="vertical"
+    android:paddingHorizontal="28dp"
+    android:paddingVertical="36dp"
     tools:context=".SignUpActivity">
 
     <TextView
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="signup">
-
-    </TextView>
+        android:layout_marginBottom="24dp"
+        android:fontFamily="sans-serif-black"
+        android:gravity="center"
+        android:letterSpacing="-0.02"
+        android:text="Create Account"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="34sp" />
 
     <EditText
         android:id="@+id/user_name"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:hint="provide a name">
-
-    </EditText>
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginBottom="14dp"
+        android:background="@android:color/white"
+        android:hint="provide a name"
+        android:imeOptions="actionNext"
+        android:inputType="textPersonName|textCapWords"
+        android:maxLines="1"
+        android:paddingHorizontal="16dp"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textColorHint="?android:attr/textColorHint"
+        android:textSize="16sp" />
 
     <EditText
         android:id="@+id/email_field"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:hint="youremail@email">
-
-    </EditText>
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginBottom="14dp"
+        android:background="@android:color/white"
+        android:hint="youremail@email"
+        android:imeOptions="actionNext"
+        android:inputType="textEmailAddress"
+        android:maxLines="1"
+        android:paddingHorizontal="16dp"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textColorHint="?android:attr/textColorHint"
+        android:textSize="16sp" />
 
     <EditText
         android:id="@+id/password_field"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginBottom="14dp"
+        android:background="@android:color/white"
+        android:hint="password"
+        android:imeOptions="actionNext"
         android:inputType="textPassword"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:hint="password">
-    </EditText>
-
-    <EditText
-        android:id="@+id/password_error_message"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:visibility="invisible"
-        android:text="passwords don't match -- try again"
-        android:textColor="@color/design_default_color_on_primary"
-        android:textSize="20sp">
-
-    </EditText>
-
+        android:maxLines="1"
+        android:paddingHorizontal="16dp"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textColorHint="?android:attr/textColorHint"
+        android:textSize="16sp" />
 
     <EditText
         android:id="@+id/retype_password_field"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginBottom="8dp"
+        android:background="@android:color/white"
+        android:hint="Please type password again"
+        android:imeOptions="actionDone"
         android:inputType="textPassword"
-        android:layout_width="wrap_content"
+        android:maxLines="1"
+        android:paddingHorizontal="16dp"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textColorHint="?android:attr/textColorHint"
+        android:textSize="16sp" />
+
+    <EditText
+        android:id="@+id/password_error_message"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Please type password again">
-    </EditText>
+        android:layout_marginBottom="18dp"
+        android:background="@null"
+        android:clickable="false"
+        android:cursorVisible="false"
+        android:focusable="false"
+        android:focusableInTouchMode="false"
+        android:gravity="center"
+        android:inputType="none"
+        android:text="passwords don't match -- try again"
+        android:textColor="#B00020"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:visibility="invisible" />
 
     <Button
         android:id="@+id/signup_submit_button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginBottom="12dp"
+        android:backgroundTint="@android:color/white"
+        android:fontFamily="sans-serif-condensed"
+        android:letterSpacing="0.04"
         android:text="SIGN UP"
-        android:textSize="20sp">
-
-    </Button>
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        app:cornerRadius="12dp" />
 
     <Button
         android:id="@+id/signup_back_button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="GO BACK">
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:backgroundTint="@android:color/white"
+        android:fontFamily="sans-serif-condensed"
+        android:letterSpacing="0.04"
+        android:text="GO BACK"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        app:cornerRadius="12dp" />
 
-    </Button>
 </LinearLayout>

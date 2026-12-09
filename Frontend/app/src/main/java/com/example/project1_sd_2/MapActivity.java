@@ -356,10 +356,22 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         userProfileUsername = findViewById(R.id.map_act_user_profile_username);
         tasks_button = findViewById(R.id.map_act_mod_tasks_button);
 
+        Button photos_button = findViewById(R.id.map_act_my_photos_button);
+
 
         userProfileUsername.setText(username);
 
         Intent goToWelcomePage = new Intent(MapActivity.this, MainActivity.class);
+
+
+        photos_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(MapActivity.this, PhotoLibraryActivity.class);
+                intent.putExtra(PhotoLibraryActivity.EXTRA_USER_ID, user_id);
+                startActivity(intent);
+            }
+        });
 
 
         logout_button.setOnClickListener(new View.OnClickListener() {
@@ -675,6 +687,15 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
                         //Remove old poin markers before redrawing
                         main_map.getOverlays().removeAll(pinMarkers);
                         pinMarkers.clear();
+                        // The response can arrive after the user has left this screen;
+                        // the map is torn down by then, so drawing pins would crash.
+                        if (isFinishing() || isDestroyed() || main_map == null) {
+                            return;
+                        }
+
+                        //Remove old poin markers before redrawing
+                        main_map.getOverlays().removeAll(pinMarkers);
+
 
                         for(int i = 0; i <jsonArray.length(); i++){
                             JSONObject pin = jsonArray.optJSONObject(i);

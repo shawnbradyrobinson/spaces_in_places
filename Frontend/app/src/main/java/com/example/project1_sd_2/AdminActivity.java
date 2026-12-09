@@ -399,4 +399,5 @@ public class AdminActivity extends AppCompatActivity {
 
         VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(req);
     }
+    //TODO: allow Admin to mod/unmod users (create/delete mods)
 }

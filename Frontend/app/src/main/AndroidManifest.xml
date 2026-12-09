@@ -77,6 +77,10 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".ModeratorMenuActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".HangmanActivity"
             android:exported="false"
             android:screenOrientation="portrait"

@@ -682,6 +682,15 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
                         //Remove old poin markers before redrawing
                         main_map.getOverlays().removeAll(pinMarkers);
                         pinMarkers.clear();
+                        // The response can arrive after the user has left this screen;
+                        // the map is torn down by then, so drawing pins would crash.
+                        if (isFinishing() || isDestroyed() || main_map == null) {
+                            return;
+                        }
+
+                        //Remove old poin markers before redrawing
+                        main_map.getOverlays().removeAll(pinMarkers);
+
 
                         for(int i = 0; i <jsonArray.length(); i++){
                             JSONObject pin = jsonArray.optJSONObject(i);

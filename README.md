@@ -1,93 +1,76 @@
-# 1_sd_2
+# COMS 3090: SpacesInPlaces (1_SD_2)
 
+## Frontend: Shawn Robinson & Andrew Luebbers
+## Backend: Isaiah Pridie & Marian Eluszkiewicz
 
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://git.las.iastate.edu/cs309/2026fall/1_sd_2.git
-git branch -M main
-git push -uf origin main
-```
-
-## Integrate with your tools
-
-* [Set up project integrations](https://git.las.iastate.edu/cs309/2026fall/1_sd_2/-/settings/integrations)
-
-## Collaborate with your team
-
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
 
 ## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+SpacesInPlaces is a location-based interactive community app that provides users with various pin types that they can place wherever they walk. Your choices are:
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### STATIC PINS
+Static Pins represent static text updates placed on the map for others to read. Maybe it's a warning about a sidewalk closed for construction. Maybe it's an announcement that there are free pancakes in the library until 11AM. It could also just be a quick quip or joke. You can think of Static Pins as SpacesInPlaces' version of a "Facebook Status" 
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+### DYNAMIC PINS 
+Dynamic Pins give users a way to chat in real time with others via websockets. When creating a Dynamic Pin, users can set a topic, an "invite only" flag on or off, and a lobby capacity, meaning you can completely determine what sort of live social interaction you're interested in! Maybe you want to have a personal study chat with just two close friends who are nearby but not right with you. Maybe you want to goof off with anybody and everybody that's currently in Parks Library. The choice is yours! 
+
+### GAME PINS
+Game Pins allow users to both produce, and particpate in, asymmetric game experiences within the places they travel. Currently, SpacesInPlaces supports one game type: Hangman! Users are able to set a secret work as they create their Game Pin, and then check back in throughout their day to see the wins, losses, and rage quits (abrupt exits without completion) that their game has generated. Other users can see this pin on the app, and PLAY the game themselves! User results are sent to our backend, where they update the game's stats for both parties. 
+
+Game Pin is intended to be a versatile pin type that supports other GameTypes in the future -- Technology on the backend and frontend is built out in such a way that all it takes is for the Game Activities themselves to be created, and to call our systems correctly! 
+
+### POLL PINS
+Poll Pins allow the user that creates them to set a poll question and options. Other users of the app are then able to vote on the poll and see the current results. Once again, there is an asymmetric breakdown of roles: the creator can see results and all other users can actively take the poll. If the creator of the poll wants more time to be added because they aren't seeing the participation on the poll they hoped for or expected, they can also extend the poll right from the map screen to let it stay on the map longer without expiring! 
+
+### RSVPINS
+Last but not least, there are RSVPins, which allow users to set out events and how many people they would care to have attend them. The creator of the pin can view an actively updated attenddee list, with the information of those who have RSVP'd attached. Meanwhile, all other users are able to decide whether they want to RSVP or decline this event invitation when they come across it on the map.  
+
+## Other App Features 
+The app also supports a custom photo library for each user. Currently these photos are only accessible within the user profile panel, but the technology exists on the backend to support adding photos to pins as well! 
+
+Moderators and Admin are additional user types that provide custom options and unique modification privileges from the standard user profile panel. 
+
+## Example GIFs 
+![Map Screen 1](readme_assets/Animation.gif)
+## --
+![Game Pin Screen](readme_assets/gamepin.gif)
+## --
+![Poll Pin Screen](readme_assets/pollpin.gif)
+
+
+
 
 ## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+Currently, the best way to install and use SpacesInPlaces is to clone this repo onto a local machine that has Android Studio also installed. The app is built on: 
+- openjdk 21.0.13 
+- Android 15.0+ 
+- Android Studio Quail 3 
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+We have tested this app on both physical hardware (Samsung Galaxy Tab S10 FE) as well as a Google Pixel 8 via emulation. Using either of these targets is guaranteed to work, though many other targets also should be compatible! 
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## Contact & Support 
+If you'd like to talk more about this app, here are our academic emails:
+#### FRONTEND
+- Shawn Robinson: shawnr@iastate.edu
+- Andrew Luebbers: andlue@iastate.edu
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+#### BACKEND
+- Isaiah Pridie: ipridie@iastate.edu
+- Marian Eluszkiewicz: marian35@iastate.edu
 
 ## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+This project is indebted to tutorials provided by our instructors for us to get our foot in the door on many important technological milestones. These include topics such as setting up roundtrip communication with Volley, modeling and routing data with Springboot, and setting up websocket communication between users. We are all highly appreciative of this support in allowing our ideas to flourish! Here is full credit to each member of that team: 
+- Simantra Mitra
+- Ashwin K J
+- Swarna Das
+- Shrestha Banerjee
+- Srijita Chandra
+- Md Solaiman Hosen
+- Md Muzakker Hossain
+- Isaac Irving
+- Md Rasel Khondokar 
+- Pranava Sai Maganti
+- Yididiya Nadew 
+- Anwar Zahid 
 
-## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.

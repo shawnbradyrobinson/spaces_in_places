@@ -63,19 +63,18 @@
 
             </TextView>
             <Button
-                android:id="@+id/map_act_get_user_pins_button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="CURRENT PINS"
-                >
-
-            </Button>
-
-            <Button
                 android:id="@+id/map_act_my_photos_button"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="PHOTOS">
+
+            </Button>
+            <Button
+                android:id="@+id/map_act_admin_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ADMIN"
+                android:visibility="gone">
 
             </Button>
             <Button

@@ -317,6 +317,10 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
         currentUserId = user_id;
 
+        //Only admins get the ADMIN button; the login screen passes the type along as "user_type"
+        final boolean isAdmin = bundleFromLogin != null
+                && isAdminType(bundleFromLogin.getString("user_type"));
+
 
         //XML layout stuff
         add_pin_button = findViewById(R.id.map_act_add_pin_button);
@@ -357,6 +361,21 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
         tasks_button = findViewById(R.id.map_act_mod_tasks_button);
 
         Button photos_button = findViewById(R.id.map_act_my_photos_button);
+        Button admin_button = findViewById(R.id.map_act_admin_button);
+
+        if (isAdmin){
+            admin_button.setVisibility(VISIBLE);
+            admin_button.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Intent goToAdmin = new Intent(MapActivity.this, AdminActivity.class);
+                    if (bundleFromLogin != null){
+                        goToAdmin.putExtras(bundleFromLogin);
+                    }
+                    startActivity(goToAdmin);
+                }
+            });
+        }
 
 
         userProfileUsername.setText(username);
@@ -804,6 +823,15 @@ public class MapActivity extends AppCompatActivity implements AddPinDialogFragme
 
         Bitmap scaled = Bitmap.createScaledBitmap(bmp, widthPx, heightPx, true);
         return new BitmapDrawable(getResources(), scaled);
+    }
+
+    /**
+     * The backend's userType for admins. The value seen so far for a regular user is "U",
+     * so "A" is likely too; confirm what the server actually sends for an admin.
+     */
+    private boolean isAdminType(String userType){
+        return userType != null
+                && (userType.equalsIgnoreCase("ADMIN") || userType.equalsIgnoreCase("A"));
     }
 
     private boolean isDynamicPin(JSONObject pin){

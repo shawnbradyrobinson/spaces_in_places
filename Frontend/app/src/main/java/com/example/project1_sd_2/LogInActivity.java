@@ -129,6 +129,7 @@ private void makeLoginRequest(){
                                 Bundle bundle = new Bundle();
                                 bundle.putInt("user_id", response.getInt("id"));
                                 bundle.putString("user_name", response.getString("name"));
+                                bundle.putString("user_type", response.optString("userType"));
                                 /*
                                 More bundled things later?
 

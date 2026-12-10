@@ -308,8 +308,15 @@ public class PollPinController {
         return pollPinRepository.save(pollPin);
     }
 
-    // Poll deletion is handled by the existing
-    // DELETE /pins/{id} endpoint in PinController
+    // Delete a poll pin
+    @DeleteMapping("/{id}")
+    @Transactional
+    public String deletePollPin(@PathVariable int id) {
+
+        findPollPinForUpdate(id);
+
+        return pinController.deletePin(id);
+    }
 
     // Validate that duration is positive and in whole hours
     private void validateDuration(Double hours) {

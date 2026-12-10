@@ -3341,10 +3341,9 @@ public void gamePinNonReplayablePostTest() throws JSONException {
 
         Response response = RestAssured.given()
                 .when()
-                .get("/photos/all");
+                .get("/photos");
 
-        assertEquals(200, response.getStatusCode());
-
+        assertEquals(200, response.getStatusCode(), response.getBody().asString());
         String returnString = response.getBody().asString();
         JSONArray returnArray = new JSONArray(returnString);
 

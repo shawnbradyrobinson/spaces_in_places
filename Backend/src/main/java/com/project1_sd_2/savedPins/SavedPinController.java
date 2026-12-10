@@ -123,6 +123,40 @@ public class SavedPinController {
         if (prefs.notifyReplies() != null) saved.setNotifyReplies(prefs.notifyReplies());
         return view(saved);
     }
+    // READ: Get an individual saved pin
+    @GetMapping("/users/{userId}/pins/{pinId}")
+    @Transactional(readOnly = true)
+    public SavedPinView getSavedPin(
+            @PathVariable int userId,
+            @PathVariable int pinId) {
+
+        SavedPin saved = savedPins
+                .findByUser_IdAndOriginalPinId(userId, pinId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Saved pin not found"
+                ));
+
+        return view(saved);
+    }
+
+    // DELETE: Remove a saved pin
+    @DeleteMapping("/users/{userId}/pins/{pinId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    public void deleteSavedPin(
+            @PathVariable int userId,
+            @PathVariable int pinId) {
+
+        SavedPin saved = savedPins
+                .findByUser_IdAndOriginalPinId(userId, pinId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Saved pin not found"
+                ));
+
+        savedPins.delete(saved);
+    }
 }
     
      // DELETE: Unsave an activity; does not delete the original pin.

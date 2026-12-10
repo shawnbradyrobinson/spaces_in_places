@@ -5,7 +5,11 @@
 
 
 ## Description
-SpacesInPlaces is a location-based interactive community app that provides users with various pin types that they can place wherever they walk. Your choices are:
+SpacesInPlaces is a location-based interactive community app that provides users with various pin types that they can place wherever they walk. 
+
+[Here is a video breakdown of the app's features](https://www.youtube.com/watch?v=x02Bm5fDu9I&list=PLTRxabKDXH4c&index=35)
+
+Your pin choices are:
 
 ### STATIC PINS
 Static Pins represent static text updates placed on the map for others to read. Maybe it's a warning about a sidewalk closed for construction. Maybe it's an announcement that there are free pancakes in the library until 11AM. It could also just be a quick quip or joke. You can think of Static Pins as SpacesInPlaces' version of a "Facebook Status" 
@@ -57,6 +61,7 @@ If you'd like to talk more about this app, here are our academic emails:
 #### BACKEND
 - Isaiah Pridie: ipridie@iastate.edu
 - Marian Eluszkiewicz: marian35@iastate.edu
+
 
 ## Authors and acknowledgment
 This project is indebted to tutorials provided by our instructors for us to get our foot in the door on many important technological milestones. These include topics such as setting up roundtrip communication with Volley, modeling and routing data with Springboot, and setting up websocket communication between users. We are all highly appreciative of this support in allowing our ideas to flourish! Here is full credit to each member of that team: 

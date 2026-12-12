@@ -51,6 +51,8 @@ Currently, the best way to install and use SpacesInPlaces is to clone this repo 
 
 We have tested this app on both physical hardware (Samsung Galaxy Tab S10 FE) as well as a Google Pixel 8 via emulation. Using either of these targets is guaranteed to work, though many other targets also should be compatible! 
 
+## :1st_place_medal: Accolades & Awards :1st_place_medal:
+Isaiah Pridie, Shawn Robinson - "Best Coder" awards in a class section of approximately 49 students 
 
 ## Contact & Support 
 If you'd like to talk more about this app, here are our academic emails:
